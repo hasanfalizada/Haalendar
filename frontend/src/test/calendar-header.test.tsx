@@ -23,7 +23,8 @@ describe("title and week", () => {
   it("says Today for today and the long date otherwise, with the weekday", async () => {
     const today = todayIn(me().time_zone);
     expect(await open(today)).toHaveTextContent(/Today/);
-    expect(screen.getByRole("button", { name: "Today" })).toBeDisabled();
+    // HAAL-200 (D-132): Today is always active, as in the legacy app.
+    expect(screen.getByRole("button", { name: "Today" })).toBeEnabled();
   });
 
   it("shows the ISO week of the selected date, not of today", async () => {
