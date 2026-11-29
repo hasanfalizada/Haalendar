@@ -20,10 +20,11 @@ Read by `compose.yaml`; the first nine are in `.env.production.example`.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `HAALENDAR_IMAGE` | `ghcr.io/hasanfalizada/haalendar:latest` | The image to run. Name a release (`…/haalendar:1.2.0`), so that an upgrade happens only when you decide it |
+| `HAALENDAR_IMAGE` | `ghcr.io/hasanfalizada/haalendar:latest` | The image to run. Name a release (`…/haalendar:1.2.1`), so that an upgrade happens only when you decide it |
 | `HAALENDAR_PUBLIC_URL` | `http://localhost:8080` | The address people open, `https://…` (required in production). Its host is the only one accepted besides loopback, its origin the only one that may send changes; HTTPS turns on HSTS and secure cookies |
 | `HAALENDAR_DOMAIN` | — | With the bundled proxy only (`--profile proxy`): the host of the public address; Caddy gets its certificate for it |
-| `HAALENDAR_SECRET_KEY` | — | Required in production, at least 32 random characters (`openssl rand -hex 32`). Encrypts the two-factor and Web Push secrets in the database: keep it with the backups, never change it on a running installation |
+| `HAALENDAR_SECRET_KEY` | — | Required in production, at least 32 random characters (`openssl rand -hex 32`). Encrypts the two-factor and Web Push secrets in the database: keep it with the backups. To change it, see [`HAALENDAR_SECRET_KEY_PREVIOUS`](security.md#changing-the-secret-key) |
+| `HAALENDAR_SECRET_KEY_PREVIOUS` | — | Only while changing the secret key: the key before the change. The secrets are read with it, and `migrate` encrypts them again with the new key at the start; then remove it ([how](security.md#changing-the-secret-key)) |
 | `HAALENDAR_SETUP_TOKEN` | — | Required in production until the first administrator exists: asked at `/setup`. May be removed afterwards |
 | `POSTGRES_PASSWORD` | — | Required. Password of the database owner, used by the migrations only. Letters and digits (`openssl rand -hex 24`) |
 | `HAALENDAR_APP_DB_PASSWORD` | — | Required. Password of the app's own database role, which has no superuser rights, cannot bypass row-level security and cannot delete rows. Letters and digits |

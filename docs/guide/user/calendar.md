@@ -5,9 +5,10 @@
 ## Views
 
 **Day**, **Week**, **Month** and **Agenda** at the top (keys `D`, `W`, `M`, `A`); the arrows or `←` `→` move by
-one day, week, month or range, **Today** (`T`) comes back. The day shows its events as a list, or as **Hours** with
+one day, week, month or range, **Today** (`T`) always brings the current date, after midnight too. The day shows its events as a list, or as **Hours** with
 **Day as**; the agenda lists the coming days (how many: [Settings](settings.md#preferences)). The address in the browser
-keeps the view and the date, so a bookmark opens the same page.
+keeps the view and the date, so a bookmark opens the same page; on today the address has no date, so a reload or a
+bookmark opens the current day, and an open calendar moves on to the new day at midnight.
 
 The sidebar (it can be hidden) has a small month with ISO week numbers to jump to any date, the number of **overdue
 events** (one-off events of past days and repeating series that began before today; it is hidden at zero), your

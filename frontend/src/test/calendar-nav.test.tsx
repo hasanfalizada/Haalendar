@@ -107,10 +107,13 @@ describe("desktop", { timeout: 15_000 }, () => {
     await waitFor(() => {
       expect(selectedDate(router)).toBe("2026-10-24");
     });
+    // HAAL-200 (D-132): T opens today and leaves the date out of the address, so a reload opens the current day.
     await user.keyboard("t");
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Today" })).toBeDisabled();
+      expect(selectedDate(router)).toBeUndefined();
     });
+    expect(screen.getByRole("heading", { level: 1, name: /^Calendar:/ })).toHaveTextContent(/Today/);
+    expect(screen.getByRole("button", { name: "Today" })).toBeEnabled();
 
     await user.click(within(grid).getByRole("button", { name: /Saturday, October 31, 2026/ }));
     await waitFor(() => {

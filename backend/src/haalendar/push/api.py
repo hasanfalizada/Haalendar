@@ -14,6 +14,7 @@ from fastapi import APIRouter, Query, Request, status
 from pydantic import BaseModel, Field
 
 from haalendar.deps import AppSettings, Auth, DbSession
+from haalendar.errors import ProblemCode, ProblemError
 from haalendar.push import service
 from haalendar.security.schemas import ApiModel
 
@@ -42,7 +43,14 @@ class SubscriptionOut(BaseModel):
 
 @router.get("/push/vapid-public-key", operation_id="getVapidPublicKey")
 async def vapid_public_key(auth: Auth, db: DbSession, settings: AppSettings) -> VapidKeyOut:
-    public, _private = await service.keys(db, settings)
+    try:
+        public, _private = await service.keys(db, settings)
+    except service.PushKeyUnreadableError:
+        raise ProblemError(
+            409,
+            ProblemCode.INVALID_STATE,
+            "Browser notifications are not available until Haalendar is restarted",
+        ) from None
     return VapidKeyOut(public_key=public)
 
 

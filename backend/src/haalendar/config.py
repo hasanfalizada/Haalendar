@@ -82,6 +82,9 @@ class Settings(BaseSettings):
     db_pool_timeout_seconds: float = Field(default=5.0, gt=0)
     db_connect_timeout_seconds: int = Field(default=5, ge=1, le=60)
     secret_key: SecretStr = SecretStr(DEV_SECRET_KEY)
+    # +++===+++ 2026-11-28 — Hasan Alizada — HAAL-198 (D-131). The key before a change of HAALENDAR_SECRET_KEY: read
+    # while `migrate` encrypts the secrets again with the new one, then removed from .env.
+    secret_key_previous: SecretStr | None = None
     public_url: str = "http://localhost:8080"
     # Inside the container the API must listen on all interfaces; the port is published by Compose.
     bind_host: str = "0.0.0.0"  # noqa: S104
@@ -146,6 +149,14 @@ class Settings(BaseSettings):
             )
         return value
 
+    @property
+    def secret_keys(self) -> list[str]:
+        """The keys that may open a stored secret: the current one first, then the previous one (D-131)."""
+        keys = [self.secret_key.get_secret_value()]
+        if self.secret_key_previous is not None and self.secret_key_previous.get_secret_value():
+            keys.append(self.secret_key_previous.get_secret_value())
+        return keys
+
     @model_validator(mode="after")
     def _forbid_insecure_production(self) -> Settings:
         """Fail fast instead of running production with development defaults (Security first)."""
@@ -165,6 +176,12 @@ class Settings(BaseSettings):
             if secret == DEV_SECRET_KEY or len(secret) < 32:
                 raise ValueError(
                     "HAALENDAR_SECRET_KEY must be set to a random value of at least 32 characters"
+                )
+            previous = self.secret_key_previous.get_secret_value() if self.secret_key_previous else ""
+            if previous and (previous == secret or len(previous) < 32):
+                raise ValueError(
+                    "HAALENDAR_SECRET_KEY_PREVIOUS must be the earlier key (at least 32 characters), "
+                    "not the current one"
                 )
             if not self.public_url.startswith("https://"):
                 raise ValueError("HAALENDAR_PUBLIC_URL must use https:// in production")

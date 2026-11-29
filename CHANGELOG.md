@@ -18,6 +18,26 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-11-29
+
+Fixes: the Today button after midnight, and a change of the secret key that broke two-factor sign-in and browser
+notifications. The database gets one new migration that runs by itself on start; `.env` gets one optional setting,
+needed only when the secret key is changed; `compose.yaml` and the backup format stay as they are. Upgrade with the
+[usual steps](docs/guide/admin/install.md#3-upgrade). Going back to 1.2.0 needs the backup made before the upgrade
+together with the previous image ([roll back](docs/guide/admin/install.md#roll-back-an-upgrade)).
+
+### Fixed
+
+- **Today** in the calendar is always active and brings the current date: after midnight it no longer stays grey on
+  the day before, and a reload of today's calendar opens the current day, not the day it was opened on.
+- The secret key can be changed without anyone noticing: keep the old key in the new optional setting
+  `HAALENDAR_SECRET_KEY_PREVIOUS` for one start; `migrate` encrypts the two-factor secrets and the Web Push key again
+  with the new one; then remove it ([Changing the secret key](docs/guide/admin/security.md#changing-the-secret-key)).
+- After a change of `HAALENDAR_SECRET_KEY` without the old key, a sign-in with a two-factor code no longer fails with
+  a server error: it asks for a recovery code, and two-factor sign-in can then be set up again (by administrators
+  too). The installation gets a new Web Push key, and browser notifications are shown as off until they are turned on
+  again.
+
 ## [1.2.0] - 2026-11-28
 
 Due dates on notes and in the calendar, comments and history, converting an item to another kind, the command palette,
@@ -207,7 +227,8 @@ which stays available under the tag [`legacy`](https://github.com/hasanfalizada/
 - The minor findings of the acceptance test are open; they are listed in
   [the acceptance record](docs/requirements/uat.md#6-findings).
 
-[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.2.0...development
+[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.2.1...development
+[1.2.1]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.2.1
 [1.2.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.2.0
 [1.1.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.1.0
 [1.0.1]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.0.1
