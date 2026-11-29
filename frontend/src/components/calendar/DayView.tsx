@@ -76,6 +76,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { SearchField } from "@/components/search/SearchField";
 import { addDays, todayIn, useDisplayTimeZone } from "@/lib/datetime";
+import { useToday } from "@/lib/useToday";
 import { type DayEntry, clockText, dateTitle, dayLabel, entriesOn, weekdayName } from "@/lib/dayView";
 import { notify } from "@/lib/notify";
 import { itemColorClasses } from "@/lib/palette";
@@ -527,7 +528,7 @@ export function DayView({
   const dayDues = useMemo(() => duesOn([date]).get(date) ?? [], [duesOn, date]);
   // +++===+++ 2026-11-18 16:37 +04 — Hasan Alizada — HAAL-185. In the order the user chose (D-111).
   const entries = useMemo(() => entriesOn(rows, date, viewerTz, dayOrderBy), [rows, date, viewerTz, dayOrderBy]);
-  const today = todayIn(viewerTz);
+  const today = useToday(viewerTz);
   const label = dayLabel(date, i18n.language);
   const week = view === "week";
   const month = view === "month";
@@ -552,13 +553,6 @@ export function DayView({
     month
       ? sameDayIn(from, addMonths(monthOf(from), direction))
       : addDays(from, direction * (week ? 7 : agenda ? agendaLength : 1));
-  const showsToday = week
-    ? days.includes(today)
-    : month
-      ? monthOf(today) === monthOf(date)
-      : agenda
-        ? agendaRange.includes(today)
-        : date === today;
   const navLabel = (direction: "previous" | "next") =>
     week
       ? (`calendar.nav.${direction}Week` as const)
@@ -906,9 +900,12 @@ export function DayView({
   const current = () => (router.state.location.search as { date?: string }).date ?? today;
   const go = useCallback(
     (target: string, nextView: CalendarViewKind = view) => {
-      void navigate({ to: "/calendar", search: { date: target, view: nextView }, replace: true });
+      // +++===+++ 2026-11-29 — Hasan Alizada — HAAL-200 (D-132). Today itself is left out of the address: a reload or a
+      // bookmark then opens the current day, not the day it was opened on.
+      const date = target === todayIn(viewerTz) ? undefined : target;
+      void navigate({ to: "/calendar", search: { date, view: nextView }, replace: true });
     },
-    [navigate, view],
+    [navigate, view, viewerTz],
   );
   const switchView = (next: CalendarViewKind, day: string = current()) => {
     storeView(next);
@@ -941,7 +938,7 @@ export function DayView({
     group: "navigation",
     label: "calendar.nav.goToday",
     handler: () => {
-      go(today);
+      go(todayIn(viewerTz));
     },
   });
   useShortcut({
@@ -1120,10 +1117,12 @@ export function DayView({
             >
               <ChevronLeft aria-hidden />
             </Button>
+            {/* +++===+++ 2026-11-29 — Hasan Alizada — HAAL-200 (D-132). Always active, as in the legacy app (F-03): it takes
+                the date at the click, so after midnight it brings the new day (it was disabled on "today" as read at the
+                last render). */}
             <Button
-              disabled={showsToday}
               onClick={() => {
-                go(today);
+                go(todayIn(viewerTz));
               }}
             >
               {t("calendar.nav.today")}

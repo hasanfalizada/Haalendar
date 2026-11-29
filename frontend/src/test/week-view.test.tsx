@@ -136,6 +136,6 @@ describe("week view", { timeout: 15_000 }, () => {
     await open(`/calendar?date=${today}&view=week`);
     const lines = await screen.findAllByTestId("now-line");
     expect(lines).toHaveLength(1);
-    expect(screen.getByRole("button", { name: "Today" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Today" })).toBeEnabled();
   });
 });

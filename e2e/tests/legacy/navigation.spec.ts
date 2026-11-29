@@ -47,12 +47,34 @@ test("F-03 Today jumps back to today, with the button and the T key", async ({ p
   const today = page.getByRole("button", { name: "Today", exact: true });
   await today.click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Calendar: Today");
-  await expect(page).toHaveURL(new RegExp(`date=${TODAY}|/calendar$`));
-  await expect(today).toBeDisabled();
+  // HAAL-200 (D-132): today is left out of the address, and the button stays active.
+  await expect(page).not.toHaveURL(/date=/);
+  await expect(today).toBeEnabled();
   await page.goto("/calendar?date=2025-01-02");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Calendar: January 2, 2025");
   await page.locator("body").press("t");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Calendar: Today");
+});
+
+// +++===+++ 2026-11-29 — Hasan Alizada — HAAL-200 (D-132). The owner found Today grey after midnight on a page opened
+// the day before, and a reload opening the day before again.
+test("after midnight, Today brings the new day and a reload stays on it (F-03)", async ({ page }) => {
+  await page.clock.setSystemTime(new Date(`${TODAY}T23:58:00+01:00`));
+  await page.goto(`/calendar?date=${TODAY}`);
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveText("Calendar: Today");
+  await page.clock.fastForward("03:00");
+  await expect(heading).toHaveText("Calendar: November 4, 2026");
+  const today = page.getByRole("button", { name: "Today", exact: true });
+  await expect(today).toBeEnabled();
+  await today.click();
+  await expect(heading).toHaveText("Calendar: Today");
+  await expect(page).not.toHaveURL(/date=/);
+  const newDay = page.getByRole("gridcell", { name: "Thursday, November 5, 2026, today" });
+  await expect(newDay).toHaveAttribute("aria-selected", "true");
+  await page.reload();
+  await expect(heading).toHaveText("Calendar: Today");
+  await expect(newDay).toHaveAttribute("aria-selected", "true");
 });
 
 test("F-04 the sidebar folds away and comes back", async ({ page }) => {

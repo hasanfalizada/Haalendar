@@ -6,7 +6,8 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { DayView } from "@/components/calendar/DayView";
 import { type CalendarViewKind, asView, storedView } from "@/lib/calendarView";
-import { isRealDate, todayIn, useDisplayTimeZone } from "@/lib/datetime";
+import { isRealDate, useDisplayTimeZone } from "@/lib/datetime";
+import { useToday } from "@/lib/useToday";
 
 interface CalendarSearch {
   date?: string;
@@ -21,9 +22,12 @@ interface CalendarSearch {
 function CalendarPage() {
   const { date, view, event, new: create, title } = Route.useSearch();
   const viewerTz = useDisplayTimeZone();
+  // +++===+++ 2026-11-29 — Hasan Alizada — HAAL-200 (D-132). Without `?date=` the calendar shows today and moves on
+  // with it at midnight; Today and T leave the date out of the address, so a reload opens the current day.
+  const today = useToday(viewerTz);
   return (
     <DayView
-      date={date ?? todayIn(viewerTz)}
+      date={date ?? today}
       view={view ?? storedView()}
       {...(event ? { focusEvent: event } : {})}
       {...(create ? { createEvent: title ?? "" } : {})}

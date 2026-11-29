@@ -26,6 +26,8 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ### Fixed
 
+- **Today** in the calendar is always active and brings the current date: after midnight it no longer stays grey on
+  the day before, and a reload of today's calendar opens the current day, not the day it was opened on.
 - After a change of `HAALENDAR_SECRET_KEY` without the old key, a sign-in with a two-factor code no longer fails with
   a server error: it asks for a recovery code, and two-factor sign-in can then be set up again (by administrators
   too). The installation gets a new Web Push key, and browser notifications are shown as off until they are turned on
