@@ -4,7 +4,7 @@
 // LCP ≤ 2.5 s, CLS ≤ 0.1, INP ≤ 200 ms. Gated (option 1 of the owner, 2026-11-26): the first visit on 4G (sign-in page
 // and calendar), the sign-in page's first visit on the slow network, and the calendar opened again on the slow network
 // (cached, as it opens every day). The calendar's very first visit on the slow network is measured and reported only:
-// about 365 KB of code must cross 1.6 Mbit/s before it paints (3.0 s measured). Each measure is the best of two runs,
+// about 365 KB of code must cross 1.6 Mbit/s before it paints (3.0 s measured). Each measure is the best of three runs,
 // as the machine running the tests is shared; when it is busy with other work (more than one runnable task per
 // processor) the measures are skipped, with the load in the report. A lab measure of one device, not of users: there
 // is no telemetry (SRS).
@@ -15,7 +15,10 @@ import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type Measured, serveBuild } from "./server";
 
 const LIMITS = { lcp: 2500, cls: 0.1, inp: 200 };
-const RUNS = 2;
+// +++===+++ 2026-11-29 — Hasan Alizada — HAAL-199 (option A of the owner): three runs, not two. A CI runner busy with
+// other jobs without crossing the load threshold slowed the best of two past the limit by 4–40 ms (sign-in page, slow
+// network: 2540 ms in the tag run of 1.2.0, 2504 ms in PR #99, about 2.3 s otherwise); the limits stay as they are.
+const RUNS = 3;
 const CALENDAR = "/calendar?date=2027-06-16&view=day";
 
 interface Vitals {
