@@ -10,3 +10,11 @@ export interface OpenDetails {
 export function isOpenAt(open: OpenDetails | null, key: string, place: string): boolean {
   return open !== null && open.key === key && (open.place === null || open.place === place);
 }
+
+// +++===+++ 2026-11-29 — Hasan Alizada — HAAL-208. While a card is open its event stands out, as in the legacy app: a
+// frame in the accent colour, and the other events dimmed (`ev-dimmed`, styles.css); closing the card brings them all
+// back. Given to the element that carries the event's colour.
+export function openLook(open: OpenDetails | null, key: string, place: string): string {
+  if (open === null) return "";
+  return isOpenAt(open, key, place) ? "ring-2 ring-inset ring-primary" : "ev-dimmed";
+}

@@ -130,7 +130,7 @@ export function AgendaList({ user, days, rows, duesOn, viewerTz, today, anchor, 
                   const flags = rowFlags(entry, attachments);
                   const flagsId = `agenda-flags-${day}-${entry.key}`;
                   return (
-                    <li key={entry.key} className={cn("rounded-sm text-[13px]", itemColorClasses(entry.color))}>
+                    <li key={entry.key} className="text-[13px]">
                       <EventButton
                         entry={entry}
                         anchor={anchor}
@@ -139,7 +139,11 @@ export function AgendaList({ user, days, rows, duesOn, viewerTz, today, anchor, 
                         // day list: beside a row as wide as the list there is no room (a click opens it at the cursor).
                         side="bottom"
                         describedBy={flags.length > 0 ? flagsId : undefined}
-                        className="flex min-h-11 w-full items-start gap-3 rounded-sm py-2 pr-3 pl-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary pointer-fine:md:min-h-7 pointer-fine:md:py-1"
+                        // HAAL-208: the colour on the button, which also shows whether its card is open.
+                        className={cn(
+                          "flex min-h-11 w-full items-start gap-3 rounded-sm py-2 pr-3 pl-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary pointer-fine:md:min-h-7 pointer-fine:md:py-1",
+                          itemColorClasses(entry.color),
+                        )}
                       >
                         <EventRowBody entry={entry} attachments={attachments} flags={flags} flagsId={flagsId} />
                       </EventButton>

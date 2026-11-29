@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { DayEntry } from "@/lib/dayView";
-import { isOpenAt, type OpenDetails } from "@/lib/openDetails";
+import { isOpenAt, type OpenDetails, openLook } from "@/lib/openDetails";
 import { cn } from "@/lib/utils";
 
 import { DetailsPopover } from "./DetailsPopover";
@@ -92,7 +92,7 @@ export function EventButton({
         event.preventDefault();
         onOpen(entry, place);
       }}
-      className={cn(className, isDragging && "opacity-40")}
+      className={cn(className, openLook(anchor.open, entry.key, place), isDragging && "opacity-40")}
     >
       {children}
     </button>
