@@ -34,7 +34,8 @@ Times are in the time zone of your profile; an event made in another zone keeps 
 Clicking an event opens its **details**: the time, place, calendar, colour (changed right there), links, the start of
 the description (**more** shows all), when it was created and changed, and the actions **Edit** (`E`), **Move to next
 day**, **Duplicate…** (`D`, a copy with its details and images on the date you choose), **Convert to…** a note or a
-card, and **Delete** (`Del`).
+card, and **Delete** (`Del`). While the details are open, their event is framed and the other events are greyed out,
+so you can see which one they belong to.
 
 ![The details of an event](images/event-details.png)
 

@@ -99,7 +99,7 @@ import { monthTitle, monthWeeks } from "@/lib/monthView";
 import { weekDays, rangeTitle } from "@/lib/weekView";
 import type { EventForm } from "@/lib/eventForm";
 import { blockForm, suggestedStart } from "@/lib/timeBlock";
-import { isOpenAt, type OpenDetails } from "@/lib/openDetails";
+import { isOpenAt, type OpenDetails, openLook } from "@/lib/openDetails";
 import { localKeys, localRows, mutate } from "@/sync";
 
 import { DayNumberLabel, IsoWeekLabel, LiveClock, WeekAbBadge } from "./HeaderInfo";
@@ -428,6 +428,7 @@ function DayList({
               className={cn(
                 "flex items-start rounded-sm text-[13px]",
                 itemColorClasses(entry.color),
+                openLook(open, entry.key, date),
                 selected && "ring-2 ring-primary",
               )}
             >

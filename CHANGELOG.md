@@ -18,6 +18,11 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+### Changed
+
+- While the details of an event are open, the event is framed and the other events are greyed out, in every view of
+  the calendar, so you can see which event the details belong to.
+
 ## [1.2.1] - 2026-11-29
 
 Fixes: the Today button after midnight, and a change of the secret key that broke two-factor sign-in and browser

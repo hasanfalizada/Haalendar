@@ -100,6 +100,26 @@ describe("colour from the details card", { timeout: 20_000 }, () => {
     });
   });
 
+  // +++===+++ 2026-11-29 — Hasan Alizada — HAAL-208. In the day list the row of the open card is framed and the other
+  // rows are dimmed; closing the card brings them back.
+  it("frames the row whose card is open and dims the others until the card closes", async () => {
+    const { user } = await openDay();
+    // On phones the card is a modal sheet, which hides the page from the accessibility tree.
+    const row = (title: string) =>
+      screen.getByRole("button", { name: `Details of ${title}`, hidden: true }).closest("li");
+    await card(user, "Dentist");
+    expect(row("Dentist")).toHaveClass("ev-blue", "ring-inset", "ring-primary");
+    expect(row("Dentist")).not.toHaveClass("ev-dimmed");
+    expect(row("Standup")).toHaveClass("ev-dimmed");
+    expect(row("Party")).toHaveClass("ev-dimmed");
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "Event details" })).not.toBeInTheDocument();
+    });
+    expect(document.querySelectorAll(".ev-dimmed")).toHaveLength(0);
+    expect(row("Dentist")).not.toHaveClass("ring-inset");
+  });
+
   it("Ctrl+Z on a swatch saves the waiting colour and undoes it, with the card still open", async () => {
     // UAT finding F14: Ctrl+Z did nothing while the focus was on a colour swatch.
     const { user, db } = await openDay();
