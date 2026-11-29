@@ -132,6 +132,7 @@ Log in with e-mail and password (and TOTP when enabled)
 | 200 | Logged in; session cookie set (Set-Cookie). Body contains the CSRF token. | `application/json` [LoginResult](#schema-loginresult) |
 | 401 | Not authenticated or session expired (`session_expired`). | `application/problem+json` [Problem](#schema-problem) |
 | 403 | Authenticated but not allowed (`forbidden`, `csrf_failed`, `reauth_required`). | `application/problem+json` [Problem](#schema-problem) |
+| 409 | State conflict (`duplicate`, `invalid_state`). | `application/problem+json` [Problem](#schema-problem) |
 | 429 | Rate limit or temporary account lock (`rate_limited`, `account_locked`). | `application/problem+json` [Problem](#schema-problem) |
 
 ### POST /auth/logout
@@ -640,7 +641,9 @@ Confirm TOTP with a code; returns 10 recovery codes (shown once)
 | Status | Meaning | Body |
 |---|---|---|
 | 200 | Enabled | `application/json`, below |
+| 401 | Not authenticated or session expired (`session_expired`). | `application/problem+json` [Problem](#schema-problem) |
 | 403 | Authenticated but not allowed (`forbidden`, `csrf_failed`, `reauth_required`). | `application/problem+json` [Problem](#schema-problem) |
+| 409 | State conflict (`duplicate`, `invalid_state`). | `application/problem+json` [Problem](#schema-problem) |
 | 422 | Body is well-formed but invalid (`validation_failed`); see `errors`. | `application/problem+json` [Problem](#schema-problem) |
 
 Body of `200`:
@@ -751,6 +754,7 @@ Public VAPID key for subscribing
 |---|---|---|
 | 200 | Key | `application/json`, below |
 | 401 | Not authenticated or session expired (`session_expired`). | `application/problem+json` [Problem](#schema-problem) |
+| 409 | State conflict (`duplicate`, `invalid_state`). | `application/problem+json` [Problem](#schema-problem) |
 
 Body of `200`:
 

@@ -3,7 +3,8 @@
 #   api          the HTTP API, the live stream and the web app (default)
 #   worker       background jobs: reminders, data exports
 #   check-worker health check of the worker (a heartbeat in the last minute)
-#   migrate      the application database role (haalendar-db-bootstrap), then the migrations; exits when done
+#   migrate      the application database role (haalendar-db-bootstrap), then the migrations, then the secrets
+#                after a change of HAALENDAR_SECRET_KEY (haalendar-rotate-secrets, HAAL-198); exits when done
 #   demo         +++===+++ 2026-11-09 — Hasan Alizada — HAAL-154. The resets of the public demo (compose.demo.yaml)
 # Anything else runs as a command (e.g. `docker compose run --rm app sh`).
 set -eu
@@ -15,7 +16,9 @@ case "${1:-api}" in
   migrate)
     haalendar-db-bootstrap
     cd /app/backend
-    exec alembic upgrade head
+    alembic upgrade head
+    # HAAL-198 (D-131): the secrets in the database follow a change of HAALENDAR_SECRET_KEY.
+    exec haalendar-rotate-secrets
     ;;
   *) exec "$@" ;;
 esac

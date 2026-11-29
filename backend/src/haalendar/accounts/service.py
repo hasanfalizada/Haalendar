@@ -658,7 +658,7 @@ async def _check_second_factor(
         log.info("login_totp_required", user_id=str(user.id))
         raise ProblemError(401, ProblemCode.TOTP_REQUIRED, "Enter the code from your authenticator app")
     if totp_code:
-        secret = crypto.decrypt_secret(user.totp_secret_enc or "", settings.secret_key.get_secret_value())
+        secret = _totp_secret(settings, user)
         step = _accepted_step(secret, totp_code, user.totp_last_step)
         if step is None:
             await _register_failure(db, user, "totp_invalid")
@@ -676,6 +676,33 @@ async def _check_second_factor(
         raise ProblemError(401, ProblemCode.INVALID_CREDENTIALS, "The recovery code is incorrect")
     code_row.used_at = utcnow()
     log.info("recovery_code_used", user_id=str(user.id))
+
+
+# +++===+++ 2026-11-28 — Hasan Alizada — HAAL-198 (D-131). The secret is read with the current key, else with
+# HAALENDAR_SECRET_KEY_PREVIOUS. One that no key opens (the key changed without the previous one) cannot check a code:
+# the sign-in says to use a recovery code — not counted as a failed attempt — and the account may then turn two-factor
+# sign-in off (an administrator too, though the instance requires it: the administration stays closed until it is set
+# up again, deps.admin_2fa_missing) and set it up anew.
+TOTP_UNREADABLE = (
+    "Two-factor codes cannot be checked on this server at the moment: sign in with one of your recovery codes, then "
+    "turn two-factor sign-in off and set it up again in Settings"
+)
+
+
+def _totp_readable(settings: Settings, user: UserAccount) -> bool:
+    try:
+        crypto.read_secret(user.totp_secret_enc or "", settings.secret_keys)
+    except crypto.UnreadableSecretError:
+        return False
+    return True
+
+
+def _totp_secret(settings: Settings, user: UserAccount) -> str:
+    try:
+        return crypto.read_secret(user.totp_secret_enc or "", settings.secret_keys)[0]
+    except crypto.UnreadableSecretError:
+        log.error("totp_secret_unreadable", user_id=str(user.id))
+        raise ProblemError(409, ProblemCode.INVALID_STATE, TOTP_UNREADABLE) from None
 
 
 async def totp_setup(settings: Settings, session: AuthSession, user: UserAccount) -> tuple[str, str]:
@@ -696,7 +723,11 @@ async def totp_enable(
         raise ProblemError(409, ProblemCode.INVALID_STATE, "Two-factor authentication is already enabled")
     if user.totp_pending_secret_enc is None:
         raise ProblemError(409, ProblemCode.INVALID_STATE, "Start the setup first")
-    secret = crypto.decrypt_secret(user.totp_pending_secret_enc, settings.secret_key.get_secret_value())
+    try:
+        secret, _ = crypto.read_secret(user.totp_pending_secret_enc, settings.secret_keys)
+    except crypto.UnreadableSecretError:
+        log.error("totp_pending_secret_unreadable", user_id=str(user.id))
+        raise ProblemError(409, ProblemCode.INVALID_STATE, "Start the setup again") from None
     step = _accepted_step(secret, code, None)
     if step is None:
         raise ProblemError(
@@ -733,9 +764,11 @@ async def _replace_recovery_codes(db: AsyncSession, user_id: uuid.UUID) -> list[
     return codes
 
 
-async def totp_disable(db: AsyncSession, mailer: Mailer, session: AuthSession, user: UserAccount) -> None:
+async def totp_disable(
+    db: AsyncSession, mailer: Mailer, settings: Settings, session: AuthSession, user: UserAccount
+) -> None:
     require_recent_reauth(session)
-    if user.role == "admin" and await _admin_2fa_required(db):
+    if user.role == "admin" and _totp_readable(settings, user) and await _admin_2fa_required(db):
         raise ProblemError(
             403, ProblemCode.FORBIDDEN, "Administrators must keep two-factor authentication enabled"
         )

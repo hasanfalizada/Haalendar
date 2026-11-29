@@ -48,6 +48,10 @@ PUSH_SERVICE_HOSTS = (
 CLAIM = text("SELECT haalendar_push_claim(:endpoint)")
 
 
+class PushKeyUnreadableError(Exception):
+    """No key of the installation opens the push key (HAAL-198, D-131: `migrate` replaces it at the start)."""
+
+
 async def keys(db: AsyncSession, settings: Settings) -> tuple[str, ec.EllipticCurvePrivateKey]:
     """The public key (base64url, uncompressed point) and the private key of this instance."""
     row = await db.get(PushKey, 1)
@@ -69,7 +73,13 @@ async def keys(db: AsyncSession, settings: Settings) -> tuple[str, ec.EllipticCu
         if row is None:  # pragma: no cover — the insert above or a concurrent one made it
             raise RuntimeError("push key missing")
         log.info("push_keys_created")
-    pem = crypto.decrypt_secret(row.private_key_enc, settings.secret_key.get_secret_value())
+    # +++===+++ 2026-11-28 — Hasan Alizada — HAAL-198 (D-131). Read with the current key, else the previous one; when
+    # neither opens it, pushes wait until `migrate` has replaced the key pair (it runs before the app on every start).
+    try:
+        pem, _ = crypto.read_secret(row.private_key_enc, settings.secret_keys)
+    except crypto.UnreadableSecretError:
+        log.error("push_key_unreadable")
+        raise PushKeyUnreadableError from None
     loaded = serialization.load_pem_private_key(pem.encode("ascii"), password=None)
     if not isinstance(loaded, ec.EllipticCurvePrivateKey):  # pragma: no cover — we only store EC keys
         raise RuntimeError("push key is not an EC key")
@@ -157,7 +167,10 @@ async def deliver(
         ).all()
         if not targets:
             return 0
-        _public, private = await keys(db, settings)
+        try:
+            _public, private = await keys(db, settings)
+        except PushKeyUnreadableError:
+            return 0
         found = [(row.id, row.endpoint, row.p256dh, row.auth) for row in targets]
     results: list[tuple[uuid.UUID, webpush.Delivery]] = []
     for sub_id, endpoint, p256dh, auth in found:

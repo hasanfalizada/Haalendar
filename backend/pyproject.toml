@@ -54,6 +54,7 @@ dev = [
 haalendar-api = "haalendar.main:run"
 haalendar-db-bootstrap = "haalendar.dbroles:main"
 haalendar-demo = "haalendar.demo.reset:run"
+haalendar-rotate-secrets = "haalendar.accounts.rotation:main"
 haalendar-worker = "haalendar.jobs:run_worker"
 
 [build-system]
