@@ -7,6 +7,9 @@
 // - disable: revokes it on the server and unsubscribes the browser; at sign-out quietly (the session ends anyway).
 // The service worker shows the notification (public/push-sw.js); a click asks an open window to go to the reminder's
 // day (openFromWorker), the app listens in the shell.
+// +++===+++ 2026-11-28 — Hasan Alizada — HAAL-198 (D-131). After the instance's push key was replaced (a change of the
+// secret key without the previous one), a browser's subscription made with the old key is off: the state compares
+// it with the instance's key, and turning notifications on subscribes again with the new one.
 import { addPushSubscription, getVapidPublicKey, removePushSubscription } from "@/api/generated/sdk.gen";
 import { runWrite } from "@/api/write";
 import i18n from "@/i18n";
@@ -50,12 +53,30 @@ async function registration(): Promise<ServiceWorkerRegistration | null> {
   }
 }
 
+/** Whether the subscription was made with the instance's key (unknown, e.g. offline: assumed). */
+function sameKey(subscription: PushSubscription, publicKey: string | undefined): boolean {
+  const own = subscription.options.applicationServerKey;
+  if (!publicKey || !own) return true;
+  const want = keyBytes(publicKey);
+  const have = new Uint8Array(own);
+  return have.length === want.length && have.every((byte, i) => byte === want[i]);
+}
+
+async function instanceKey(): Promise<string | undefined> {
+  try {
+    return (await getVapidPublicKey()).data?.public_key;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function pushState(user: string): Promise<PushState> {
   const worker = await registration();
   if (!worker) return "unsupported";
   if (Notification.permission === "denied") return "blocked";
   const subscription = await worker.pushManager.getSubscription();
-  return subscription && storedId(user) && Notification.permission === "granted" ? "on" : "off";
+  if (!subscription || !storedId(user) || Notification.permission !== "granted") return "off";
+  return sameKey(subscription, await instanceKey()) ? "on" : "off";
 }
 
 function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {
@@ -78,8 +99,11 @@ export async function enablePush(user: string): Promise<PushState> {
   if (!data) return "off";
   let subscription: PushSubscription;
   try {
+    const existing = await worker.pushManager.getSubscription();
+    // Made with a key the instance no longer has: it cannot receive pushes any more.
+    if (existing && !sameKey(existing, data.public_key)) await existing.unsubscribe();
     subscription =
-      (await worker.pushManager.getSubscription()) ??
+      (existing && sameKey(existing, data.public_key) ? existing : null) ??
       (await worker.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(data.public_key) }));
   } catch (error) {
     // E.g. a private window, or a browser build without a push service: the user is told, nothing is registered.

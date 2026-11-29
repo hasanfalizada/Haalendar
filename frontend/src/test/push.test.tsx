@@ -17,6 +17,7 @@ const PUBLIC_KEY = "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4
 
 interface FakeSubscription {
   endpoint: string;
+  options: { applicationServerKey: ArrayBuffer };
   toJSON: () => unknown;
   unsubscribe: ReturnType<typeof vi.fn>;
 }
@@ -28,6 +29,7 @@ function fakeBrowser(permission: NotificationPermission, answer: NotificationPer
     subscribe: vi.fn((options: { applicationServerKey: Uint8Array }) => {
       subscription = {
         endpoint: "https://fcm.googleapis.com/fcm/send/device-1",
+        options: { applicationServerKey: options.applicationServerKey.slice().buffer },
         toJSON: () => ({
           endpoint: "https://fcm.googleapis.com/fcm/send/device-1",
           keys: { p256dh: "BKey", auth: "auth" },
@@ -59,7 +61,27 @@ function fakeBrowser(permission: NotificationPermission, answer: NotificationPer
       removeEventListener: vi.fn(),
     },
   });
-  return { pushManager, notification, current: () => subscription };
+  return {
+    pushManager,
+    notification,
+    current: () => subscription,
+    // A subscription this browser made earlier (another key: the instance's key was replaced since).
+    subscribed: (key: Uint8Array) => {
+      subscription = {
+        endpoint: "https://fcm.googleapis.com/fcm/send/device-0",
+        options: { applicationServerKey: key.slice().buffer },
+        toJSON: () => ({
+          endpoint: "https://fcm.googleapis.com/fcm/send/device-0",
+          keys: { p256dh: "Old", auth: "old" },
+        }),
+        unsubscribe: vi.fn(() => {
+          subscription = null;
+          return Promise.resolve(true);
+        }),
+      };
+      return subscription;
+    },
+  };
 }
 
 afterEach(() => {
@@ -114,6 +136,31 @@ describe("browser notifications in settings", { timeout: 15_000 }, () => {
       undefined,
     ]);
     expect(off?.unsubscribe).toHaveBeenCalled();
+  });
+
+  // +++===+++ 2026-11-28 — Hasan Alizada — HAAL-198 (D-131). The instance's push key was replaced (the secret key changed
+  // without the previous one): the browser's old subscription shows as off, and turning on subscribes anew.
+  it("shows a subscription made with a replaced key as off, and subscribes anew with the instance's key", async () => {
+    const browser = fakeBrowser("granted");
+    const old = browser.subscribed(new Uint8Array(65).fill(4));
+    window.localStorage.setItem(`haalendar.push.${USER}`, "0199f000-0000-7000-8000-00000000aa00");
+    const calls = api();
+    renderApp("/settings");
+    const user = userEvent.setup();
+    const section = await screen.findByRole("region", { name: "Browser notifications" });
+    expect(await within(section).findByText("Off for this device.")).toBeInTheDocument();
+
+    await user.click(within(section).getByRole("button", { name: "Turn on" }));
+    expect(await within(section).findByText("On for this device.")).toBeInTheDocument();
+    expect(old.unsubscribe).toHaveBeenCalled();
+    expect(browser.pushManager.subscribe).toHaveBeenCalledTimes(1);
+    expect(pushCalls(calls)).toEqual([
+      [
+        "POST",
+        "/me/push-subscriptions",
+        { endpoint: "https://fcm.googleapis.com/fcm/send/device-1", keys: { p256dh: "BKey", auth: "auth" } },
+      ],
+    ]);
   });
 
   it("says when the browser blocks it, or cannot do it", async () => {

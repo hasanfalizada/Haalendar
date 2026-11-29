@@ -18,6 +18,19 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+### Added
+
+- `HAALENDAR_SECRET_KEY_PREVIOUS`: the secret key can be changed without anyone noticing. Keep the old key there for
+  one start; `migrate` encrypts the two-factor secrets and the Web Push key again with the new one; then remove it
+  ([Changing the secret key](docs/guide/admin/security.md#changing-the-secret-key)).
+
+### Fixed
+
+- After a change of `HAALENDAR_SECRET_KEY` without the old key, a sign-in with a two-factor code no longer fails with
+  a server error: it asks for a recovery code, and two-factor sign-in can then be set up again (by administrators
+  too). The installation gets a new Web Push key, and browser notifications are shown as off until they are turned on
+  again.
+
 ## [1.2.0] - 2026-11-28
 
 Due dates on notes and in the calendar, comments and history, converting an item to another kind, the command palette,

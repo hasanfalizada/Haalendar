@@ -15,6 +15,7 @@ import secrets
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
+from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
@@ -82,6 +83,25 @@ def decrypt_secret(stored: str, secret_key: str) -> str:
         raise ValueError("Unsupported secret format")
     raw = base64.urlsafe_b64decode(payload)
     return AESGCM(_totp_key(secret_key)).decrypt(raw[:12], raw[12:], _TOTP_KEY_INFO).decode("utf-8")
+
+
+# +++===+++ 2026-11-28 — Hasan Alizada — HAAL-198 (D-131). Changing HAALENDAR_SECRET_KEY: a secret is read with the
+# current key, else with HAALENDAR_SECRET_KEY_PREVIOUS (`migrate` then encrypts it again with the current one); a
+# secret neither key opens is "unreadable" — the callers fall back instead of failing with a 500.
+
+
+class UnreadableSecretError(Exception):
+    """No key of the installation opens this secret (the key it was written with is gone)."""
+
+
+def read_secret(stored: str, keys: list[str]) -> tuple[str, int]:
+    """The plaintext and the index of the key that opened it (0: the current one)."""
+    for index, key in enumerate(keys):
+        try:
+            return decrypt_secret(stored, key), index
+        except InvalidTag, ValueError:
+            continue
+    raise UnreadableSecretError
 
 
 def new_recovery_codes() -> list[str]:

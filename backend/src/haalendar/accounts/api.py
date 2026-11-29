@@ -182,8 +182,8 @@ async def totp_enable(
 
 
 @me_router.post("/me/totp/disable", status_code=status.HTTP_204_NO_CONTENT, operation_id="disableTotp")
-async def totp_disable(auth: Auth, db: DbSession, mailer: AppMailer) -> None:
-    await service.totp_disable(db, mailer, auth.session, auth.user)
+async def totp_disable(auth: Auth, db: DbSession, mailer: AppMailer, settings: AppSettings) -> None:
+    await service.totp_disable(db, mailer, settings, auth.session, auth.user)
 
 
 @setup_router.get("/status", operation_id="getSetupStatus")

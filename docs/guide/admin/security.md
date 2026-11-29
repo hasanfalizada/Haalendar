@@ -42,9 +42,30 @@ Policy, rate limits, locks after wrong passwords, row-level security in the data
   more: `migrate` gives the app's role the new password at the start. `POSTGRES_PASSWORD` is changed in the database
   first, then in `.env`: `docker compose exec db psql -U haalendar -d haalendar`, then `\password haalendar` asks for
   the new one twice (it never shows up in the shell history), `\q`.
-  `HAALENDAR_SECRET_KEY` is the exception: the two-factor and Web Push secrets in the database are encrypted with it,
-  and the app cannot yet read them with a new one. After a change, people with two-factor sign-in can sign in only
-  with a recovery code (then turn two-factor sign-in off and on again), and push notifications stop. Change it only
-  when it has leaked, and tell the users first.
+  `HAALENDAR_SECRET_KEY` needs one step more: see [Changing the secret key](#changing-the-secret-key).
 - **A problem in Haalendar itself:** report it privately as the [security policy](../../../SECURITY.md) says, not as
   a public issue.
+
+## Changing the secret key
+
+<!-- +++===+++ 2026-11-28 — Hasan Alizada — HAAL-198 (D-131). -->
+`HAALENDAR_SECRET_KEY` encrypts the two-factor secrets of the users and the installation's Web Push key in the
+database. To change it (for example after it leaked), keep the old one for one start:
+
+1. Make a backup ([Back up and restore](backup.md)).
+2. In `.env`: move the current value to `HAALENDAR_SECRET_KEY_PREVIOUS=`, put a new one (`openssl rand -hex 32`) in
+   `HAALENDAR_SECRET_KEY=`, then `docker compose up -d`.
+3. `docker compose logs migrate | grep secrets_rotation_done` shows how many secrets were encrypted again with the new
+   key (`reencrypted`) and that none was left unreadable (`two_factor_unreadable` is 0).
+4. Remove the line `HAALENDAR_SECRET_KEY_PREVIOUS=` from `.env` and run `docker compose up -d` again. Nobody notices
+   the change: two-factor sign-in and browser notifications go on working.
+
+If the old key is lost, set only the new one. Nothing fails, but:
+
+- people with two-factor sign-in are told to sign in with one of their recovery codes, then to turn two-factor
+  sign-in off and set it up again in Settings (administrators too, even when the installation requires it for them:
+  the administration stays closed to them until it is set up again);
+- the installation gets a new Web Push key, and browser notifications are off on every device until their users turn
+  them on again in Settings (`push_key_replaced` in the log of `migrate`).
+
+Tell the users before.

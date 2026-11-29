@@ -65,6 +65,8 @@ fi
 cd backend
 uv run haalendar-db-bootstrap >"$DEV_DIR/bootstrap.log" 2>&1 || { echo "bootstrap failed, see $DEV_DIR/bootstrap.log"; exit 1; }
 uv run alembic upgrade head >"$DEV_DIR/migrate.log" 2>&1 || { echo "migrations failed, see $DEV_DIR/migrate.log"; exit 1; }
+# HAAL-198 (D-131): as the image's migrate does, the secrets follow a change of the secret key.
+uv run haalendar-rotate-secrets >>"$DEV_DIR/migrate.log" 2>&1 || { echo "secret rotation failed, see $DEV_DIR/migrate.log"; exit 1; }
 DEMO_LINE=""
 if [ "$DEMO" = 1 ]; then
   uv run python -m haalendar.demo.local >"$DEV_DIR/demo.log" 2>&1 || { echo "demo data failed, see $DEV_DIR/demo.log"; exit 1; }

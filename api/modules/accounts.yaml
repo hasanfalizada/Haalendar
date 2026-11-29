@@ -66,6 +66,9 @@ paths:
           content: { application/json: { schema: { $ref: '#/components/schemas/LoginResult' } } }
         '401': { $ref: '../components/common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: '../components/common.yaml#/components/responses/Forbidden' }
+        # +++===+++ 2026-11-28 — Hasan Alizada — HAAL-198 (D-131). invalid_state: the two-factor secret cannot be read
+        # (the secret key changed without the previous one) — sign in with a recovery code.
+        '409': { $ref: '../components/common.yaml#/components/responses/Conflict' }
         '429': { $ref: '../components/common.yaml#/components/responses/TooManyRequests' }
   auth_logout:
     post:
@@ -449,7 +452,10 @@ paths:
               properties:
                 totp_code: { type: string, pattern: '^\d{6}$' }
       responses:
+        '401': { $ref: '../components/common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: '../components/common.yaml#/components/responses/Forbidden' }
+        # invalid_state: already enabled, no setup started, or the setup was begun with a secret key since replaced.
+        '409': { $ref: '../components/common.yaml#/components/responses/Conflict' }
         '200':
           description: Enabled
           content:
@@ -539,6 +545,8 @@ paths:
       responses:
         '200': { description: Key, content: { application/json: { schema: { type: object, required: [public_key], properties: { public_key: { type: string } } } } } }
         '401': { $ref: '../components/common.yaml#/components/responses/Unauthorized' }
+        # HAAL-198 (D-131): invalid_state while the push key cannot be read (until `migrate` has replaced it).
+        '409': { $ref: '../components/common.yaml#/components/responses/Conflict' }
 
 components:
   schemas:
