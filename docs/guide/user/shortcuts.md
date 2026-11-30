@@ -3,7 +3,8 @@
 +++===+++ 2026-11-26 — Hasan Alizada — HAAL-153 (D-129, stage 2). `backend/tests/test_user_guide.py` fails when a key of
 the app is missing here.
 
-`?` in the app lists the keys of the page you are on. `Mod` is `Ctrl` on Windows and Linux and `⌘` on a Mac. Single
+`?` in the app lists the keys of the page you are on, also over an open window such as a note or the search (not
+while you type in a field). `Mod` is `Ctrl` on Windows and Linux and `⌘` on a Mac. Single
 keys do nothing while you type in a field.
 
 ## Everywhere
@@ -31,6 +32,9 @@ keys do nothing while you type in a field.
 
 In the details of an event: `E` edits, `D` duplicates, `Delete` deletes, `Mod+Z` undoes it.
 
+In the mini calendar: `Left` / `Right` and `Up` / `Down` move by a day and a week, `PageUp` / `PageDown` by a month,
+`Home` / `End` to the start and end of the week, `Enter` or `Space` opens the day.
+
 ## Lists: the day's events, the trash
 
 | Keys | What they do |
@@ -49,4 +53,18 @@ In the details of an event: `E` edits, `D` duplicates, `Delete` deletes, `Mod+Z`
 |---|---|
 | `Alt+Up`, `Alt+Down`, `Alt+Left`, `Alt+Right` | Move the focused note or card (on a board also to the next column) |
 | `Alt+Up` / `Alt+Down` in a checklist item | Move the item |
-| `Ctrl+Enter` in a comment | Send it |
+| `Enter` in a checklist item | A new item after it |
+| `Backspace` in an empty checklist item | Remove the item |
+| `Enter` / `Esc` while adding a card | Add the card / stop adding |
+| `Mod+Enter` in a comment | Send it, or save the changed comment |
+
+## Text and windows
+
+| Keys | What they do |
+|---|---|
+| `Mod+B` / `Mod+I` in a text with formatting | Bold / italic |
+| `Left` / `Right` on the Write and Preview tabs | Switch between them |
+| `Left` / `Right` in the image preview | Previous / next image |
+| `Up` / `Down` in the search | Previous / next result |
+| `Ctrl+Home` / `Ctrl+End` in the search | First / last result |
+| `Enter` in the search | Open the result |

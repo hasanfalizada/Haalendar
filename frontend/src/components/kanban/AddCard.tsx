@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useShortcut } from "@/lib/shortcuts";
 
 const TITLE_MAX = 200;
 
@@ -21,6 +22,15 @@ export function AddCard({ columnName, onAdd }: AddCardProps) {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [busy, setBusy] = useState(false);
+  // +++===+++ 2026-11-30 15:42 +04 — Hasan Alizada — HAAL-202. Enter and Esc of the title field are listed in "?" while it is open.
+  useShortcut({ id: "kanban:add-card", keys: ["Enter"], group: "editing", label: "shortcuts.addCard", enabled: open });
+  useShortcut({
+    id: "kanban:add-card-cancel",
+    keys: ["Esc"],
+    group: "editing",
+    label: "shortcuts.addCardCancel",
+    enabled: open,
+  });
 
   async function add() {
     const trimmed = title.trim();

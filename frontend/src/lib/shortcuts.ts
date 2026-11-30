@@ -184,6 +184,9 @@ const SYMBOLS: Record<string, string> = {
   Left: "←",
   Right: "→",
   Delete: IS_APPLE ? "⌦" : "Del",
+  Backspace: IS_APPLE ? "⌫" : "Backspace",
+  PageUp: "PgUp",
+  PageDown: "PgDn",
 };
 
 /** Key caps for display: Mod → Ctrl or ⌘, arrows as symbols. */

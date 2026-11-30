@@ -42,7 +42,7 @@ import {
   snippet,
 } from "@/lib/search";
 import { compileFilter } from "@/lib/searchFilter";
-import { keyCaps } from "@/lib/shortcuts";
+import { keyCaps, useShortcut } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
 import { localKeys, localRows } from "@/sync";
 import type { EntityType } from "@/sync/db";
@@ -107,6 +107,15 @@ export default function SearchWindow() {
   const shares = useLocal(user, "share");
   const mode = useSearchMode();
   const palette = mode === "commands";
+  // +++===+++ 2026-11-30 15:42 +04 — Hasan Alizada — HAAL-202. The result list's keys (`onKeyDown` below) are listed in "?" while the window is open.
+  useShortcut({ id: "search-move", keys: ["Up", "Down"], group: "navigation", label: "shortcuts.searchMove" });
+  useShortcut({
+    id: "search-ends",
+    keys: ["Ctrl+Home", "Ctrl+End"],
+    group: "navigation",
+    label: "shortcuts.searchEnds",
+  });
+  useShortcut({ id: "search-open", keys: ["Enter"], group: "navigation", label: "shortcuts.searchOpen" });
   const location = useRouterState({ select: (state) => state.location });
   // +++===+++ 2026-11-23 12:00 +04 — Hasan Alizada — HAAL-046 (D-120). The filters, under the field.
   const labels = useLocal(user, "label");

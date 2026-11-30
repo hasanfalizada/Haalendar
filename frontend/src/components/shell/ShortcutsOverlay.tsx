@@ -4,6 +4,8 @@
 // which move the focus between the regions of the page (navigation, content, notifications).
 // +++===+++ 2026-10-19 — Hasan Alizada — HAAL-044. Can be opened from elsewhere (lib/shortcutsOverlay; Help in the
 // user menu).
+// +++===+++ 2026-11-30 15:42 +04 — Hasan Alizada — HAAL-202. "?" opens over a dialog too (outside a text field), so the keys of a note, a card or the search
+// window can be looked up there; the keys that a widget handles itself are registered for display where it is mounted.
 import { Keyboard } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -52,6 +54,7 @@ export function ShortcutsOverlay({ className }: { className?: string }) {
     keys: ["?"],
     group: "general",
     label: "shortcuts.overlay",
+    allowInDialog: true,
     handler: () => {
       setOpen(true);
     },

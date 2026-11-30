@@ -4,7 +4,7 @@
 // the day of month (the last day when shorter), phones: one button per day with colour bars.
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { localDb } from "@/sync/db";
 
@@ -141,6 +141,13 @@ describe("month view", { timeout: 15_000 }, () => {
   });
 
   it("moves by a month keeping the day, or the month's last day", async () => {
+    // +++===+++ 2026-11-30 16:20 +04 — Hasan Alizada — P21. Only the date is fixed, timers stay real: on the day the
+    // test reached (2026-11-30) was today, which D-132 leaves out of the address, and the test failed on that day.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-10-15T10:00:00Z"));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const { router, user } = await open("/calendar?date=2026-10-31&view=month");
     await user.click(screen.getByRole("button", { name: "Next month" }));
     await screen.findByRole("heading", { level: 1, name: "Calendar: November 2026" });
