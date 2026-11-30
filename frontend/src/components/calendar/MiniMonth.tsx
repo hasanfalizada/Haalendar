@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { addDays } from "@/lib/datetime";
 import { dayLabel } from "@/lib/dayView";
 import { addMonths, monthGrid, monthOf, sameDayIn, weekStartOf, weekdayOrder } from "@/lib/monthGrid";
+import { useShortcut } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
 
 interface MiniMonthProps {
@@ -68,6 +69,31 @@ export function MiniMonth({ selected, today, weekStart, marked, onSelect, onMont
   const [focusDate, setFocusDate] = useState(selected);
   const moved = useRef(false);
   const grid = useRef<HTMLTableElement>(null);
+  // +++===+++ 2026-11-30 15:42 +04 — Hasan Alizada — HAAL-202. The grid's keys (`onKeyDown` below) are listed in "?" on the calendar.
+  useShortcut({
+    id: "calendar:mini-day",
+    keys: ["Left", "Right", "Up", "Down"],
+    group: "navigation",
+    label: "shortcuts.miniMonthDay",
+  });
+  useShortcut({
+    id: "calendar:mini-month",
+    keys: ["PageUp", "PageDown"],
+    group: "navigation",
+    label: "shortcuts.miniMonthMonth",
+  });
+  useShortcut({
+    id: "calendar:mini-week",
+    keys: ["Home", "End"],
+    group: "navigation",
+    label: "shortcuts.miniMonthWeek",
+  });
+  useShortcut({
+    id: "calendar:mini-open",
+    keys: ["Enter", "Space"],
+    group: "navigation",
+    label: "shortcuts.miniMonthOpen",
+  });
   const days = monthGrid(shown, weekStart);
 
   // The calendar follows the selected day (prev / next day, Today, the URL) — adjusted while rendering, React's pattern

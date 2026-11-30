@@ -31,6 +31,7 @@ import { useConnectionState } from "@/components/shell/useConnectionState";
 import { Button } from "@/components/ui/button";
 import { type ActivityLine, type ActivityNames, activityLine, type ItemKind } from "@/lib/activity";
 import { useInstantFormat } from "@/lib/datetime";
+import { useShortcut } from "@/lib/shortcuts";
 import { useNow } from "@/lib/useNow";
 import { localKeys, localRows } from "@/sync";
 import type { EntityType } from "@/sync/db";
@@ -268,6 +269,8 @@ function CommentBox({ user, card }: { user: string; card: Row }) {
   const [busy, setBusy] = useState(false);
   const id = String(card.id);
   const tooLong = body.length > COMMENT_MAX;
+  // +++===+++ 2026-11-30 15:42 +04 — Hasan Alizada — HAAL-202. Ctrl/Cmd+Enter of `sendKey` is listed in "?" while a card shows its comment box.
+  useShortcut({ id: "comment-send", keys: ["Mod+Enter"], group: "editing", label: "shortcuts.commentSend" });
 
   async function send() {
     if (busy || !sendable(body)) return;

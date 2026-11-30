@@ -22,6 +22,8 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 - While the details of an event are open, the event is framed and the other events are greyed out, in every view of
   the calendar, so you can see which event the details belong to.
+- `?` lists every key that works where you are, also the keys of the checklist, of adding a card, of the text editor,
+  of comments, of the image preview, of the mini calendar and of the search, and it opens over an open window too.
 
 ## [1.2.1] - 2026-11-29
 
