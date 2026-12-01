@@ -123,7 +123,21 @@ export function stubApi(routes: Record<string, Handler>): Call[] {
       hold.mockRestore();
     });
   }
-  const table = Object.entries({ ...DEFAULTS, ...routes }).map(([key, handler]) => [matcher(key), handler] as const);
+  // +++===+++ 2026-11-30 17:30 +04 — Hasan Alizada — HAAL-203. The app asks GET /auth/session on start; unless a test
+  // stubs it, it answers from the test's "GET /me": its profile as `me`, or `me` null where /me answers 401.
+  const session: Record<string, Handler> = {};
+  const meHandler = routes["GET /me"];
+  if (meHandler && !routes["GET /auth/session"]) {
+    session["GET /auth/session"] = async (call) => {
+      const answer = await meHandler(call);
+      if (answer.status === 401) return json({ me: null });
+      if (!answer.ok) return answer;
+      return json({ me: (await answer.json()) as unknown });
+    };
+  }
+  const table = Object.entries({ ...DEFAULTS, ...session, ...routes }).map(
+    ([key, handler]) => [matcher(key), handler] as const,
+  );
   vi.stubGlobal(
     "fetch",
     vi.fn(async (request: Request) => {

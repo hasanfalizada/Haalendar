@@ -42,6 +42,9 @@ RATE_LIMIT_EXEMPT_PREFIXES = ("/api/v1/health/",)
 # (static, cached by the browser) are not — a cold load fetches dozens of them.
 RATE_LIMITED_PREFIXES = ("/api/", "/metrics")
 AUTH_PREFIX = "/api/v1/auth/"
+# +++===+++ 2026-11-30 17:30 +04 — Hasan Alizada — HAAL-203. The web app's start question (GET /auth/session) reads, it
+# signs nobody in: it counts against the API budget only, not the small one for signing in, which it used up at once.
+AUTH_BUDGET_EXEMPT = frozenset({"/api/v1/auth/session"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -190,7 +193,12 @@ class RateLimitGuard:
         allowed, retry_after, policy = True, 0.0, self.per_minute
         if self.limiter is not None:
             allowed, retry_after = self.limiter.take(key)
-        if allowed and self.auth_limiter is not None and path.startswith(AUTH_PREFIX):
+        if (
+            allowed
+            and self.auth_limiter is not None
+            and path.startswith(AUTH_PREFIX)
+            and path not in AUTH_BUDGET_EXEMPT
+        ):
             allowed, retry_after = self.auth_limiter.take(key)
             policy = self.auth_per_minute
         if not allowed:

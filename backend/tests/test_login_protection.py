@@ -174,7 +174,10 @@ def test_auth_endpoints_have_a_stricter_rate_limit(clean_db: str, mail_dir: Path
         auth_rate_limit_burst="3",
     )
     with TestClient(create_app(settings), base_url="https://testserver") as api:
+        # +++===+++ 2026-11-30 17:30 +04 — Hasan Alizada — HAAL-203. The web app's start question is not part of it.
+        sessions = [api.get("/api/v1/auth/session").status_code for _ in range(5)]
         statuses = [login(api, "nobody@example.org", WRONG)[0] for _ in range(4)]
         health = api.get("/api/v1/health/live").status_code
+    assert sessions == [200] * 5
     assert statuses == [401, 401, 401, 429]
     assert health == 200
