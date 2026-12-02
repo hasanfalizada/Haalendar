@@ -4,12 +4,12 @@
 // desktops (collapsible, remembered), on tablets (overlay) and the date sheet on phones.
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { addMonths, monthGrid, sameDayIn } from "@/lib/monthGrid";
 import { localDb } from "@/sync/db";
 
-import { json, me, renderApp, settings, stubApi } from "./fake-api";
+import { fixToday, json, me, renderApp, settings, stubApi } from "./fake-api";
 import { stubMatchMedia } from "./setup";
 
 const USER = me().id;
@@ -32,6 +32,12 @@ function screenWidth(width: number): void {
     }),
   );
 }
+
+// +++===+++ 2026-12-01 10:30 +04 — Hasan Alizada — HAAL-215. The dates here are fixed, so "today" is too: T went to December on
+// 2026-12-01, where October 31 is not in the mini month, and December 1 was left out of the address that day.
+beforeEach(() => {
+  fixToday();
+});
 
 afterEach(() => {
   stubMatchMedia(false);
@@ -88,9 +94,8 @@ describe("desktop", { timeout: 15_000 }, () => {
     const { router, user } = await open("/calendar?date=2026-10-22");
     const sidebar = await screen.findByRole("complementary", { name: "Calendar sidebar" });
     const grid = within(sidebar).getByRole("grid", { name: "October 2026" });
-    // "today" is part of the name when the test runs on that day.
     expect(
-      await within(grid).findByRole("button", { name: /^Friday, October 23, 2026, (today, )?has events$/ }),
+      await within(grid).findByRole("button", { name: "Friday, October 23, 2026, has events" }),
     ).toBeInTheDocument();
     expect(within(grid).getByRole("gridcell", { selected: true })).toHaveTextContent("22");
 

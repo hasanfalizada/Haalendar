@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { localDb } from "@/sync/db";
 
-import { json, me, noPush, renderApp, settings, stubApi } from "./fake-api";
+import { fixToday, json, me, noPush, renderApp, settings, stubApi } from "./fake-api";
 import { stubMatchMedia } from "./setup";
 
 const USER = me().id;
@@ -20,6 +20,8 @@ const PLAN = "0199f000-0000-7000-8000-0000000000e2";
 const BLOCKED = "0199f000-0000-7000-8000-0000000000e3";
 
 beforeEach(() => {
+  // +++===+++ 2026-12-01 10:30 +04 — Hasan Alizada — HAAL-215. DAY is fixed, so "today" is too: on 2026-12-01 DAY was today.
+  fixToday();
   vi.stubGlobal(
     "matchMedia",
     vi.fn((query: string) => {

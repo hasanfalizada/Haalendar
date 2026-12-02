@@ -31,8 +31,13 @@ overrides:
   # (GHSA-g3hv-75wg-m249) via glob, ESLint and typescript-eslint, build and lint time only; glob 14.0.3 and minimatch
   # 11.0.3 are older than 7 days and keep the APIs these parents call (globSync, minimatch, Minimatch). ejs 7 has no
   # dependencies: it drops jake > filelist > minimatch 5 of rollup-plugin-off-main-thread, which only calls ejs.render.
-  "glob@>=11.0.0 <14.0.2": "14.0.3"
-  "minimatch@>=10.0.0 <11.0.1": "11.0.3"
+  # +++===+++ 2026-12-01 08:25 +04 — Hasan Alizada — Dependency deadline: glob 14.0.6 (GHSA-qxr8-q827-836c, `ignore`
+  # patterns lack the brace expansion limit; build time only, via workbox-build); 14.0.6 is older than 7 days.
+  "glob@>=11.0.0 <14.0.6": "14.0.6"
+  # +++===+++ 2026-12-01 13:55 +04 — Hasan Alizada — HAAL-214. minimatch 11.0.9 (GHSA-cf2h-pxjq-68xw, quadratic compile
+  # time of long wildcard patterns; lint and build time only), the version glob 14.0.6 brings; older than 7 days.
+  "minimatch@>=11.0.0 <11.0.7": "11.0.9"
+  "minimatch@>=10.0.0 <11.0.1": "11.0.9"
   "ejs@>=3.0.0 <7.0.0": "7.0.2"
 
 # +++===+++ 2026-10-25 — Hasan Alizada — Temporary pnpm audit exceptions whose fixes are younger than 7 days. Listed with
@@ -41,3 +46,4 @@ auditConfig:
   ignoreGhsas:
     - GHSA-gcqx-w48m-w2h4
     - GHSA-fc5q-39xc-vjpf
+    - GHSA-ghv9-86vm-4v8m

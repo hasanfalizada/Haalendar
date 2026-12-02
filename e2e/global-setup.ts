@@ -17,7 +17,8 @@ const scripts = resolve(here, "../scripts/dev");
 export default async function globalSetup(config: FullConfig): Promise<() => void> {
   const own = !process.env.E2E_BASE_URL;
   // +++===+++ 2026-10-31 — Hasan Alizada — HAAL-142. With the production build for the offline project.
-  if (own) execFileSync(resolve(scripts, "stack-up.sh"), ["--preview"], { stdio: "inherit" });
+  // +++===+++ 2026-12-01 13:31 +04 — Hasan Alizada — HAAL-217. With the raised rate limits of an end-to-end run.
+  if (own) execFileSync(resolve(scripts, "stack-up.sh"), ["--preview", "--e2e"], { stdio: "inherit" });
   const stop = () => {
     if (own) execFileSync(resolve(scripts, "stack-down.sh"), { stdio: "inherit" });
   };
