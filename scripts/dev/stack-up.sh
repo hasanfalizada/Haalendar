@@ -6,7 +6,7 @@
 # plain http on a host name is not a secure context, so browser APIs the app needs (crypto.randomUUID, service
 # worker) are missing there. Logs, uploads and the session ids live in <repo>/.dev (git-ignored);
 # each process runs in its own session (setsid), so stack-down stops it with all its children.
-# Usage: scripts/dev/stack-up.sh [--demo] [--preview] [--scan]   then open the printed URL; stop with scripts/dev/stack-down.sh
+# Usage: scripts/dev/stack-up.sh [--demo] [--preview] [--scan] [--e2e]   then open the printed URL; stop with scripts/dev/stack-down.sh
 # +++===+++ 2026-10-31 — Hasan Alizada — HAAL-142. --preview also builds the web app for production and serves it with
 # `vite preview` on http://localhost:4173 (same API): the build with the service worker, so the app opens offline
 # after a reload (D-55). The offline end-to-end tests use it.
@@ -18,6 +18,9 @@
 # +++===+++ 2026-11-18 21:00 +04 — Hasan Alizada — HAAL-193. --demo fills the new database with the public demo's
 # made-up accounts and data (dates of the current week; python -m haalendar.demo.local) and makes Mira its
 # administrator, so a live check starts without the first-run setup. Not demo mode: nothing is refused or reset.
+# +++===+++ 2026-12-01 13:31 +04 — Hasan Alizada — HAAL-217. --e2e raises the rate limits for the end-to-end tests (e2e/global-setup.ts), as
+# compose-check.sh does for its run: all tests come from one address, and the faster the run, the closer it came to the
+# budget of .env.example (a run on an idle server got 429 at the 15th test). The limiter is tested in the backend.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
@@ -28,12 +31,14 @@ export PATH="$HOME/.local/bin:$PATH"
 PREVIEW=0
 SCAN=0
 DEMO=0
+E2E=0
 for arg in "$@"; do
   case "$arg" in
     --preview) PREVIEW=1 ;;
     --scan) SCAN=1 ;;
     --demo) DEMO=1 ;;
-    *) echo "unknown option: $arg (--preview, --scan, --demo)"; exit 2 ;;
+    --e2e) E2E=1 ;;
+    *) echo "unknown option: $arg (--preview, --scan, --demo, --e2e)"; exit 2 ;;
   esac
 done
 DB=haalendar-dev-db
@@ -57,9 +62,11 @@ export HAALENDAR_STORAGE_DIR="$DEV_DIR/storage" HAALENDAR_MAIL_DIR="$DEV_DIR/mai
 export HAALENDAR_BIND_HOST=127.0.0.1 HAALENDAR_PORT="$API_PORT" HAALENDAR_PUBLIC_URL="$URL"
 # The production build on 4173 sends unsafe requests from its own origin (CSRF Origin check).
 export HAALENDAR_EXTRA_ALLOWED_ORIGINS=http://localhost:4173,http://127.0.0.1:4173
-if [ "$SCAN" = 1 ]; then
+if [ "$SCAN" = 1 ] || [ "$E2E" = 1 ]; then
   export HAALENDAR_RATE_LIMIT_PER_MINUTE=100000 HAALENDAR_RATE_LIMIT_BURST=10000
   export HAALENDAR_AUTH_RATE_LIMIT_PER_MINUTE=1000 HAALENDAR_AUTH_RATE_LIMIT_BURST=500
+fi
+if [ "$SCAN" = 1 ]; then
   export HAALENDAR_EXTRA_ALLOWED_HOSTS="${SCAN_HOST:-172.17.0.1}"
 fi
 cd backend

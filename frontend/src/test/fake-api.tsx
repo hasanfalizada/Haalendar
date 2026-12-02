@@ -152,6 +152,20 @@ export function renderApp(initialPath: string) {
   return { router, queryClient };
 }
 
+// +++===+++ 2026-12-01 10:30 +04 — Hasan Alizada — HAAL-215. Tests whose dates are fixed in the code fix "today" too: the calendar
+// treats today differently (D-132 leaves it out of the address, the heading says "Today", T and the mini month go to
+// it), so such a test failed on the day its fixed date was today. Only Date is faked; timers stay real.
+export const FIXED_NOW = "2026-10-15T10:00:00Z";
+
+/** Fixes "today" at 2026-10-15 for the running test; real time comes back when it finishes. */
+export function fixToday(): void {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(FIXED_NOW));
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+}
+
 /** A single component with the query client, translations and the notification region (no router). */
 export function renderWithProviders(ui: ReactNode) {
   const queryClient = createQueryClient();
