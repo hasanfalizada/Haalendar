@@ -23,6 +23,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hidden_layers: [], // +++===+++ 2026-11-23 22:58 +04 — Hasan Alizada — HAAL-121 (D-122).
   day_layout: "list", // +++===+++ 2026-11-25 11:40 +04 — Hasan Alizada — HAAL-195 (D-124).
   overdue_counter: false, // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-210 (D-137).
+  time_scale: "30", // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211 (D-138).
   version: 0,
 };
 

@@ -35,7 +35,7 @@ import { useEventMarks } from "@/lib/eventRow";
 import type { OpenDetails } from "@/lib/openDetails";
 import { cn } from "@/lib/utils";
 import type { DropTarget } from "@/lib/eventDrag";
-import { DAY_MINUTES, MIN_MINUTES, layoutDay } from "@/lib/weekView";
+import { DAY_MINUTES, hourHeight, layoutDay, minMinutesAt } from "@/lib/weekView";
 
 import { DropArea } from "./DropArea";
 import { type DetailsAnchor, type DragData, EventButton } from "./EventButton";
@@ -45,8 +45,6 @@ import { EventIcons } from "./EventRow";
 
 type Row = Record<string, unknown>;
 
-export const HOUR_PX = 48;
-const MINUTE_PX = HOUR_PX / 60;
 /** All-day entries a day shows while the row is folded. */
 export const ALL_DAY_SHOWN = 3;
 const ALL_DAY_KEY = "haalendar.calendar.allDay";
@@ -133,9 +131,30 @@ export function WeekGrid({
   const eventMarks = useEventMarks();
   // +++===+++ 2026-11-18 16:37 +04 — Hasan Alizada — HAAL-185. The all-day row in the order the user chose (D-111); the
   // timed events are laid out by their hours.
-  const { time_format: timeFormat, day_order: by } = useSettings();
+  // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211. The hours at the scale the user chose (D-138); fit follows the
+  // height the hours have.
+  const { time_format: timeFormat, day_order: by, time_scale: scale } = useSettings();
   const now = useMinuteOfDay(viewerTz);
   const scroller = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState<number | null>(null);
+  useEffect(() => {
+    const box = scroller.current;
+    if (scale !== "fit" || !box) return;
+    const measure = () => {
+      setVisible(box.clientHeight || null);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    return () => {
+      observer.disconnect();
+    };
+  }, [scale]);
+  const hourPx = hourHeight(scale, visible);
+  const minutePx = hourPx / 60;
+  const minMinutes = minMinutesAt(hourPx);
+  // A low hour shows every second label, so they do not run into each other.
+  const labelEvery = hourPx < 16 ? 2 : 1;
   const week = useMemo(() => {
     const byDay = entriesOnDays(rows, days, viewerTz, by);
     const duesByDay = duesOn(days);
@@ -145,10 +164,10 @@ export function WeekGrid({
         day,
         allDay: entries.filter((entry) => entry.allDay),
         dues: duesByDay.get(day) ?? [],
-        timed: layoutDay(entries),
+        timed: layoutDay(entries, minMinutes),
       };
     });
-  }, [days, rows, viewerTz, by, duesOn]);
+  }, [days, rows, viewerTz, by, duesOn, minMinutes]);
   const hasToday = days.includes(today);
   const [allDayOpen, setAllDayOpen] = useState(storedAllDayOpen);
   const toggleAllDay = (open: boolean) => {
@@ -158,13 +177,13 @@ export function WeekGrid({
   // A day folds only what is more than one entry past the limit: "+1 more" would take the room of the one it hides.
   const folds = week.some(({ allDay, dues }) => allDay.length + dues.length > ALL_DAY_SHOWN + 1);
 
-  // A new week opens an hour before now (this week) or at 08:00; re-renders of the same week keep the scroll.
+  // A new week (or a new scale) opens an hour before now (this week) or at 08:00; re-renders keep the scroll.
   const firstDay = days[0];
   useEffect(() => {
-    const top = hasToday ? Math.max(0, now - 60) * MINUTE_PX : 8 * HOUR_PX;
+    const top = hasToday ? Math.max(0, now - 60) * minutePx : 8 * hourPx;
     if (scroller.current) scroller.current.scrollTop = top;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the week changes
-  }, [firstDay]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the week or the scale changes
+  }, [firstDay, scale]);
 
   const { range: time } = useEntryTime();
   const anchor: DetailsAnchor = { open, onOpen, onClose, inPopover, details, boundary };
@@ -174,7 +193,7 @@ export function WeekGrid({
     ? "grid grid-cols-[2.75rem_minmax(0,1fr)] md:grid-cols-[3.5rem_minmax(0,1fr)]"
     : "grid grid-cols-[2.75rem_repeat(7,minmax(0,1fr))] md:grid-cols-[3.5rem_repeat(7,minmax(0,1fr))]";
   return (
-    <CalendarDnd minutePx={MINUTE_PX} onDrop={onDrop} {...(onSchedule ? { onSchedule } : {})}>
+    <CalendarDnd minutePx={minutePx} onDrop={onDrop} {...(onSchedule ? { onSchedule } : {})}>
       <div className="flex h-full min-h-0">
         <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col text-xs">
           <div className={cn(columns, "border-b border-line", single && "hidden")} aria-hidden>
@@ -291,17 +310,19 @@ export function WeekGrid({
             })}
           </div>
           <div ref={scroller} className="relative min-h-0 flex-1 overflow-y-auto">
-            <div className={columns} style={{ height: 24 * HOUR_PX }}>
+            <div className={columns} style={{ height: 24 * hourPx }} data-hour-px={hourPx}>
               <div className="relative" aria-hidden>
-                {Array.from({ length: 23 }, (_, i) => i + 1).map((hour) => (
-                  <span
-                    key={hour}
-                    className="absolute right-1 -translate-y-1/2 text-[10.5px] text-muted tabular-nums"
-                    style={{ top: hour * HOUR_PX }}
-                  >
-                    {clockText(`${String(hour).padStart(2, "0")}:00`, i18n.language, timeFormat)}
-                  </span>
-                ))}
+                {Array.from({ length: 23 }, (_, i) => i + 1)
+                  .filter((hour) => hour % labelEvery === 0)
+                  .map((hour) => (
+                    <span
+                      key={hour}
+                      className="absolute right-1 -translate-y-1/2 text-[10.5px] text-muted tabular-nums"
+                      style={{ top: hour * hourPx }}
+                    >
+                      {clockText(`${String(hour).padStart(2, "0")}:00`, i18n.language, timeFormat)}
+                    </span>
+                  ))}
               </div>
               {week.map(({ day, timed }) => (
                 <DropArea
@@ -311,23 +332,22 @@ export function WeekGrid({
                   data-week-grid
                   key={day}
                   aria-label={dayLabel(day, i18n.language)}
-                  className={cn(
-                    "relative border-l border-line",
-                    "bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_47px,var(--color-line)_47px,var(--color-line)_48px)]",
-                    day === today && "bg-primary-tint/30",
-                  )}
+                  className={cn("relative border-l border-line", day === today && "bg-primary-tint/30")}
+                  style={{
+                    backgroundImage: `repeating-linear-gradient(to bottom, transparent 0, transparent ${String(hourPx - 1)}px, var(--color-line) ${String(hourPx - 1)}px, var(--color-line) ${String(hourPx)}px)`,
+                  }}
                 >
                   {timed.map((block) => {
                     const id = `week-${day}-${block.entry.key}`;
                     const marks = eventMarks(block.entry);
-                    const height = Math.max(block.end - block.start, MIN_MINUTES) * MINUTE_PX;
+                    const height = Math.max(block.end - block.start, minMinutes) * minutePx;
                     return (
                       <li
                         key={block.entry.key}
                         className="absolute px-px"
                         style={{
-                          top: block.start * MINUTE_PX,
-                          height: Math.min(height, (DAY_MINUTES - block.start) * MINUTE_PX),
+                          top: block.start * minutePx,
+                          height: Math.min(height, (DAY_MINUTES - block.start) * minutePx),
                           left: `${String((block.column / block.columns) * 100)}%`,
                           width: `${String(100 / block.columns)}%`,
                         }}
@@ -364,7 +384,7 @@ export function WeekGrid({
                       aria-hidden
                       data-testid="now-line"
                       className="pointer-events-none absolute inset-x-0 z-10 h-0.5 bg-danger"
-                      style={{ top: now * MINUTE_PX }}
+                      style={{ top: now * minutePx }}
                     >
                       <span className="absolute -top-1 -left-1 size-2.5 rounded-full bg-danger" />
                     </li>

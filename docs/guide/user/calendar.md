@@ -6,7 +6,9 @@
 
 **Day**, **Week**, **Month** and **Agenda** at the top (keys `D`, `W`, `M`, `A`); the arrows or `←` `→` move by
 one day, week, month or range, **Today** (`T`) always brings the current date, after midnight too. The day shows its events as a list, or as **Hours** with
-**Day as**; the agenda lists the coming days (how many: [Settings](settings.md#preferences)). The address in the browser
+**Day as**. The week and the day on the hours have a **Time scale** beside the views: 1 hour, 30 or 15 minutes a row
+of the grid, or **Fit the day** to see the whole day without scrolling (also in [Settings](settings.md#preferences)).
+The agenda lists the coming days (how many: [Settings](settings.md#preferences)). The address in the browser
 keeps the view and the date, so a bookmark opens the same page; on today the address has no date, so a reload or a
 bookmark opens the current day, and an open calendar moves on to the new day at midnight.
 

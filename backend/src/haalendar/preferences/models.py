@@ -45,6 +45,8 @@ class UserSettings(Base):
     day_layout: Mapped[str] = mapped_column(String(5), default="list", server_default="list")
     # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-210. "N overdue events" under the mini month, off by default (D-137).
     overdue_counter: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211. The scale of the hour grid: 60, 30, 15 minutes a row, or fit (D-138).
+    time_scale: Mapped[str] = mapped_column(String(3), default="30", server_default="30")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     version: Mapped[int] = mapped_column(BigInteger, default=1, server_default="1")

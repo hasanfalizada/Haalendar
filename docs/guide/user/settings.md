@@ -13,6 +13,7 @@ menu; they follow you to every device.
 | Default color for new items | The colour new events, notes and cards get |
 | Agenda shows (days) | How many days the agenda view lists, 1 to 365 |
 | Events of a day | The order of a day's events: by time or by colour |
+| Time scale of the hours | How much time a row of the hour grid stands for in the week and the day on the hours: 1 hour (the most compact), 30 minutes (as before), 15 minutes, or Fit the day without scrolling; also beside the views of the calendar |
 | Show the number of overdue events | Off by default. When on, the calendar shows under the small month how many events of past days there are (for those who delete what is done) |
 | Week A/B | A label that alternates every week (for example for shifts or school weeks), counted from a week you choose |
 

@@ -18,6 +18,11 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+### Added
+
+- **Time scale** of the hours in the week and the day on the hours, as in Outlook: 1 hour, 30 or 15 minutes a row, or
+  the whole day fitted to the window; beside the views and in Settings → Preferences, for every device.
+
 ### Changed
 
 - An event with a reminder shows a bell after its title. The icons of an event (repeats, reminder, description,
