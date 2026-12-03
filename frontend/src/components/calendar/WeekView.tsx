@@ -194,11 +194,14 @@ export function WeekGrid({
               );
             })}
           </div>
+          {/* +++===+++ 2026-12-03 — Hasan Alizada — HAAL-212. `relative`: the row is the box of the hidden "All day" of
+              its events (sr-only, placed absolutely); without it they took the calendar's main area and gave it a
+              third scroll bar once the open row held many events. */}
           <div
             data-testid="all-day-row"
             className={cn(
               columns,
-              "shrink-0 border-b border-line",
+              "relative shrink-0 border-b border-line",
               allDayOpen && folds && "max-h-[40%] overflow-y-auto",
             )}
           >

@@ -33,6 +33,8 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ### Fixed
 
+- With many all-day events the open all-day row of the week and of the day on the hours no longer gives the calendar
+  a third scroll bar.
 - A comment you are typing on a card, new or a change, is no longer lost when the card closes: it waits on the device
   and is back in its box when you open the card again, also after a reload. Sending, saving, emptying the box or
   cancelling the change removes it.

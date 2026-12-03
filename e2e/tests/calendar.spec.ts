@@ -458,6 +458,66 @@ test("all-day events fold so the hours stay in sight; the day on the hours", asy
   }
 });
 
+// +++===+++ 2026-12-03 — Hasan Alizada — HAAL-212. A long open all-day row scrolls in its own box only: the hidden
+// "All day" of each event (sr-only, placed absolutely) once took the calendar's main area as its box, not the row, and
+// gave it a third scroll bar. 36 all-day events, written through sync (36 times through the editor would be slow).
+async function allDayEvents(page: Page, date: string, prefix: string, count: number): Promise<void> {
+  const me = (await (await page.request.get("/api/v1/me")).json()) as { csrf_token: string };
+  let calendar: string | undefined;
+  let since: string | undefined;
+  for (;;) {
+    const pulled = (await (
+      await page.request.get("/api/v1/sync/pull", { params: { limit: 500, ...(since ? { since } : {}) } })
+    ).json()) as {
+      changes: { entity_type: string; entity_id: string; data?: { is_default?: boolean } }[];
+      cursor: string;
+      has_more: boolean;
+    };
+    calendar ??= pulled.changes.find((c) => c.entity_type === "calendar" && c.data?.is_default)?.entity_id;
+    if (calendar || !pulled.has_more) break;
+    since = pulled.cursor;
+  }
+  expect(calendar, "the default calendar").toBeTruthy();
+  const mutations = Array.from({ length: count }, (_, n) => ({
+    mutation_id: crypto.randomUUID(),
+    entity_type: "item",
+    entity_id: crypto.randomUUID(),
+    op: "create",
+    data: {
+      kind: "event",
+      container_kind: "calendar",
+      container_id: calendar,
+      title: `${prefix} ${String(n + 1).padStart(2, "0")}`,
+      all_day: true,
+      start_date: date,
+      end_date: date,
+    },
+  }));
+  const pushed = await page.request.post("/api/v1/sync/push", {
+    data: { mutations },
+    headers: { "X-CSRF-Token": me.csrf_token },
+  });
+  expect(pushed.ok()).toBe(true);
+  const { results } = (await pushed.json()) as { results: { status: string }[] };
+  expect(results.map((r) => r.status)).toEqual(Array<string>(count).fill("applied"));
+}
+
+test("a long open all-day row scrolls in its own box, the calendar gets no scroll bar of its own", async ({ page }) => {
+  const day = "2027-08-18";
+  const prefix = unique("Many");
+  await allDayEvents(page, day, prefix, 36);
+  await page.setViewportSize({ width: 1280, height: 720 });
+
+  await page.goto(`/calendar?date=${day}&view=week`);
+  await page.getByRole("button", { name: "Show all all-day events" }).click();
+  const row = page.getByTestId("all-day-row");
+  await expect(row.getByRole("button", { name: new RegExp(`^Details of ${prefix}`) })).toHaveCount(36);
+  const week = await scrolling(page);
+  expect(week.boxes.some((box) => box.startsWith("main."))).toBe(false);
+  expect(week.boxes).toHaveLength(2); // the all-day row and the hours
+  await page.getByRole("button", { name: "Show fewer all-day events" }).click();
+});
+
 // +++===+++ 2026-11-25 18:27 +04 — Hasan Alizada — HAAL-196. The header keeps one line where it can, folding labels as
 // it needs (with the sidebar open, as a new user sees it: one line at 1600 px and up, New event with its label at
 // 1920 px); narrower it breaks after the date, and New event stays on the line of the views, never alone below.
