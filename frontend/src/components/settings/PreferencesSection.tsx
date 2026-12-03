@@ -49,6 +49,7 @@ interface Values extends Record<string, string> {
   default_color: Color;
   agenda_days: string;
   day_order: DayOrder;
+  overdue_counter: "true" | "false";
   week_ab_enabled: "true" | "false";
   week_ab_anchor: string;
   week_ab_label_a: string;
@@ -65,6 +66,7 @@ function valuesOf(settings: Settings): Values {
     default_color: settings.default_color,
     agenda_days: String(settings.agenda_days),
     day_order: settings.day_order,
+    overdue_counter: settings.overdue_counter ? "true" : "false",
     week_ab_enabled: settings.week_ab.enabled ? "true" : "false",
     week_ab_anchor: settings.week_ab.anchor ?? "",
     week_ab_label_a: settings.week_ab.labels?.[0] ?? "A",
@@ -81,6 +83,7 @@ function patchOf(values: Values, saved: Values): SettingsPatch {
   if (values.default_color !== saved.default_color) patch.default_color = values.default_color;
   if (values.agenda_days !== saved.agenda_days) patch.agenda_days = Number(values.agenda_days);
   if (values.day_order !== saved.day_order) patch.day_order = values.day_order;
+  if (values.overdue_counter !== saved.overdue_counter) patch.overdue_counter = values.overdue_counter === "true";
   const weekAb: NonNullable<SettingsPatch["week_ab"]> = {};
   if (values.week_ab_enabled !== saved.week_ab_enabled) weekAb.enabled = values.week_ab_enabled === "true";
   if (values.week_ab_anchor && values.week_ab_anchor !== saved.week_ab_anchor) weekAb.anchor = values.week_ab_anchor;
@@ -389,6 +392,20 @@ function PreferencesForm({ settings }: { settings: Settings }) {
             set("day_order", value);
           }}
         />
+        {/* +++===+++ 2026-12-03 — Hasan Alizada — HAAL-210. The overdue counter, off by default (D-137). */}
+        <div className="flex flex-col gap-1">
+          <label className="flex items-center gap-2 text-[13px]">
+            <input
+              type="checkbox"
+              checked={values.overdue_counter === "true"}
+              onChange={(e) => {
+                set("overdue_counter", e.target.checked ? "true" : "false");
+              }}
+            />
+            {t("preferences.overdueCounter")}
+          </label>
+          <p className="text-xs text-muted">{t("preferences.overdueCounterHint")}</p>
+        </div>
 
         <fieldset className="flex flex-col gap-3 rounded-sm border border-line p-3">
           <legend className="px-1 text-[13px] font-medium">{t("preferences.weekAb.title")}</legend>

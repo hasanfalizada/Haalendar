@@ -49,6 +49,10 @@ describe("preferences", () => {
     // +++===+++ 2026-11-18 16:37 +04 — Hasan Alizada — HAAL-185. The order of a day's events (D-111).
     expect(within(section).getByRole("radio", { name: "By time" })).toBeChecked();
     await user.click(within(section).getByRole("radio", { name: "By color" }));
+    // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-210. The overdue counter, off by default (D-137).
+    const counter = within(section).getByRole("checkbox", { name: "Show the number of overdue events" });
+    expect(counter).not.toBeChecked();
+    await user.click(counter);
     await user.click(within(section).getByRole("button", { name: "Save preferences" }));
 
     expect(await screen.findByText("Preferences saved.")).toBeInTheDocument();
@@ -59,6 +63,7 @@ describe("preferences", () => {
       default_color: "blue",
       agenda_days: 14,
       day_order: "color",
+      overdue_counter: true,
     });
     expect(patch?.headers.get("If-Match")).toBe('"1"');
     expect(within(await preferences()).getByRole("button", { name: "Save preferences" })).toBeDisabled();

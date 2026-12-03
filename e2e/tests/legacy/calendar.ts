@@ -60,3 +60,15 @@ export async function written(page: Page, notification: string): Promise<void> {
 export function eventRow(page: Page, title: string) {
   return page.getByRole("button", { name: `Details of ${title}` });
 }
+
+// +++===+++ 2026-12-03 — Hasan Alizada — HAAL-210. The overdue counter is off by default (D-137): the scenarios that
+// read it turn it on in the settings first (the account's setting; a second call finds it on and changes nothing).
+export async function showOverdueCounter(page: Page): Promise<void> {
+  await page.goto("/settings");
+  const section = page.getByRole("region", { name: "Preferences" });
+  const counter = section.getByRole("checkbox", { name: "Show the number of overdue events" });
+  if (await counter.isChecked()) return;
+  await counter.check();
+  await section.getByRole("button", { name: "Save preferences" }).click();
+  await expect(page.getByText("Preferences saved.")).toBeVisible();
+}

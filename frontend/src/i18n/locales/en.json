@@ -1146,6 +1146,8 @@
     "agendaDays": "Agenda shows (days)",
     "agendaHint": "How many days ahead the agenda view lists, 1 to 365.",
     "dayOrder": "Events of a day",
+    "overdueCounter": "Show the number of overdue events",
+    "overdueCounterHint": "Under the small month of the calendar: events of past days and repeating series that began before today. For those who delete what is done; past events stay without a warning while it is off.",
     "dayOrders": {
       "time": "By time",
       "color": "By color"

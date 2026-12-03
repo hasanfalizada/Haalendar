@@ -2,7 +2,7 @@
 // docs/requirements/legacy-feature-inventory.md; FR-CAL-10..14, D-67). Every scenario has its own days and titles.
 import { expect, test, unique } from "../../fixtures";
 
-import { createEvent, eventRow, fixToday, written } from "./calendar";
+import { createEvent, eventRow, fixToday, showOverdueCounter, written } from "./calendar";
 
 async function shows(page: import("@playwright/test").Page, day: string, title: string, expected: boolean) {
   await page.goto(`/calendar?date=${day}`);
@@ -125,6 +125,7 @@ test("F-22 edit only this occurrence: it becomes its own event; Cancel changes n
 test("F-23 a series whose first occurrences are deleted starts at the first one left", async ({ page }) => {
   // Seen through the overdue counter (F-32, D-68): a series counts once its effective start is before today.
   await fixToday(page); // Wednesday, 4 November 2026
+  await showOverdueCounter(page); // off by default (HAAL-210, D-137)
   const title = unique("Early series");
   await page.goto("/calendar?date=2026-11-02");
   const counter = page.getByRole("complementary", { name: "Calendar sidebar" }).getByText(/overdue event/);

@@ -23,6 +23,9 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 - An event with a reminder shows a bell after its title. The icons of an event (repeats, reminder, description,
   attachments) now show in every view of the calendar: also in the day and the week on the hours, their all-day row
   and the month, smaller there.
+- The number of overdue events under the small month of the calendar is off by default, also on existing accounts: past
+  events stay without a warning, as in Outlook. Turn it on in Settings → Preferences, "Show the number of overdue
+  events".
 - While the details of an event are open, the event is framed and the other events are greyed out, in every view of
   the calendar, so you can see which event the details belong to.
 - `?` lists every key that works where you are, also the keys of the checklist, of adding a card, of the text editor,

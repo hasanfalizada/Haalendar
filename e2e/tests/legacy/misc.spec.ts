@@ -2,7 +2,7 @@
 // docs/requirements/legacy-feature-inventory.md; FR-X-03, FR-X-04, FR-X-15, FR-CAL-17, FR-CAL-21; D-49, D-68).
 import { expect, test, unique } from "../../fixtures";
 
-import { createEvent, eventRow, fixToday, written } from "./calendar";
+import { createEvent, eventRow, fixToday, showOverdueCounter, written } from "./calendar";
 
 async function deleteEvent(page: import("@playwright/test").Page, title: string) {
   await eventRow(page, title).click();
@@ -64,6 +64,7 @@ test("F-31 the trash lists deleted events, newest deletion first, and restores s
 
 test("F-32 the sidebar counts events that started before today", async ({ page }) => {
   await fixToday(page); // Wednesday, 4 November 2026
+  await showOverdueCounter(page); // off by default (HAAL-210, D-137)
   const past = unique("Past");
   const today = unique("Today");
   const counter = page.getByRole("complementary", { name: "Calendar sidebar" }).getByText(/overdue event/);
