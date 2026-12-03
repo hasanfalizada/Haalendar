@@ -29,6 +29,9 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 - The sign-in page no longer logs an error in the browser console for a visitor who is not signed in. The app asks
   the new `GET /api/v1/auth/session`, which answers without a 401; `GET /api/v1/me` is unchanged.
+- The job worker (reminders, data exports) starts again by itself within seconds when the database refuses
+  connections for a moment, for example while PostgreSQL restarts, instead of stopping and waiting for Docker to
+  restart its container.
 
 ## [1.2.1] - 2026-11-29
 

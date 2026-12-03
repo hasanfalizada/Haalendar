@@ -12,7 +12,7 @@ way of working.
 |---|---|
 | Accounts | Mira Novak and Alex Stone, regular users with a published password; the sign-in page has a button for each. They share a calendar and a board. There is no administrator. |
 | Reset | At every full and half hour UTC. A minute before, a new database is built next to the current one (migrations, made-up data with dates of the current week); at the mark the two swap names and the files are removed. If the build fails, the stand stays as it is and the next mark tries again. |
-| After a reset | Visitors are signed out and devices sync from the start, dropping what is gone. The worker loses its connection and is restarted by Docker. Also on every start of the service `demo`. |
+| After a reset | Visitors are signed out and devices sync from the start, dropping what is gone. The worker loses its connection and starts again by itself within seconds, in the same container. Also on every start of the service `demo`. |
 | Banner | The time until the next reset, that everything is public, and a link to the [privacy](#privacy) and [terms of use](#terms-of-use) below, in the app and on the sign-in page. |
 | Refused (403) | Registration, first-run setup, password change and reset, e-mail verification, invitations, two-factor sign-in, ending sessions, Web Push subscriptions, data exports: each would let one visitor lock out the others, or make the stand send something or fill its disk. Wrong passwords do not lock a demo account. |
 | Limits | 1 MB per upload, 100 MB of attachments per account, 300 requests per minute per client. No mail, whatever `.env` says. |
