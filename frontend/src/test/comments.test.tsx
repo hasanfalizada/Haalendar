@@ -8,6 +8,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { loadDraft } from "@/lib/drafts";
 import { localDb } from "@/sync/db";
 
 import { json, me, noPush, renderApp, stubApi } from "./fake-api";
@@ -220,6 +221,54 @@ describe("card comments and activity", { timeout: 20_000 }, () => {
       container_id: BOARD,
       edited_at: null,
     });
+  });
+
+  // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-207. A comment typed but not sent survives closing the card.
+  it("keeps a comment typed but not sent when the card closes and brings it back; sending removes it", async () => {
+    const { user } = await open();
+    let editor = await openCard(user);
+    await user.type(within(editor).getByLabelText("Comment"), "Half a thought");
+    // Closed at once, before the autosave's second.
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "Edit card" })).not.toBeInTheDocument();
+    });
+
+    editor = await openCard(user);
+    const box = within(editor).getByLabelText("Comment");
+    await waitFor(() => {
+      expect(box).toHaveValue("Half a thought");
+    });
+    await user.type(box, ", now whole");
+    await user.keyboard("{Control>}{Enter}{/Control}");
+    expect(await screen.findByText("Comment added to Plan")).toBeInTheDocument();
+    expect((await outbox()).at(-1)).toMatchObject({ op: "create", data: { body: "Half a thought, now whole" } });
+    await waitFor(async () => {
+      expect(await loadDraft(USER, `comment:${PLAN}`)).toBeNull();
+    });
+  });
+
+  it("keeps a change of a comment when the card closes and opens it again; Cancel removes it", async () => {
+    const { user, db } = await open();
+    await db.comments.put(comment("c-mine", USER, "Mine", "2026-11-22T08:00:00Z"));
+    let editor = await openCard(user);
+    let mine = await within(editor).findByRole("listitem", { name: "Comment by You" });
+    await user.click(within(mine).getByRole("button", { name: "Change the comment" }));
+    await user.type(within(mine).getByLabelText("Text of the comment"), ", changed");
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "Edit card" })).not.toBeInTheDocument();
+    });
+
+    editor = await openCard(user);
+    mine = await within(editor).findByRole("listitem", { name: "Comment by You" });
+    expect(await within(mine).findByLabelText("Text of the comment")).toHaveValue("Mine, changed");
+    await user.click(within(mine).getByRole("button", { name: "Cancel" }));
+    await waitFor(async () => {
+      expect(await loadDraft(USER, "comment-edit:c-mine")).toBeNull();
+    });
+    expect(within(mine).queryByLabelText("Text of the comment")).not.toBeInTheDocument();
+    expect(await outbox()).toEqual([]);
   });
 
   it("lets the author change and delete a comment with Undo; the owner deletes another's but cannot change it", async () => {

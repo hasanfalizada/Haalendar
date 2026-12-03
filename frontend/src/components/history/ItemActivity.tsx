@@ -5,10 +5,13 @@
 // - A card (`comments`): a Markdown box on top, "Comment" or Ctrl/Cmd+Enter sends (the card's own Save keys stay
 //   with the card); "Comments only" hides the history. Its author changes a comment ("edited" marks it afterwards);
 //   its author or the board's owner deletes it, with Undo. A view share or an archived board only reads.
+//   +++===+++ 2026-12-03 — Hasan Alizada — HAAL-207. A comment being typed, new or a change, is kept on the device as
+//   a draft (useDraft, D-39; `comment:<card>`, `comment-edit:<comment>`) and comes back by itself when the card opens
+//   again, also after a reload; it is removed once sent or saved, when the box is emptied or the change cancelled.
 // - An event or a note (`collapsed`): a closed "History" block, asked from the server only once opened.
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { MessageSquare, Pencil, Trash2 } from "lucide-react";
-import { type KeyboardEvent, useMemo, useState } from "react";
+import { type KeyboardEvent, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { BoardMember } from "@/api/boards";
@@ -32,6 +35,7 @@ import { Button } from "@/components/ui/button";
 import { type ActivityLine, type ActivityNames, activityLine, type ItemKind } from "@/lib/activity";
 import { useInstantFormat } from "@/lib/datetime";
 import { useShortcut } from "@/lib/shortcuts";
+import { useDraft } from "@/lib/useDraft";
 import { useNow } from "@/lib/useNow";
 import { localKeys, localRows } from "@/sync";
 import type { EntityType } from "@/sync/db";
@@ -40,6 +44,7 @@ type Row = Record<string, unknown>;
 
 const HISTORY_PAGE = 50;
 const NO_ROWS: Row[] = [];
+const NO_COMMENT = { body: "" };
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 
 const historyKeys = {
@@ -271,13 +276,31 @@ function CommentBox({ user, card }: { user: string; card: Row }) {
   const tooLong = body.length > COMMENT_MAX;
   // +++===+++ 2026-11-30 15:42 +04 — Hasan Alizada — HAAL-202. Ctrl/Cmd+Enter of `sendKey` is listed in "?" while a card shows its comment box.
   useShortcut({ id: "comment-send", keys: ["Mod+Enter"], group: "editing", label: "shortcuts.commentSend" });
+  const draft = useDraft({ scope: `comment:${id}`, values: { body }, baseline: NO_COMMENT });
+  // Closing the card within the second before the autosave writes what was typed at once.
+  const { flush } = draft;
+  useEffect(
+    () => () => {
+      void flush();
+    },
+    [flush],
+  );
+  // The draft is taken while rendering, once it has been read (React's "adjust state on a change", no effect).
+  // What was typed before the draft was read stays.
+  if (draft.pending) {
+    const restored = draft.restore()?.body ?? "";
+    if (body === "") setBody(restored);
+  }
 
   async function send() {
     if (busy || !sendable(body)) return;
     setBusy(true);
     const ok = await createComment(user, id, text(card.title).trim() || t("notifications.unnamed"), body);
     setBusy(false);
-    if (ok) setBody("");
+    if (ok) {
+      setBody("");
+      void draft.commit();
+    }
   }
 
   return (
@@ -317,13 +340,34 @@ function CommentEntry({ user, row, author, at, rights }: CommentEntryProps) {
   const [editing, setEditing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const id = String(row.id);
+  const original = text(row.body);
+  const draft = useDraft({
+    scope: `comment-edit:${id}`,
+    values: { body: editing ?? original },
+    baseline: { body: original },
+    enabled: rights.edit,
+  });
+  const { flush } = draft;
+  useEffect(
+    () => () => {
+      void flush();
+    },
+    [flush],
+  );
+  if (draft.pending) {
+    const restored = draft.restore()?.body;
+    if (restored !== undefined && editing === null) setEditing(restored);
+  }
 
   async function save() {
     if (editing === null || busy || !sendable(editing)) return;
     setBusy(true);
     const ok = await updateComment(user, row, editing);
     setBusy(false);
-    if (ok) setEditing(null);
+    if (ok) {
+      setEditing(null);
+      void draft.commit();
+    }
   }
 
   return (
@@ -387,6 +431,7 @@ function CommentEntry({ user, row, author, at, rights }: CommentEntryProps) {
             <Button
               onClick={() => {
                 setEditing(null);
+                void draft.discard();
               }}
             >
               {t("common.cancel")}
