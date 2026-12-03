@@ -83,7 +83,7 @@ import { itemColorClasses } from "@/lib/palette";
 import { useShortcut } from "@/lib/shortcuts";
 import { planSplit, splitsWhole } from "@/lib/seriesSplit";
 import { batchStep, newStep } from "@/lib/undo";
-import { useAttachmentCounts, useRowFlags } from "@/lib/eventRow";
+import { useEventMarks } from "@/lib/eventRow";
 import { useListNavigation } from "@/lib/useListNavigation";
 import { DESKTOP_UP, TABLET_UP, useMediaQuery } from "@/lib/useMediaQuery";
 import { type Selection, useSelection } from "@/lib/useSelection";
@@ -317,8 +317,7 @@ function DayList({
   // A long press on touch selects; the context menu it also raises must not open the card.
   const pointer = useRef("mouse");
   const label = dayLabel(date, i18n.language);
-  const attachmentCounts = useAttachmentCounts(user);
-  const rowFlags = useRowFlags();
+  const eventMarks = useEventMarks(user);
   const byKey = (key: string | undefined) => entries.find((entry) => entry.key === key);
   const navigation = useListNavigation(
     entries.map((entry) => entry.key),
@@ -387,9 +386,9 @@ function DayList({
         {...navigation.listProps}
       >
         {entries.map((entry) => {
-          const attachments = attachmentCounts.get(entry.id) ?? 0;
           // The row's name stays "Details of <title>"; what the icons show is its accessible description (D-72).
-          const flags = rowFlags(entry, attachments);
+          const marks = eventMarks(entry);
+          const { flags } = marks;
           const flagsId = `day-row-flags-${entry.key}`;
           const selected = selection.isSelected(entry.key);
           const selectProps = selection.rowProps(
@@ -419,7 +418,7 @@ function DayList({
               }}
               className="flex min-h-11 min-w-0 flex-1 items-start gap-3 rounded-sm py-2 pr-3 pl-1 text-left outline-none select-none focus-visible:ring-2 focus-visible:ring-primary pointer-fine:md:min-h-7 pointer-fine:md:py-1"
             >
-              <EventRowBody entry={entry} attachments={attachments} flags={flags} flagsId={flagsId} />
+              <EventRowBody entry={entry} marks={marks} flagsId={flagsId} />
             </button>
           );
           return (

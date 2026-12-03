@@ -31,6 +31,7 @@ import { type DayEntry, clockText, dayLabel, entriesOnDays } from "@/lib/dayView
 import type { DueEntry } from "@/lib/dueLayers";
 import { itemColorClasses } from "@/lib/palette";
 import { useEntryTime } from "@/lib/entryTime";
+import { useEventMarks } from "@/lib/eventRow";
 import type { OpenDetails } from "@/lib/openDetails";
 import { cn } from "@/lib/utils";
 import type { DropTarget } from "@/lib/eventDrag";
@@ -40,6 +41,7 @@ import { DropArea } from "./DropArea";
 import { type DetailsAnchor, type DragData, EventButton } from "./EventButton";
 import { DueChip } from "./DueChip";
 import { CalendarDnd } from "./EventDrag";
+import { EventIcons } from "./EventRow";
 
 type Row = Record<string, unknown>;
 
@@ -128,6 +130,7 @@ export function WeekGrid({
   onSchedule,
 }: WeekGridProps) {
   const { t, i18n } = useTranslation();
+  const eventMarks = useEventMarks();
   // +++===+++ 2026-11-18 16:37 +04 — Hasan Alizada — HAAL-185. The all-day row in the order the user chose (D-111); the
   // timed events are laid out by their hours.
   const { time_format: timeFormat, day_order: by } = useSettings();
@@ -235,6 +238,7 @@ export function WeekGrid({
                 >
                   {allDay.slice(0, shown).map((entry) => {
                     const id = `week-${day}-${entry.key}`;
+                    const marks = eventMarks(entry);
                     return (
                       <li key={entry.key} className="min-w-0">
                         <EventButton
@@ -244,13 +248,14 @@ export function WeekGrid({
                           place={day}
                           drag={{ accepts: "allday", disabled: !canDrag(entry) }}
                           className={cn(
-                            "w-full truncate rounded-sm py-0.5 pr-1 pl-2 text-left font-medium outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                            "flex w-full items-center gap-0.5 rounded-sm py-0.5 pr-1 pl-2 text-left font-medium outline-none focus-visible:ring-2 focus-visible:ring-primary",
                             itemColorClasses(entry.color),
                           )}
                         >
-                          {entry.title || t("calendar.day.noTitle")}
+                          <span className="min-w-0 truncate">{entry.title || t("calendar.day.noTitle")}</span>
+                          <EventIcons entry={entry} marks={marks} size="grid" />
                           <span id={id} className="sr-only">
-                            {time(entry)}
+                            {[time(entry), ...marks.flags].join(", ")}
                           </span>
                         </EventButton>
                       </li>
@@ -311,6 +316,7 @@ export function WeekGrid({
                 >
                   {timed.map((block) => {
                     const id = `week-${day}-${block.entry.key}`;
+                    const marks = eventMarks(block.entry);
                     const height = Math.max(block.end - block.start, MIN_MINUTES) * MINUTE_PX;
                     return (
                       <li
@@ -334,9 +340,17 @@ export function WeekGrid({
                             itemColorClasses(block.entry.color),
                           )}
                         >
-                          <span className="truncate font-medium">{block.entry.title || t("calendar.day.noTitle")}</span>
+                          <span className="flex min-w-0 items-center gap-0.5">
+                            <span className="truncate font-medium">
+                              {block.entry.title || t("calendar.day.noTitle")}
+                            </span>
+                            <EventIcons entry={block.entry} marks={marks} size="grid" />
+                          </span>
                           <span id={id} className={cn("truncate text-muted", height < 36 && "sr-only")}>
                             {time(block.entry)}
+                            {marks.flags.length > 0 ? (
+                              <span className="sr-only">, {marks.flags.join(", ")}</span>
+                            ) : null}
                           </span>
                         </EventButton>
                       </li>
