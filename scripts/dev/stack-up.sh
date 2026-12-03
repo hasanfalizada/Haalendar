@@ -21,6 +21,10 @@
 # +++===+++ 2026-12-01 13:31 +04 — Hasan Alizada — HAAL-217. --e2e raises the rate limits for the end-to-end tests (e2e/global-setup.ts), as
 # compose-check.sh does for its run: all tests come from one address, and the faster the run, the closer it came to the
 # budget of .env.example (a run on an idle server got 429 at the 15th test). The limiter is tested in the backend.
+# +++===+++ 2026-12-03 — Hasan Alizada — HAAL-205. Ready only once the API answers on its own port: the wait went
+# through Vite's proxy, which answers 502 while the API is still starting, and curl without -f counts any answer as
+# success (one run printed "api: 000"). An API that does not start within 90 s ends the script with exit 1 and the tail
+# of its log, so the end-to-end setup and CI stop with the reason.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
@@ -96,12 +100,20 @@ if [ "$PREVIEW" = 1 ]; then
   VITE_API_TARGET=http://127.0.0.1:$API_PORT start preview.log pnpm exec vite preview --host 127.0.0.1 --port 4173 --strictPort
 fi
 
-for _ in $(seq 1 90); do curl -s -o /dev/null "http://127.0.0.1:5173/api/v1/health/live" && break; sleep 1; done
+# wait_for <seconds> <url>: until the URL answers 2xx (curl -f), or the time is over (exit 1).
+wait_for() { local i; for i in $(seq 1 "$1"); do curl -fs -o /dev/null "$2" && return 0; sleep 1; done; return 1; }
+if ! wait_for 90 "http://127.0.0.1:$API_PORT/api/v1/health/ready"; then
+  echo "API did not start within 90 s (http://127.0.0.1:$API_PORT/api/v1/health/ready), last lines of $DEV_DIR/api.log:"
+  tail -n 20 "$DEV_DIR/api.log"
+  echo "stop the rest with scripts/dev/stack-down.sh"
+  exit 1
+fi
+wait_for 60 "http://127.0.0.1:5173/" || { echo "Vite did not start within 60 s, see $DEV_DIR/vite.log"; exit 1; }
 echo "api:   $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:$API_PORT/api/v1/health/ready)"
 echo "web:   $(curl -s -o /dev/null -w '%{http_code}' http://localhost:5173/)"
 echo "setup: $(curl -s http://127.0.0.1:5173/api/v1/setup/status)"
 if [ "$PREVIEW" = 1 ]; then
-  for _ in $(seq 1 30); do curl -s -o /dev/null "http://127.0.0.1:4173/" && break; sleep 1; done
+  wait_for 30 "http://127.0.0.1:4173/" || { echo "vite preview did not start within 30 s, see $DEV_DIR/preview.log"; exit 1; }
   echo "build: $(curl -s -o /dev/null -w '%{http_code}' http://localhost:4173/)   (production build with the service worker)"
 fi
 [ -n "$DEMO_LINE" ] && echo "$DEMO_LINE"
