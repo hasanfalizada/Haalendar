@@ -37,9 +37,13 @@ env:
   COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
 
 jobs:
+  # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-206. Every job has a time limit of about two to three times its longest
+  # run of 31 green runs (at least 10 minutes), and the browser download its own of 10 minutes: in run 44473362723
+  # `playwright install --with-deps chromium` hung for 41 minutes until cancelled; the re-run passed.
   workflows:
     name: workflow lint
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -51,6 +55,7 @@ jobs:
   security:
     name: security (audit, secrets, licences)
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -73,6 +78,7 @@ jobs:
     name: backend (contract, lint, types, tests)
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -94,6 +100,7 @@ jobs:
     name: frontend (lint, types, tests, build)
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
@@ -123,6 +130,7 @@ jobs:
     name: end-to-end
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -139,6 +147,7 @@ jobs:
           enable-cache: false
       - run: corepack enable && pnpm install --frozen-lockfile
       - run: pnpm --filter haalendar-e2e exec playwright install --with-deps chromium
+        timeout-minutes: 10
       - run: scripts/dev/check-all.sh --only e2e
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -166,6 +175,7 @@ jobs:
           - arch: arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
     permissions:
       contents: read
     steps:
@@ -178,6 +188,7 @@ jobs:
           package-manager-cache: false
       - run: corepack enable && pnpm install --frozen-lockfile
       - run: pnpm --filter haalendar-e2e exec playwright install --with-deps chromium
+        timeout-minutes: 10
       # +++===+++ 2026-11-11 — Hasan Alizada — HAAL-156. A version of its own: the check looks for it in /health and in About.
       - run: docker build -t haalendar:dev --build-arg VERSION=0.0.0-check .
       - run: scripts/dev/compose-check.sh --no-build
@@ -205,6 +216,7 @@ jobs:
           - arch: arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write # push the image to ghcr.io
@@ -252,6 +264,7 @@ jobs:
     name: publish (tags, SBOM, signed provenance)
     needs: [publish]
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     permissions:
       contents: read
       packages: write # push the image and its attestation to ghcr.io
