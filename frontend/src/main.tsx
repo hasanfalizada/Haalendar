@@ -9,12 +9,14 @@ import "./styles.css";
 import { log } from "@/lib/log";
 import { prefetchOnDemandCode } from "@/lib/prefetch";
 import { listenForInstall, registerServiceWorker } from "@/lib/pwa";
+import { applyColorTheme, readColorTheme } from "@/theme/colorTheme";
 import { applyTheme, readPreference, resolveTheme } from "@/theme/theme";
 
 import { App } from "./App";
 import { createAppRouter, createQueryClient } from "./router";
 
 applyTheme(resolveTheme(readPreference()));
+applyColorTheme(readColorTheme()); // HAAL-220: the colour theme too, before the first paint (D-140)
 listenForInstall();
 registerServiceWorker();
 

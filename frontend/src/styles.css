@@ -75,6 +75,102 @@
   color-scheme: dark;
 }
 
+/* +++===+++ 2026-12-03 — Hasan Alizada — HAAL-220. Colour themes of the app (D-140), as in Outlook but colours only: the
+   main colour (--primary and its hover, ink and tint) of the theme named by data-color, on <html> for the app and on a
+   swatch for its own colour; light and dark stay as they are (the dark rules are more specific). Teal is the app as it
+   was. Every theme keeps WCAG AA in both schemes (src/theme/colorTheme.test.ts). */
+[data-color="teal"] {
+  --primary: #0f766e;
+  --primary-hover: #115e59;
+  --primary-ink: #ffffff;
+  --primary-tint: #e6f6f3;
+}
+[data-color="blue"] {
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --primary-ink: #ffffff;
+  --primary-tint: #e8effd;
+}
+[data-color="violet"] {
+  --primary: #6d28d9;
+  --primary-hover: #5b21b6;
+  --primary-ink: #ffffff;
+  --primary-tint: #f1ebfd;
+}
+[data-color="pink"] {
+  --primary: #be185d;
+  --primary-hover: #9d174d;
+  --primary-ink: #ffffff;
+  --primary-tint: #fce8f1;
+}
+[data-color="orange"] {
+  --primary: #c2410c;
+  --primary-hover: #9a3412;
+  --primary-ink: #ffffff;
+  --primary-tint: #fdeee4;
+}
+[data-color="red"] {
+  --primary: #b91c1c;
+  --primary-hover: #991b1b;
+  --primary-ink: #ffffff;
+  --primary-tint: #fdeaea;
+}
+[data-color="graphite"] {
+  --primary: #374151;
+  --primary-hover: #1f2937;
+  --primary-ink: #ffffff;
+  --primary-tint: #eceef1;
+}
+[data-theme="dark"][data-color="teal"],
+[data-theme="dark"] [data-color="teal"] {
+  --primary: #2dd4bf;
+  --primary-hover: #5eead4;
+  --primary-ink: #0b1220;
+  --primary-tint: #0f2e2b;
+}
+[data-theme="dark"][data-color="blue"],
+[data-theme="dark"] [data-color="blue"] {
+  --primary: #60a5fa;
+  --primary-hover: #93c5fd;
+  --primary-ink: #0b1220;
+  --primary-tint: #13264a;
+}
+[data-theme="dark"][data-color="violet"],
+[data-theme="dark"] [data-color="violet"] {
+  --primary: #a78bfa;
+  --primary-hover: #c4b5fd;
+  --primary-ink: #0b1220;
+  --primary-tint: #241a45;
+}
+[data-theme="dark"][data-color="pink"],
+[data-theme="dark"] [data-color="pink"] {
+  --primary: #f472b6;
+  --primary-hover: #f9a8d4;
+  --primary-ink: #0b1220;
+  --primary-tint: #3a1428;
+}
+[data-theme="dark"][data-color="orange"],
+[data-theme="dark"] [data-color="orange"] {
+  --primary: #fb923c;
+  --primary-hover: #fdba74;
+  --primary-ink: #0b1220;
+  --primary-tint: #3a200f;
+}
+[data-theme="dark"][data-color="red"],
+[data-theme="dark"] [data-color="red"] {
+  --primary: #f87171;
+  --primary-hover: #fca5a5;
+  --primary-ink: #0b1220;
+  --primary-tint: #3b1515;
+}
+[data-theme="dark"][data-color="graphite"],
+[data-theme="dark"] [data-color="graphite"] {
+  --primary: #cbd5e1;
+  --primary-hover: #e2e8f0;
+  --primary-ink: #0b1220;
+  --primary-tint: #1f2a38;
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);

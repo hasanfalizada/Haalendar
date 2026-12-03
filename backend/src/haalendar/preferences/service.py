@@ -50,6 +50,7 @@ def to_out(row: UserSettings) -> SettingsOut:
         overdue_counter=row.overdue_counter,
         time_scale=row.time_scale,
         reminder_sound=row.reminder_sound,
+        color_theme=row.color_theme,
         version=row.version,
     )
 
@@ -109,6 +110,7 @@ async def update_settings(
             "overdue_counter",
             "time_scale",
             "reminder_sound",
+            "color_theme",
         )
         if (value := getattr(patch, field)) is not None
     }

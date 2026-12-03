@@ -25,6 +25,7 @@ import { useDraft } from "@/lib/useDraft";
 import { saveHint, useUnsavedGuard } from "@/lib/useUnsavedGuard";
 import { cn } from "@/lib/utils";
 import { TIME_SCALES, type TimeScale } from "@/lib/weekView";
+import { COLOR_THEMES, type ColorTheme } from "@/theme/colorTheme";
 import { useTheme } from "@/theme/ThemeProvider";
 import type { ThemePreference } from "@/theme/theme";
 
@@ -45,6 +46,7 @@ const SAMPLE_TIME = new Date(Date.UTC(2026, 0, 5, 14, 30));
 /** Form values as strings (they are also the local draft). */
 interface Values extends Record<string, string> {
   theme: Theme;
+  color_theme: ColorTheme;
   week_start: string;
   time_format: TimeFormat;
   default_color: Color;
@@ -64,6 +66,7 @@ type Errors = Partial<Record<"agenda_days" | "week_ab_anchor" | "week_ab_label_a
 function valuesOf(settings: Settings): Values {
   return {
     theme: settings.theme,
+    color_theme: settings.color_theme,
     week_start: String(settings.week_start),
     time_format: settings.time_format,
     default_color: settings.default_color,
@@ -83,6 +86,7 @@ function valuesOf(settings: Settings): Values {
 function patchOf(values: Values, saved: Values): SettingsPatch {
   const patch: SettingsPatch = {};
   if (values.theme !== saved.theme) patch.theme = values.theme;
+  if (values.color_theme !== saved.color_theme) patch.color_theme = values.color_theme;
   if (values.week_start !== saved.week_start) patch.week_start = Number(values.week_start);
   if (values.time_format !== saved.time_format) patch.time_format = values.time_format;
   if (values.default_color !== saved.default_color) patch.default_color = values.default_color;
@@ -169,10 +173,46 @@ export function PreferencesSection() {
   );
 }
 
+/** The colour themes as swatches, each in its own colour (data-color on the swatch, D-140). */
+function ColorThemePicker({ value, onChange }: { value: ColorTheme; onChange: (value: ColorTheme) => void }) {
+  const { t } = useTranslation();
+  const hint = useId();
+  return (
+    <fieldset className="flex flex-col gap-1.5" aria-describedby={hint}>
+      <legend className="mb-1.5 text-[13px] font-medium">{t("pages.settings.colorTheme")}</legend>
+      <div role="radiogroup" aria-label={t("pages.settings.colorTheme")} className="flex flex-wrap gap-2">
+        {COLOR_THEMES.map((theme) => (
+          <button
+            key={theme}
+            type="button"
+            role="radio"
+            aria-checked={theme === value}
+            data-color={theme}
+            title={t(`pages.settings.colorThemes.${theme}`)}
+            onClick={() => {
+              onChange(theme);
+            }}
+            className={cn(
+              "flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-primary pointer-coarse:min-h-11",
+              theme === value ? "border-primary bg-primary-tint text-primary" : "border-line hover:bg-surface",
+            )}
+          >
+            <span aria-hidden className="size-3.5 rounded-full bg-primary" />
+            {t(`pages.settings.colorThemes.${theme}`)}
+          </button>
+        ))}
+      </div>
+      <p id={hint} className="text-xs text-muted">
+        {t("pages.settings.colorThemeHint")}
+      </p>
+    </fieldset>
+  );
+}
+
 function PreferencesForm({ settings }: { settings: Settings }) {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
-  const { setPreference, setPreview } = useTheme();
+  const { setPreference, setPreview, setColor, setColorPreview } = useTheme();
   const timeZone = useDisplayTimeZone();
   const form = useRef<HTMLFormElement>(null);
   const saved = useMemo(() => valuesOf(settings), [settings]);
@@ -206,6 +246,7 @@ function PreferencesForm({ settings }: { settings: Settings }) {
       await draft.discard();
       setValues(saved);
       setPreview(null);
+      setColorPreview(null);
     },
     scope: form,
     onSave: () => {
@@ -217,13 +258,15 @@ function PreferencesForm({ settings }: { settings: Settings }) {
   useEffect(
     () => () => {
       setPreview(null);
+      setColorPreview(null);
     },
-    [setPreview],
+    [setPreview, setColorPreview],
   );
 
   function set<K extends keyof Values>(key: K, value: Values[K]) {
     setValues((current) => ({ ...current, [key]: value }));
     if (key === "theme") setPreview(value as ThemePreference);
+    if (key === "color_theme") setColorPreview(value as ColorTheme);
   }
 
   const weekdays = useMemo(() => {
@@ -301,6 +344,8 @@ function PreferencesForm({ settings }: { settings: Settings }) {
         await draft.commit();
         setPreference(updated.theme);
         setPreview(null);
+        setColor(updated.color_theme);
+        setColorPreview(null);
         queryClient.setQueryData(settingsQueryKey, updated);
       },
     });
@@ -321,6 +366,7 @@ function PreferencesForm({ settings }: { settings: Settings }) {
           if (fields) {
             setValues({ ...saved, ...fields });
             setPreview(fields.theme);
+            setColorPreview(fields.color_theme);
           }
         }}
         onDiscard={() => void draft.discard()}
@@ -332,6 +378,13 @@ function PreferencesForm({ settings }: { settings: Settings }) {
           value={values.theme}
           onChange={(value) => {
             set("theme", value);
+          }}
+        />
+        {/* +++===+++ 2026-12-03 — Hasan Alizada — HAAL-220. The colour theme, shown at once (D-140). */}
+        <ColorThemePicker
+          value={values.color_theme}
+          onChange={(value) => {
+            set("color_theme", value);
           }}
         />
         <Segmented
