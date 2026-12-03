@@ -52,6 +52,7 @@ interface Values extends Record<string, string> {
   day_order: DayOrder;
   overdue_counter: "true" | "false";
   time_scale: TimeScale;
+  reminder_sound: "true" | "false";
   week_ab_enabled: "true" | "false";
   week_ab_anchor: string;
   week_ab_label_a: string;
@@ -70,6 +71,7 @@ function valuesOf(settings: Settings): Values {
     day_order: settings.day_order,
     overdue_counter: settings.overdue_counter ? "true" : "false",
     time_scale: settings.time_scale,
+    reminder_sound: settings.reminder_sound ? "true" : "false",
     week_ab_enabled: settings.week_ab.enabled ? "true" : "false",
     week_ab_anchor: settings.week_ab.anchor ?? "",
     week_ab_label_a: settings.week_ab.labels?.[0] ?? "A",
@@ -88,6 +90,7 @@ function patchOf(values: Values, saved: Values): SettingsPatch {
   if (values.day_order !== saved.day_order) patch.day_order = values.day_order;
   if (values.overdue_counter !== saved.overdue_counter) patch.overdue_counter = values.overdue_counter === "true";
   if (values.time_scale !== saved.time_scale) patch.time_scale = values.time_scale;
+  if (values.reminder_sound !== saved.reminder_sound) patch.reminder_sound = values.reminder_sound === "true";
   const weekAb: NonNullable<SettingsPatch["week_ab"]> = {};
   if (values.week_ab_enabled !== saved.week_ab_enabled) weekAb.enabled = values.week_ab_enabled === "true";
   if (values.week_ab_anchor && values.week_ab_anchor !== saved.week_ab_anchor) weekAb.anchor = values.week_ab_anchor;
@@ -407,6 +410,20 @@ function PreferencesForm({ settings }: { settings: Settings }) {
             }}
           />
           <p className="text-xs text-muted">{t("preferences.timeScaleHint")}</p>
+        </div>
+        {/* +++===+++ 2026-12-03 — Hasan Alizada — HAAL-218. The reminder sound, on by default (D-139). */}
+        <div className="flex flex-col gap-1">
+          <label className="flex items-center gap-2 text-[13px]">
+            <input
+              type="checkbox"
+              checked={values.reminder_sound === "true"}
+              onChange={(e) => {
+                set("reminder_sound", e.target.checked ? "true" : "false");
+              }}
+            />
+            {t("preferences.reminderSound")}
+          </label>
+          <p className="text-xs text-muted">{t("preferences.reminderSoundHint")}</p>
         </div>
         {/* +++===+++ 2026-12-03 — Hasan Alizada — HAAL-210. The overdue counter, off by default (D-137). */}
         <div className="flex flex-col gap-1">

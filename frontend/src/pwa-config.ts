@@ -32,7 +32,8 @@ export const MANIFEST: Partial<ManifestOptions> = {
 };
 
 /** Files precached as the app shell (source maps excluded). */
-export const PRECACHE_GLOBS = ["**/*.{js,css,html,svg,png,ico,woff2,webmanifest}"];
+// +++===+++ 2026-12-03 — Hasan Alizada — HAAL-218. wav: the reminder sound plays offline too (D-139).
+export const PRECACHE_GLOBS = ["**/*.{js,css,html,svg,png,ico,woff2,webmanifest,wav}"];
 
 /** Paths the service worker leaves to the network: the API, metrics and health endpoints. */
 export const NETWORK_ONLY_PATHS: RegExp[] = [/^\/api\//, /^\/metrics/, /^\/health/];

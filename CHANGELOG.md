@@ -20,6 +20,8 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ### Added
 
+- **Reminder sound**: a short sound when a reminder comes while Haalendar is open (on by default; Settings →
+  Preferences, "Reminder sound"). The sound is "glass_004" of Kenney's Interface Sounds (CC0).
 - **Time scale** of the hours in the week and the day on the hours, as in Outlook: 1 hour, 30 or 15 minutes a row, or
   the whole day fitted to the window; beside the views and in Settings → Preferences, for every device.
 

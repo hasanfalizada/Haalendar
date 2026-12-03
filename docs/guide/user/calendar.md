@@ -71,7 +71,8 @@ event set their own.
 
 A reminder appears in the app's notifications (the bell) and, if you turned them on, as a notification of the browser
 even while Haalendar is closed ([Settings](settings.md#notifications)). One that could not be sent on time (the server
-was off) comes late and says so.
+was off) comes late and says so. While Haalendar is open a new reminder also plays a short sound, unless you turned
+it off ([Settings](settings.md#preferences)).
 
 ## Calendars
 

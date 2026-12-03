@@ -56,6 +56,10 @@ describe("preferences", () => {
     // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211. The scale of the hours (D-138).
     expect(within(section).getByRole("radio", { name: "30 minutes" })).toBeChecked();
     await user.click(within(section).getByRole("radio", { name: "1 hour" }));
+    // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-218. The reminder sound, on by default (D-139).
+    const sound = within(section).getByRole("checkbox", { name: "Reminder sound" });
+    expect(sound).toBeChecked();
+    await user.click(sound);
     await user.click(within(section).getByRole("button", { name: "Save preferences" }));
 
     expect(await screen.findByText("Preferences saved.")).toBeInTheDocument();
@@ -68,6 +72,7 @@ describe("preferences", () => {
       day_order: "color",
       overdue_counter: true,
       time_scale: "60",
+      reminder_sound: false,
     });
     expect(patch?.headers.get("If-Match")).toBe('"1"');
     expect(within(await preferences()).getByRole("button", { name: "Save preferences" })).toBeDisabled();

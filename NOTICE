@@ -18,3 +18,6 @@ limitations under the License.
 This product bundles a filtered list of common passwords from SecLists
 (https://github.com/danielmiessler/SecLists), Copyright (c) 2018 Daniel Miessler,
 licensed under the MIT License, in backend/src/haalendar/accounts/data/common_passwords.txt.
+
+This product bundles the sound glass_004 from "Interface Sounds" by Kenney (https://kenney.nl/assets/interface-sounds),
+dedicated to the public domain under Creative Commons Zero (CC0 1.0), in frontend/public/sounds/reminder.wav.
