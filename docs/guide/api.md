@@ -4228,6 +4228,7 @@ Exactly one form: offset_minutes, or all_day_time with all_day_days_before. Pers
 | `day_order` | string: `time`, `color` | yes | How the calendar views order the events of one day: by time, or by colour as the legacy app (atom calendar.day_order.v2); one choice for all devices; default `time` |
 | `hidden_layers` | array of string: `note_due`, `card_due` | yes | Layers this user hides in the calendar views: due dates of notes, of cards (FR-CAL-24); sorted, no repeats; empty shows both |
 | `day_layout` | string: `list`, `hours` | yes | How the day view shows the events of the day: a list (the legacy day list) or hours (the week grid for one day); one choice for all devices; default `list` |
+| `overdue_counter` | boolean | yes | Whether the calendar shows "N overdue events" (events that started before today) under the mini month; off by default, as past events usually stay without a warning; default `false` |
 | `version` | integer | yes |  |
 
 ### SettingsPatch
@@ -4250,6 +4251,7 @@ Exactly one form: offset_minutes, or all_day_time with all_day_days_before. Pers
 | `day_order` | string: `time`, `color` |  |  |
 | `hidden_layers` | array of string: `note_due`, `card_due` |  | The whole list replaces the stored one; max items `2` |
 | `day_layout` | string: `list`, `hours` |  |  |
+| `overdue_counter` | boolean |  |  |
 
 ### Share
 

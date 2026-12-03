@@ -45,6 +45,8 @@ class SettingsOut(BaseModel):
     day_order: DayOrder
     hidden_layers: list[Layer]
     day_layout: DayLayout
+    # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-210. The overdue counter, off by default (D-137).
+    overdue_counter: bool
     version: int
 
 
@@ -68,3 +70,4 @@ class SettingsPatchIn(ApiModel):
     # +++===+++ 2026-11-23 22:58 +04 — Hasan Alizada — HAAL-121. The whole list of hidden layers (D-122).
     hidden_layers: list[Layer] | None = Field(default=None, max_length=2)
     day_layout: DayLayout | None = None
+    overdue_counter: bool | None = None

@@ -47,6 +47,7 @@ def to_out(row: UserSettings) -> SettingsOut:
         day_order=row.day_order,
         hidden_layers=list(row.hidden_layers),
         day_layout=row.day_layout,
+        overdue_counter=row.overdue_counter,
         version=row.version,
     )
 
@@ -103,6 +104,7 @@ async def update_settings(
             "note_layout",
             "day_order",
             "day_layout",
+            "overdue_counter",
         )
         if (value := getattr(patch, field)) is not None
     }
