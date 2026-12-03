@@ -28,6 +28,7 @@ DEFAULTS = {
     "day_layout": "list",  # +++===+++ 2026-11-25 11:40 +04 — Hasan Alizada — HAAL-195 (D-124).
     "overdue_counter": False,  # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-210 (D-137).
     "time_scale": "30",  # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211 (D-138).
+    "reminder_sound": True,  # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-218 (D-139).
     "version": 1,
 }
 
@@ -79,6 +80,7 @@ def test_patch_with_if_match(api: TestClient, clean_db: str) -> None:
         "day_layout": "hours",
         "overdue_counter": True,
         "time_scale": "fit",
+        "reminder_sound": False,
     }
 
     missing = api.patch("/api/v1/me/settings", json=body, headers=headers)
@@ -137,6 +139,7 @@ def test_week_ab(api: TestClient, clean_db: str) -> None:
         {"overdue_counter": "maybe"},
         {"time_scale": "45"},
         {"time_scale": 60},
+        {"reminder_sound": "maybe"},
         {"hidden_layers": ["note_due", "card_due", "note_due"]},
         {"week_ab": {"labels": ["A"]}},
         {"week_ab": {"anchor": "2026-02-30"}},

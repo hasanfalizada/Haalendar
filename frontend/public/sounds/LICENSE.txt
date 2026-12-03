@@ -1,0 +1,10 @@
+reminder.wav
+
+Source: "Interface Sounds" (1.0) by Kenney, www.kenney.nl — the file glass_004.wav, unchanged.
+Pack page: https://kenney.nl/assets/interface-sounds
+Taken from the copy with the author's licence file: https://github.com/Calinou/kenney-interface-sounds
+(addons/kenney_interface_sounds/glass_004.wav, commit 4596a49).
+
+License: Creative Commons Zero, CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/
+"This content is free to use in personal, educational and commercial projects." Crediting Kenney is welcome, not
+required.

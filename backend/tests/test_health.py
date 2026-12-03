@@ -62,7 +62,8 @@ def test_migration_head_is_latest() -> None:
     # +++===+++ 2026-11-28 — Hasan Alizada — HAAL-198: a subscription revoked when the push key is replaced (0040).
     # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-210: the overdue counter as a setting (0041).
     # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211: the scale of the hour grid (0042).
-    assert migration_head() == "0042"
+    # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-218: a sound when a reminder comes (0043).
+    assert migration_head() == "0043"
 
 
 def test_the_version_of_an_image_is_the_version_of_its_release(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -1155,6 +1155,8 @@
     "dayOrder": "Events of a day",
     "timeScale": "Time scale of the hours",
     "timeScaleHint": "The week and the day on the hours: how much time a row of the grid stands for. 1 hour is the most compact; Fit the day shows the whole day without scrolling.",
+    "reminderSound": "Reminder sound",
+    "reminderSoundHint": "A short sound when a reminder comes while Haalendar is open. A browser plays it only after you have touched or clicked the page once. Notifications of the system keep the sound of your device.",
     "overdueCounter": "Show the number of overdue events",
     "overdueCounterHint": "Under the small month of the calendar: events of past days and repeating series that began before today. For those who delete what is done; past events stay without a warning while it is off.",
     "dayOrders": {

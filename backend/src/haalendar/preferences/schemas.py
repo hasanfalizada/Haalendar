@@ -50,6 +50,7 @@ class SettingsOut(BaseModel):
     # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-210. The overdue counter, off by default (D-137).
     overdue_counter: bool
     time_scale: TimeScale
+    reminder_sound: bool
     version: int
 
 
@@ -75,3 +76,4 @@ class SettingsPatchIn(ApiModel):
     day_layout: DayLayout | None = None
     overdue_counter: bool | None = None
     time_scale: TimeScale | None = None
+    reminder_sound: bool | None = None
