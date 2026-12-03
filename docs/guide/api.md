@@ -2882,6 +2882,7 @@ Soft-deleted items and containers the user may restore, newest deletion first; k
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | `module` | query | string: `event`, `note`, `card`, `calendar`, `board`, `column`, `attachment` |  |  |
+| `q` | query | string |  | Words the entry's title (an item's title, a container's name, a file's name) contains, each of them, in any order; case does not matter; max length `200` |
 | `cursor` | query | string |  | Opaque cursor from `next_cursor` of the previous page; max length `512` |
 | `limit` | query | integer |  | min `1`, max `200`, default `50` |
 
@@ -2892,6 +2893,7 @@ Soft-deleted items and containers the user may restore, newest deletion first; k
 | 200 | Trash entries | `application/json`, below |
 | 400 | Malformed request. | `application/problem+json` [Problem](#schema-problem) |
 | 401 | Not authenticated or session expired (`session_expired`). | `application/problem+json` [Problem](#schema-problem) |
+| 422 | Body is well-formed but invalid (`validation_failed`); see `errors`. | `application/problem+json` [Problem](#schema-problem) |
 
 Body of `200`:
 

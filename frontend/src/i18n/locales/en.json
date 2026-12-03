@@ -691,6 +691,8 @@
     }
   },
   "trash": {
+    "search": "Search the trash",
+    "noneFound": "Nothing in the trash matches “{{query}}”.",
     "intro": "Deleted items are kept here forever. Restore anything you need.",
     "module": "Show",
     "all": "Everything",
@@ -1827,10 +1829,14 @@
       "to": "To",
       "reset": "Reset",
       "noCalendars": "No calendars shown",
-      "noLabels": "No labels yet"
+      "noLabels": "No labels yet",
+      "deleted": "Including deleted"
     },
     "hintFilters": "Or choose filters below to list what matches them.",
-    "noneFiltered": "Nothing matches these filters."
+    "noneFiltered": "Nothing matches these filters.",
+    "deleted": "Deleted",
+    "deletedHint": "In the trash — choose it to restore it and open it",
+    "restored": "Restored: {{title}}"
   },
   "activity": {
     "title": "Activity",

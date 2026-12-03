@@ -4,8 +4,10 @@
 // Reset, nothing found.
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
+import { setSearchFilter, setSearchOpen } from "@/components/search/searchOpen";
+import { NO_FILTER } from "@/lib/searchFilterShape";
 import { localDb } from "@/sync/db";
 
 import { json, me, noPush, renderApp, stubApi } from "./fake-api";
@@ -18,6 +20,7 @@ const YOGA = "0199f000-0000-7000-8000-0000000000e2";
 const NOTE = "0199f000-0000-7000-8000-0000000000a1";
 const CARD = "0199f000-0000-7000-8000-0000000000a2";
 const LABEL = "0199f000-0000-7000-8000-0000000000f1";
+const OLD_NOTE = "0199f000-0000-7000-8000-0000000000a3";
 
 const event = (id: string, title: string, fields: Record<string, unknown> = {}) => ({
   id,
@@ -57,6 +60,18 @@ async function open() {
       version: 1,
     },
     {
+      id: OLD_NOTE,
+      kind: "note",
+      container_kind: "note",
+      container_id: OLD_NOTE,
+      owner_id: USER,
+      title: "Old groceries",
+      body: "",
+      deleted_at: "2026-11-20T10:00:00Z",
+      delete_batch_id: "0199f000-0000-7000-8000-0000000000d1",
+      version: 2,
+    },
+    {
       id: CARD,
       kind: "card",
       container_kind: "board",
@@ -89,6 +104,13 @@ const options = (group: string) =>
   within(screen.getByRole("group", { name: group }))
     .getAllByRole("option")
     .map((option) => option.textContent);
+
+// +++===+++ 2026-12-03 — Hasan Alizada — HAAL-222. The window's state lives outside React: closed and unfiltered
+// before the next test.
+afterEach(() => {
+  setSearchOpen(false);
+  setSearchFilter(NO_FILTER);
+});
 
 describe("the search window", { timeout: 20_000 }, () => {
   it("finds by the words, marks them, opens an event on its day", async () => {
@@ -209,5 +231,39 @@ describe("the search window", { timeout: 20_000 }, () => {
     expect(within(filters).getByRole("button", { name: "Next 30 days" })).toBeInTheDocument();
     await user.click(within(filters).getByRole("button", { name: "Reset" }));
     expect(await screen.findByText(/A date as YYYY-MM-DD opens that day/)).toBeInTheDocument();
+  });
+
+  // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-222 (D-142). "Including deleted": off by default; on, a deleted item
+  // is listed after the live ones, marked; choosing it restores it on this device (and through the outbox) and opens it.
+  it("finds a deleted item with Including deleted, marked, and restores it when chosen", async () => {
+    const { user, router } = await open();
+    await user.click(within(screen.getByRole("main")).getByRole("button", { name: "Search" }));
+    const box = await screen.findByRole("combobox", { name: "Search" });
+    await user.type(box, "groceries");
+    await waitFor(() => {
+      expect(options("To-Do")).toEqual([expect.stringContaining("Groceries")]);
+    });
+    const deleted = screen.getByRole("button", { name: "Including deleted" });
+    expect(deleted).toHaveAttribute("aria-pressed", "false");
+    await user.click(deleted);
+    expect(deleted).toHaveAttribute("aria-pressed", "true");
+    await waitFor(() => {
+      expect(options("To-Do")).toHaveLength(2);
+    });
+    const [live, old] = within(screen.getByRole("group", { name: "To-Do" })).getAllByRole("option");
+    expect(live).not.toHaveTextContent("Deleted");
+    expect(old).toHaveTextContent("Old groceries");
+    expect(old).toHaveTextContent("Deleted");
+    expect(old).toHaveTextContent("In the trash — choose it to restore it and open it");
+
+    await user.click(old!);
+    const db = await localDb(USER);
+    await waitFor(async () => {
+      expect(await db.items.get(OLD_NOTE)).toMatchObject({ deleted_at: null });
+    });
+    await waitFor(() => {
+      expect(router.state.location.search).toMatchObject({ note: OLD_NOTE });
+    });
+    expect(await screen.findByText("Restored: Old groceries")).toBeInTheDocument();
   });
 });
