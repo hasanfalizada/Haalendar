@@ -86,6 +86,39 @@ test("comments on a card and its activity", async ({ page }) => {
   await expect(editor.getByRole("listitem", { name: "Comment by You" })).toContainText("Final draft is ready");
 });
 
+// +++===+++ 2026-12-03 — Hasan Alizada — HAAL-207. A comment typed but not sent waits on the device: the card closed
+// and the page reloaded, it is back in the box.
+test("a comment typed but not sent is back after the card closes and the page reloads", async ({ page }) => {
+  const board = unique("Drafts");
+  const card = unique("Think it over");
+  await page.goto("/kanban");
+  await page.getByRole("button", { name: "New board" }).first().click();
+  await page.getByRole("dialog", { name: "New board" }).getByLabel("Name").fill(board);
+  await page.keyboard.press("Enter");
+  const todo = page.getByRole("region", { name: "To do" });
+  await todo.getByRole("button", { name: "Add card to To do" }).click();
+  await todo.getByLabel("Title of the new card in To do").fill(card);
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(`Card added: ${card}`)).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  const open = async () => {
+    await page
+      .getByRole("region", { name: "To do" })
+      .getByRole("button", { name: `Open ${card}` })
+      .click();
+    return page.getByRole("dialog", { name: "Edit card" });
+  };
+  let editor = await open();
+  await editor.getByLabel("Comment", { exact: true }).fill("Half a thought");
+  await page.keyboard.press("Escape");
+  await expect(editor).toBeHidden();
+
+  await page.reload();
+  editor = await open();
+  await expect(editor.getByLabel("Comment", { exact: true })).toHaveValue("Half a thought");
+});
+
 // +++===+++ 2026-11-25 17:09 +04 — Hasan Alizada — HAAL-122 (FR-INT-02, D-125). A note converted to a card on a board
 // opens there with its history saying so; Undo makes it a note again, still one after a reload.
 test("converts a note to a card and back", async ({ page }) => {

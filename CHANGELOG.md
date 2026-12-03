@@ -27,6 +27,9 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ### Fixed
 
+- A comment you are typing on a card, new or a change, is no longer lost when the card closes: it waits on the device
+  and is back in its box when you open the card again, also after a reload. Sending, saving, emptying the box or
+  cancelling the change removes it.
 - The sign-in page no longer logs an error in the browser console for a visitor who is not signed in. The app asks
   the new `GET /api/v1/auth/session`, which answers without a 401; `GET /api/v1/me` is unchanged.
 - The job worker (reminders, data exports) starts again by itself within seconds when the database refuses
