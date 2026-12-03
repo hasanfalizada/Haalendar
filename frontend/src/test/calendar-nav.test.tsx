@@ -195,6 +195,70 @@ describe("desktop", { timeout: 15_000 }, () => {
   });
 });
 
+// +++===+++ 2026-12-03 — Hasan Alizada — HAAL-221. A far date without paging month by month (D-141): the month's name
+// opens the months of a year, "Go to date" opens a typed date, G puts the focus there; on a desktop and on a phone.
+describe("go to a far date", { timeout: 15_000 }, () => {
+  it("desktop: the month's name opens the months of a year, a month shows it, Escape closes", async () => {
+    screenWidth(1280);
+    const { router, user } = await open("/calendar?date=2026-10-22");
+    const sidebar = await screen.findByRole("complementary", { name: "Calendar sidebar" });
+    const name = within(sidebar).getByRole("button", { name: "October 2026 — choose a month and year" });
+    await user.click(name);
+    expect(name).toHaveAttribute("aria-expanded", "true");
+    expect(within(sidebar).getByRole("button", { name: "October 2026" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(within(sidebar).getByRole("button", { name: "Next year" }));
+    await user.click(within(sidebar).getByRole("button", { name: "Next year" }));
+    await user.click(within(sidebar).getByRole("button", { name: "March 2028" }));
+    expect(within(sidebar).getByRole("grid", { name: "March 2028" })).toBeInTheDocument();
+    expect(selectedDate(router)).toBe("2026-10-22"); // only shown, as with ‹ ›
+    await user.click(within(sidebar).getByRole("button", { name: /Wednesday, March 15, 2028/ }));
+    await waitFor(() => {
+      expect(selectedDate(router)).toBe("2028-03-15");
+    });
+
+    await user.click(within(sidebar).getByRole("button", { name: "March 2028 — choose a month and year" }));
+    await user.keyboard("{Escape}");
+    expect(within(sidebar).getByRole("grid", { name: "March 2028" })).toBeInTheDocument();
+    expect(within(sidebar).getByRole("button", { name: "March 2028 — choose a month and year" })).toHaveFocus();
+  });
+
+  it("desktop: G focuses Go to date, a date typed opens it", async () => {
+    screenWidth(1280);
+    const { router, user } = await open("/calendar?date=2026-10-22");
+    const sidebar = await screen.findByRole("complementary", { name: "Calendar sidebar" });
+    const go = within(sidebar).getByRole("button", { name: "Go" });
+    expect(go).toBeDisabled();
+    await user.keyboard("g");
+    const field = within(sidebar).getByLabelText("Go to date");
+    await waitFor(() => {
+      expect(field).toHaveFocus();
+    });
+    fireEvent.change(field, { target: { value: "1999-12-31" } });
+    expect(go).toBeEnabled();
+    await user.click(go);
+    await waitFor(() => {
+      expect(selectedDate(router)).toBe("1999-12-31");
+    });
+    expect(within(sidebar).getByRole("grid", { name: "December 1999" })).toBeInTheDocument();
+  });
+
+  it("phone: Go to date in the date sheet opens the date and closes the sheet", async () => {
+    screenWidth(360);
+    const { router, user } = await open("/calendar?date=2026-10-22");
+    await user.click(screen.getByRole("button", { name: "Thursday, October 22, 2026 — choose another date" }));
+    const dialog = await screen.findByRole("dialog", { name: "Choose a date" });
+    await user.click(within(dialog).getByRole("button", { name: "October 2026 — choose a month and year" }));
+    await user.keyboard("{Escape}"); // closes the months, not the sheet
+    expect(within(dialog).getByRole("grid", { name: "October 2026" })).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByLabelText("Go to date"), { target: { value: "2030-07-04" } });
+    await user.click(within(dialog).getByRole("button", { name: "Go" }));
+    await waitFor(() => {
+      expect(selectedDate(router)).toBe("2030-07-04");
+    });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});
+
 describe("tablet and phone", { timeout: 15_000 }, () => {
   it("tablet: the sidebar is an overlay", async () => {
     screenWidth(900);

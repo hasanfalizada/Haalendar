@@ -22,6 +22,8 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 - **Colour themes**: the main colour of the app can be teal (as before), blue, violet, pink, orange, red or graphite,
   in light and dark alike (Settings → Preferences, "Colour theme"; for every device).
+- **Go to a far date**: the month's name in the small month opens the months of a year, and **Go to date** opens a
+  typed or picked date (`G`), on a desktop and on a phone.
 - **Reminder sound**: a short sound when a reminder comes while Haalendar is open (on by default; Settings →
   Preferences, "Reminder sound"). The sound is "glass_004" of Kenney's Interface Sounds (CC0).
 - **Time scale** of the hours in the week and the day on the hours, as in Outlook: 1 hour, 30 or 15 minutes a row, or
