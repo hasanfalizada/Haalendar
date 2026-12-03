@@ -48,6 +48,11 @@ class MeOut(BaseModel):
     version: int
 
 
+# +++===+++ 2026-11-30 17:30 +04 — Hasan Alizada — HAAL-203. GET /auth/session: `me` is null for a visitor not signed in (no 401).
+class SessionStateOut(BaseModel):
+    me: MeOut | None
+
+
 class LoginOut(BaseModel):
     me: MeOut
     csrf_token: str

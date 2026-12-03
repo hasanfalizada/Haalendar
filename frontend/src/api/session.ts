@@ -11,7 +11,7 @@
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 
 import { setCsrfToken } from "./client";
-import { getMe, logout } from "./generated/sdk.gen";
+import { getSession, logout } from "./generated/sdk.gen";
 import { ApiError } from "./problem";
 import type { Me } from "./generated/types.gen";
 import { wipeDrafts } from "@/lib/drafts";
@@ -39,12 +39,15 @@ export function isDeviceProfile(me: Me | null | undefined): boolean {
   return Boolean(me && !me.csrf_token);
 }
 
+// +++===+++ 2026-11-30 17:30 +04 — Hasan Alizada — HAAL-203. Asks GET /auth/session, not GET /me: it answers 200
+// with `me` null for a visitor who is not signed in, so the browser logs no 401 on the sign-in page. A 401 is still
+// read as "not signed in" (a server that has not been updated yet).
 export const meQuery = queryOptions({
   queryKey: meQueryKey,
   queryFn: async (): Promise<Me | null> => {
-    let answer: Awaited<ReturnType<typeof getMe>>;
+    let answer: Awaited<ReturnType<typeof getSession>>;
     try {
-      answer = await getMe();
+      answer = await getSession();
     } catch (error) {
       log.warn("me_unreachable", { error: describeError(error) });
       return offlineProfile("server unreachable");
@@ -57,9 +60,14 @@ export const meQuery = queryOptions({
       return null;
     }
     if (error !== undefined) throw new ApiError(error);
-    setCsrfToken(data.csrf_token ?? null);
-    void rememberProfile(data);
-    return data;
+    const me = data?.me ?? null;
+    if (me === null) {
+      setCsrfToken(null);
+      return null;
+    }
+    setCsrfToken(me.csrf_token ?? null);
+    void rememberProfile(me);
+    return me;
   },
   staleTime: (query) => (isDeviceProfile(query.state.data) ? 0 : 5 * 60_000),
   refetchInterval: (query) => (isDeviceProfile(query.state.data) ? 30_000 : false),

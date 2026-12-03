@@ -79,6 +79,17 @@ paths:
         '204': { $ref: '../components/common.yaml#/components/responses/NoContent' }
         '401': { $ref: '../components/common.yaml#/components/responses/Unauthorized' }
         '403': { $ref: '../components/common.yaml#/components/responses/Forbidden' }
+  # +++===+++ 2026-11-30 17:30 +04 — Hasan Alizada — HAAL-203. The web app asks this on start instead of GET /me: a visitor who is not
+  # signed in gets 200 with `me: null`, so the browser logs no 401 on the sign-in page. GET /me keeps its 401 for API
+  # clients.
+  auth_session:
+    get:
+      tags: [auth]
+      operationId: getSession
+      summary: The current user and CSRF token when signed in, `me` null when not (never 401)
+      security: []
+      responses:
+        '200': { description: Session state, content: { application/json: { schema: { $ref: '#/components/schemas/SessionState' } } } }
   auth_register:
     post:
       tags: [auth]
@@ -574,6 +585,11 @@ components:
       properties:
         me: { $ref: '#/components/schemas/Me' }
         csrf_token: { type: string }
+    SessionState:
+      type: object
+      required: [me]
+      properties:
+        me: { oneOf: [{ $ref: '#/components/schemas/Me' }, { type: 'null' }] }
     Me:
       type: object
       required: [id, email, display_name, role, time_zone, locale, totp_enabled, version]

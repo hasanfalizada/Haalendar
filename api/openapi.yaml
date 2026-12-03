@@ -44,6 +44,7 @@ paths:
   /setup/admin: { $ref: './modules/accounts.yaml#/paths/setup_admin' }
   /auth/login: { $ref: './modules/accounts.yaml#/paths/auth_login' }
   /auth/logout: { $ref: './modules/accounts.yaml#/paths/auth_logout' }
+  /auth/session: { $ref: './modules/accounts.yaml#/paths/auth_session' }
   /auth/register: { $ref: './modules/accounts.yaml#/paths/auth_register' }
   /auth/invite-info: { $ref: './modules/accounts.yaml#/paths/auth_invite_info' }
   /auth/verify-email: { $ref: './modules/accounts.yaml#/paths/auth_verify_email' }

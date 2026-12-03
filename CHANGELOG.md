@@ -25,6 +25,11 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 - `?` lists every key that works where you are, also the keys of the checklist, of adding a card, of the text editor,
   of comments, of the image preview, of the mini calendar and of the search, and it opens over an open window too.
 
+### Fixed
+
+- The sign-in page no longer logs an error in the browser console for a visitor who is not signed in. The app asks
+  the new `GET /api/v1/auth/session`, which answers without a 401; `GET /api/v1/me` is unchanged.
+
 ## [1.2.1] - 2026-11-29
 
 Fixes: the Today button after midnight, and a change of the secret key that broke two-factor sign-in and browser

@@ -28,10 +28,15 @@ describe("AppShell", () => {
         async () =>
           // +++===+++ 2026-10-18 — Hasan Alizada — HAAL-043. JSON content type: without it the client reads text and
           // the pages visited here (e.g. the trash) crashed into the error boundary.
-          new Response(JSON.stringify({ status: "ok", version: "0.1.0", data: [], next_cursor: null }), {
-            status: 200,
-            headers: { "Content-Type": "application/json" },
-          }),
+          // +++===+++ 2026-11-30 17:30 +04 — Hasan Alizada — HAAL-203. `me` for GET /auth/session: signed in, with the
+          // same bare answer GET /me had here before.
+          new Response(
+            JSON.stringify({ status: "ok", version: "0.1.0", data: [], next_cursor: null, me: { status: "ok" } }),
+            {
+              status: 200,
+              headers: { "Content-Type": "application/json" },
+            },
+          ),
       ),
     );
   });

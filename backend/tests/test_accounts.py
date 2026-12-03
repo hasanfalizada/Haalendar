@@ -62,6 +62,34 @@ def test_invite_flow_login_me_logout(api: TestClient, clean_db: str) -> None:
     assert api.get("/api/v1/me").status_code == 401
 
 
+# +++===+++ 2026-11-30 17:30 +04 — Hasan Alizada — HAAL-203. The web app's start question: never 401, `me` null when
+# nobody is signed in (no cookie, an unknown cookie, after sign-out), the profile with the CSRF token when signed in,
+# also while the password has to be changed.
+def test_session_state_answers_without_401(api: TestClient, clean_db: str) -> None:
+    anonymous = api.get("/api/v1/auth/session")
+    assert anonymous.status_code == 200
+    assert anonymous.json() == {"me": None}
+    api.cookies.set(SESSION_COOKIE, "not-a-session")
+    assert api.get("/api/v1/auth/session").json() == {"me": None}
+    api.cookies.clear()
+
+    assert _register(api, "sam@example.org", _invite(clean_db, "sam@example.org")) == 202
+    _status, body = _login(api, "sam@example.org")
+    csrf = str(body["csrf_token"])
+    signed_in = api.get("/api/v1/auth/session")
+    assert signed_in.status_code == 200
+    me = signed_in.json()["me"]
+    assert me["email"] == "sam@example.org"
+    assert me["csrf_token"] == csrf
+
+    _sql(clean_db, "UPDATE user_account SET must_change_password = true WHERE email = 'sam@example.org'")
+    assert api.get("/api/v1/auth/session").json()["me"]["must_change_password"] is True
+
+    assert api.post("/api/v1/auth/logout", headers={"X-CSRF-Token": csrf}).status_code == 204
+    assert api.get("/api/v1/auth/session").json() == {"me": None}
+    assert api.get("/api/v1/me").status_code == 401
+
+
 def test_invite_is_single_use_and_bound_to_email(api: TestClient, clean_db: str) -> None:
     token = _invite(clean_db, "bob@example.org")
     assert _register(api, "mallory@example.org", token) == 400

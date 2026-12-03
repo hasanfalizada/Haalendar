@@ -4,7 +4,7 @@
 
 Haalendar API 1.2.1: Calendar, To-Do and Kanban — self-hosted, multi-user, offline-first. The contract is [`api/openapi.yaml`](../../api/openapi.yaml) (OpenAPI 3.1); this page is written from it, and a test fails when the two differ. How to call the API from a script: [api-usage.md](api-usage.md).
 
-Base path: `/api/v1`, on the address of the installation. 122 operations, 66 of them served by the server; the others are described for completeness and say how their data is reached instead (most through offline sync).
+Base path: `/api/v1`, on the address of the installation. 123 operations, 67 of them served by the server; the others are described for completeness and say how their data is reached instead (most through offline sync).
 
 ## Conventions
 
@@ -29,7 +29,7 @@ Operations marked **Public** need neither.
 ## Operations
 
 - [setup](#tag-setup) — First-run wizard (2)
-- [auth](#tag-auth) — Login, registration, password reset, re-authentication, OIDC (12)
+- [auth](#tag-auth) — Login, registration, password reset, re-authentication, OIDC (13)
 - [account](#tag-account) — Current user, settings, sessions, 2FA, push (18)
 - [admin](#tag-admin) — Account administration (no content access) (8)
 - [calendar](#tag-calendar) — Calendars, events, occurrences (16)
@@ -148,6 +148,20 @@ Revoke the current session; client then wipes local data (ADR-0005)
 | 204 | Done, no body. |  |
 | 401 | Not authenticated or session expired (`session_expired`). | `application/problem+json` [Problem](#schema-problem) |
 | 403 | Authenticated but not allowed (`forbidden`, `csrf_failed`, `reauth_required`). | `application/problem+json` [Problem](#schema-problem) |
+
+### GET /auth/session
+
+<a id="op-getsession"></a>
+
+The current user and CSRF token when signed in, `me` null when not (never 401)
+
+- **Public:** no sign-in needed.
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| 200 | Session state | `application/json` [SessionState](#schema-sessionstate) |
 
 ### POST /auth/register
 
@@ -4185,6 +4199,14 @@ Exactly one form: offset_minutes, or all_day_time with all_day_days_before. Pers
 | `device` | string |  | User-agent summary |
 | `ip_prefix` | string or null |  | Null when the client address was not known |
 | `current` | boolean | yes |  |
+
+### SessionState
+
+<a id="schema-sessionstate"></a>
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `me` | [Me](#schema-me) or null | yes |  |
 
 ### Settings
 
