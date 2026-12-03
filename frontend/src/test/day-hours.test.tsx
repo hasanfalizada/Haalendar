@@ -49,7 +49,12 @@ const timed = (id: string, title: string, date: string, start: string, end: stri
   end_time: end,
 });
 
-async function open(path: string, routes: Parameters<typeof stubApi>[0] = {}, layout: "list" | "hours" = "list") {
+async function open(
+  path: string,
+  routes: Parameters<typeof stubApi>[0] = {},
+  layout: "list" | "hours" = "list",
+  scale: "60" | "30" | "15" | "fit" = "30",
+) {
   const db = await localDb(USER);
   await db.calendars.put({ id: OWN, name: "Work", owner_id: USER, deleted_at: null });
   await db.items.bulkPut([
@@ -60,7 +65,7 @@ async function open(path: string, routes: Parameters<typeof stubApi>[0] = {}, la
   ]);
   stubApi({
     "GET /me": () => json(me()),
-    "GET /me/settings": () => json(settings({ day_layout: layout })),
+    "GET /me/settings": () => json(settings({ day_layout: layout, time_scale: scale })),
     ...routes,
   });
   const { router } = renderApp(path);
@@ -132,6 +137,40 @@ describe("all-day row and the day on the hours", { timeout: 15_000 }, () => {
     await user.click(screen.getByRole("radio", { name: "Week" }));
     await screen.findByRole("list", { name: "All day, Thursday, October 29, 2026" });
     expect(screen.queryByRole("radiogroup", { name: "Day as" })).not.toBeInTheDocument();
+  });
+
+  // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211. The scale of the hours beside the views (D-138).
+  it("draws the hours at the chosen scale and saves a new one from the header", async () => {
+    let saved: unknown = null;
+    const { user } = await open(
+      `/calendar?date=${DAY}&view=week`,
+      {
+        "PATCH /me/settings": (call) => {
+          saved = call.body;
+          return json(settings({ time_scale: "60", version: 2 }));
+        },
+      },
+      "list",
+      "15",
+    );
+    const grid = () => screen.getByRole("list", { name: "Wednesday, October 28, 2026" }).parentElement;
+    await screen.findByRole("list", { name: "Wednesday, October 28, 2026" });
+    expect(grid()).toHaveStyle({ height: `${String(24 * 96)}px` });
+    const scale = screen.getByRole("combobox", { name: "Time scale" });
+    expect(scale).toHaveValue("15");
+
+    await user.selectOptions(scale, "1 hour");
+    await waitFor(() => {
+      expect(saved).toEqual({ time_scale: "60" });
+    });
+    expect(grid()).toHaveStyle({ height: `${String(24 * 24)}px` });
+    // The workshop, 10:00–12:00, at 24 px an hour.
+    const workshop = screen.getByRole("button", { name: "Details of Workshop" }).closest("li");
+    expect(workshop).toHaveStyle({ top: "240px", height: "48px" });
+    // The day as a list has no hours, so no scale.
+    await user.click(screen.getByRole("radio", { name: "Day" }));
+    await screen.findByRole("radiogroup", { name: "Day as" });
+    expect(screen.queryByRole("combobox", { name: "Time scale" })).not.toBeInTheDocument();
   });
 
   it("draws the current-time line on today's hours", async () => {

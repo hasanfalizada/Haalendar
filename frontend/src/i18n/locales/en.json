@@ -198,7 +198,14 @@
       "agendaKey": "Agenda view",
       "layout": "Day as",
       "list": "List",
-      "hours": "Hours"
+      "hours": "Hours",
+      "scale": "Time scale",
+      "scales": {
+        "60": "1 hour",
+        "30": "30 minutes",
+        "15": "15 minutes",
+        "fit": "Fit the day"
+      }
     },
     "week": {
       "allDay": "all day",
@@ -1146,6 +1153,8 @@
     "agendaDays": "Agenda shows (days)",
     "agendaHint": "How many days ahead the agenda view lists, 1 to 365.",
     "dayOrder": "Events of a day",
+    "timeScale": "Time scale of the hours",
+    "timeScaleHint": "The week and the day on the hours: how much time a row of the grid stands for. 1 hour is the most compact; Fit the day shows the whole day without scrolling.",
     "overdueCounter": "Show the number of overdue events",
     "overdueCounterHint": "Under the small month of the calendar: events of past days and repeating series that began before today. For those who delete what is done; past events stay without a warning while it is off.",
     "dayOrders": {

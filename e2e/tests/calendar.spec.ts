@@ -518,6 +518,42 @@ test("a long open all-day row scrolls in its own box, the calendar gets no scrol
   await page.getByRole("button", { name: "Show fewer all-day events" }).click();
 });
 
+// +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211. The scale of the hours (D-138): chosen beside the views, kept for
+// the account; 1 hour a row halves the grid, Fit the day shows the whole day without scrolling. Put back to 30 minutes
+// at the end for the other scenarios.
+test("the hours at the chosen time scale, 1 hour a row and the whole day fitted", async ({ page }) => {
+  await page.goto("/calendar?date=2027-09-15&view=week");
+  const scale = page.getByRole("combobox", { name: "Time scale" });
+  const grid = page.locator("[data-hour-px]");
+  const saved = (value: string) =>
+    page.waitForResponse(
+      (r) =>
+        r.url().endsWith("/api/v1/me/settings") &&
+        r.request().method() === "PATCH" &&
+        r.ok() &&
+        r.request().postData()?.includes(`"time_scale":"${value}"`) === true,
+    );
+  await expect(scale).toHaveValue("30");
+  await expect(grid).toHaveAttribute("data-hour-px", "48");
+  try {
+    await Promise.all([saved("60"), scale.selectOption({ label: "1 hour" })]);
+    await expect(grid).toHaveAttribute("data-hour-px", "24");
+    expect((await grid.boundingBox())?.height).toBe(24 * 24);
+    await page.reload();
+    await expect(scale).toHaveValue("60");
+
+    await Promise.all([saved("fit"), scale.selectOption({ label: "Fit the day" })]);
+    await expect
+      .poll(() =>
+        grid.evaluate((el) => (el.parentElement ? el.parentElement.scrollHeight - el.parentElement.clientHeight : -1)),
+      )
+      .toBeLessThanOrEqual(1);
+  } finally {
+    await Promise.all([saved("30"), scale.selectOption({ label: "30 minutes" })]);
+    await expect(grid).toHaveAttribute("data-hour-px", "48");
+  }
+});
+
 // +++===+++ 2026-11-25 18:27 +04 — Hasan Alizada — HAAL-196. The header keeps one line where it can, folding labels as
 // it needs (with the sidebar open, as a new user sees it: one line at 1600 px and up, New event with its label at
 // 1920 px); narrower it breaks after the date, and New event stays on the line of the views, never alone below.

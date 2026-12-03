@@ -96,7 +96,7 @@ import { type DueEntry, duesOnDays } from "@/lib/dueLayers";
 import { type DropTarget, type EventTimes, droppedTimes, planDrop, seriesMovable } from "@/lib/eventDrag";
 import { addMonths, monthOf, sameDayIn } from "@/lib/monthGrid";
 import { monthTitle, monthWeeks } from "@/lib/monthView";
-import { weekDays, rangeTitle } from "@/lib/weekView";
+import { TIME_SCALES, type TimeScale, weekDays, rangeTitle } from "@/lib/weekView";
 import type { EventForm } from "@/lib/eventForm";
 import { blockForm, suggestedStart } from "@/lib/timeBlock";
 import { isOpenAt, type OpenDetails, openLook } from "@/lib/openDetails";
@@ -215,6 +215,29 @@ function DayLayoutSwitch({ layout, onChange }: { layout: DayLayout; onChange: (l
         </button>
       ))}
     </div>
+  );
+}
+
+// +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211. The scale of the hour grid beside the views (D-138): a plain select,
+// short on any header, the phone's own picker on a phone; the same setting as in Settings → Preferences.
+function TimeScaleSelect({ scale, onChange }: { scale: TimeScale; onChange: (scale: TimeScale) => void }) {
+  const { t } = useTranslation();
+  return (
+    <select
+      aria-label={t("calendar.views.scale")}
+      title={t("calendar.views.scale")}
+      value={scale}
+      onChange={(e) => {
+        onChange(e.target.value as TimeScale);
+      }}
+      className="h-11 rounded-sm border border-line bg-bg px-1.5 text-[13px] pointer-fine:md:h-8"
+    >
+      {TIME_SCALES.map((value) => (
+        <option key={value} value={value}>
+          {t(`calendar.views.scales.${value}`)}
+        </option>
+      ))}
+    </select>
   );
 }
 
@@ -493,6 +516,7 @@ export function DayView({
     default_color: defaultColor,
     day_order: dayOrderBy,
     day_layout: dayLayout,
+    time_scale: timeScale,
   } = useSettings();
   const client = useQueryClient();
   const desktop = useMediaQuery(DESKTOP_UP);
@@ -1062,6 +1086,17 @@ export function DayView({
       />
     ) : null;
 
+  // The hour grid is on screen: the week, or the day on the hours.
+  const grid = view === "week" || hours;
+  const scaleSelect = grid ? (
+    <TimeScaleSelect
+      scale={timeScale}
+      onChange={(scale) => {
+        if (user) void setSettingChoice(client, user, "time_scale", scale, timeScale);
+      }}
+    />
+  ) : null;
+
   const layoutSwitch = (
     <DayLayoutSwitch
       layout={dayLayout}
@@ -1186,7 +1221,12 @@ export function DayView({
               {view === "day" ? <DayNumberLabel date={date} /> : null}
             </div>
             {/* A phone has no room for it beside the views: it ends the line of the clock. */}
-            {view === "day" && !tablet ? <div className="ml-auto">{layoutSwitch}</div> : null}
+            {!tablet && (view === "day" || grid) ? (
+              <div className="ml-auto flex items-center gap-2">
+                {scaleSelect}
+                {view === "day" ? layoutSwitch : null}
+              </div>
+            ) : null}
           </div>
           {timeBlocking ? (
             <Button
@@ -1210,6 +1250,7 @@ export function DayView({
             keyClassName="group-data-[fold-4]/header:hidden"
           />
           <div className="flex items-center gap-2 max-md:order-1 max-md:ml-auto">
+            {tablet ? scaleSelect : null}
             {view === "day" && tablet ? layoutSwitch : null}
             <ViewSwitch view={view} onChange={switchView} />
           </div>

@@ -23,6 +23,8 @@ DayOrder = Literal["time", "color"]
 Layer = Literal["note_due", "card_due"]
 # +++===+++ 2026-11-25 11:40 +04 — Hasan Alizada — HAAL-195. The day view as a list or as hours (D-124).
 DayLayout = Literal["list", "hours"]
+# +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211. The scale of the hour grid (D-138).
+TimeScale = Literal["60", "30", "15", "fit"]
 
 
 class WeekAbOut(BaseModel):
@@ -47,6 +49,7 @@ class SettingsOut(BaseModel):
     day_layout: DayLayout
     # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-210. The overdue counter, off by default (D-137).
     overdue_counter: bool
+    time_scale: TimeScale
     version: int
 
 
@@ -71,3 +74,4 @@ class SettingsPatchIn(ApiModel):
     hidden_layers: list[Layer] | None = Field(default=None, max_length=2)
     day_layout: DayLayout | None = None
     overdue_counter: bool | None = None
+    time_scale: TimeScale | None = None

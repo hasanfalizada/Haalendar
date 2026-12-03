@@ -623,7 +623,8 @@ components:
       # +++===+++ 2026-11-23 22:58 +04 — Hasan Alizada — HAAL-121 (D-122). hidden_layers: layers of due dates hidden in the calendar views.
       # +++===+++ 2026-11-25 11:40 +04 — Hasan Alizada — HAAL-195 (D-124). day_layout: the day view as a list or as hours.
       # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-210 (D-137). overdue_counter: "N overdue events" under the mini month, off by default.
-      required: [week_start, time_format, theme, default_color, agenda_days, week_ab, hidden_calendars, note_layout, day_order, hidden_layers, day_layout, overdue_counter, version]
+      # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211 (D-138). time_scale: the minutes a row of the hour grid stands for, or fit.
+      required: [week_start, time_format, theme, default_color, agenda_days, week_ab, hidden_calendars, note_layout, day_order, hidden_layers, day_layout, overdue_counter, time_scale, version]
       properties:
         week_start: { type: integer, minimum: 0, maximum: 6, default: 1, description: 0 = Sunday … 6 = Saturday }
         time_format: { type: string, enum: ['24h', '12h'] }
@@ -656,6 +657,7 @@ components:
           description: 'Layers this user hides in the calendar views: due dates of notes, of cards (FR-CAL-24); sorted, no repeats; empty shows both.'
         day_layout: { type: string, enum: [list, hours], default: list, description: 'How the day view shows the events of the day: a list (the legacy day list) or hours (the week grid for one day); one choice for all devices.' }
         overdue_counter: { type: boolean, default: false, description: 'Whether the calendar shows "N overdue events" (events that started before today) under the mini month; off by default, as past events usually stay without a warning.' }
+        time_scale: { type: string, enum: ['60', '30', '15', fit], default: '30', description: 'The scale of the hour grid of the week and of the day on the hours, as in Outlook: the minutes one row stands for (60 is the most compact, 30 the default), or fit: the whole day in the height of the window; one choice for all devices.' }
         version: { type: integer }
     SettingsPatch:
       type: object
@@ -686,6 +688,7 @@ components:
           description: The whole list replaces the stored one.
         day_layout: { type: string, enum: [list, hours] }
         overdue_counter: { type: boolean }
+        time_scale: { type: string, enum: ['60', '30', '15', fit] }
     Session:
       type: object
       required: [id, created_at, last_seen_at, current]

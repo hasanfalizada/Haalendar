@@ -53,6 +53,9 @@ describe("preferences", () => {
     const counter = within(section).getByRole("checkbox", { name: "Show the number of overdue events" });
     expect(counter).not.toBeChecked();
     await user.click(counter);
+    // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211. The scale of the hours (D-138).
+    expect(within(section).getByRole("radio", { name: "30 minutes" })).toBeChecked();
+    await user.click(within(section).getByRole("radio", { name: "1 hour" }));
     await user.click(within(section).getByRole("button", { name: "Save preferences" }));
 
     expect(await screen.findByText("Preferences saved.")).toBeInTheDocument();
@@ -64,6 +67,7 @@ describe("preferences", () => {
       agenda_days: 14,
       day_order: "color",
       overdue_counter: true,
+      time_scale: "60",
     });
     expect(patch?.headers.get("If-Match")).toBe('"1"');
     expect(within(await preferences()).getByRole("button", { name: "Save preferences" })).toBeDisabled();

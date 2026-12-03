@@ -4229,6 +4229,7 @@ Exactly one form: offset_minutes, or all_day_time with all_day_days_before. Pers
 | `hidden_layers` | array of string: `note_due`, `card_due` | yes | Layers this user hides in the calendar views: due dates of notes, of cards (FR-CAL-24); sorted, no repeats; empty shows both |
 | `day_layout` | string: `list`, `hours` | yes | How the day view shows the events of the day: a list (the legacy day list) or hours (the week grid for one day); one choice for all devices; default `list` |
 | `overdue_counter` | boolean | yes | Whether the calendar shows "N overdue events" (events that started before today) under the mini month; off by default, as past events usually stay without a warning; default `false` |
+| `time_scale` | string: `60`, `30`, `15`, `fit` | yes | The scale of the hour grid of the week and of the day on the hours, as in Outlook: the minutes one row stands for (60 is the most compact, 30 the default), or fit: the whole day in the height of the window; one choice for all devices; default `30` |
 | `version` | integer | yes |  |
 
 ### SettingsPatch
@@ -4252,6 +4253,7 @@ Exactly one form: offset_minutes, or all_day_time with all_day_days_before. Pers
 | `hidden_layers` | array of string: `note_due`, `card_due` |  | The whole list replaces the stored one; max items `2` |
 | `day_layout` | string: `list`, `hours` |  |  |
 | `overdue_counter` | boolean |  |  |
+| `time_scale` | string: `60`, `30`, `15`, `fit` |  |  |
 
 ### Share
 
