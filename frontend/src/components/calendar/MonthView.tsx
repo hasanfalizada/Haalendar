@@ -19,6 +19,7 @@ import { type DayEntry, dayLabel, entriesOnDays } from "@/lib/dayView";
 import type { DueEntry } from "@/lib/dueLayers";
 import type { DropTarget } from "@/lib/eventDrag";
 import { useEntryTime } from "@/lib/entryTime";
+import { useEventMarks } from "@/lib/eventRow";
 import { weekdayOrder } from "@/lib/monthGrid";
 import { fitInCell } from "@/lib/monthView";
 import { itemColorClasses, swatchClasses } from "@/lib/palette";
@@ -28,6 +29,7 @@ import { DropArea } from "./DropArea";
 import { type DetailsAnchor, type DragData, EventButton } from "./EventButton";
 import { DueChip } from "./DueChip";
 import { CalendarDnd } from "./EventDrag";
+import { EventIcons } from "./EventRow";
 
 type Row = Record<string, unknown>;
 
@@ -97,6 +99,7 @@ export function MonthGrid({
   onDrop,
 }: MonthGridProps) {
   const { t, i18n } = useTranslation();
+  const eventMarks = useEventMarks();
   const time = useEntryTime();
   const { ref, lines } = useLinesPerCell(weeks.length);
   // +++===+++ 2026-11-18 16:37 +04 — Hasan Alizada — HAAL-185. In the order the user chose (D-111).
@@ -203,6 +206,7 @@ export function MonthGrid({
                   {entries.slice(0, shown).map((entry) => {
                     const id = `month-${day}-${entry.key}`;
                     const start = time.start(entry);
+                    const marks = eventMarks(entry);
                     return (
                       <li key={entry.key} className="min-w-0">
                         <EventButton
@@ -223,8 +227,9 @@ export function MonthGrid({
                             </span>
                           ) : null}
                           <span className="truncate font-medium">{entry.title || t("calendar.day.noTitle")}</span>
+                          <EventIcons entry={entry} marks={marks} size="grid" />
                           <span id={id} className="sr-only">
-                            {time.range(entry)}
+                            {[time.range(entry), ...marks.flags].join(", ")}
                           </span>
                         </EventButton>
                       </li>
