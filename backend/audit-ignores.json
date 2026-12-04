@@ -28,9 +28,10 @@
       "fixed_in": "7.1.0 (2026-11-28), passes the 7-day minimum on 2026-12-05",
       "expires": "2026-12-06",
       "ids": [
-        "GHSA-ghv9-86vm-4v8m"
+        "GHSA-ghv9-86vm-4v8m",
+        "GHSA-m6qr-m48x-3xhh"
       ],
-      "reason": "Command injection on Windows only, when a batch file (.bat, .cmd) is spawned. Lint time only on Linux: eslint (via eslint-plugin-react-hooks) spawns no batch files; it never reaches the browser bundle or the image. The fix 7.1.0 of 2026-11-28 is younger than 7 days. Added 2026-12-01 (owner decision, option A, HAAL-216) when the advisory reached the audit database; on expiry override cross-spawn to 7.1.x and remove this exception."
+      "reason": "Command injection on Windows only, when a batch file (.bat, .cmd) is spawned. Lint time only on Linux: eslint (via eslint-plugin-react-hooks) spawns no batch files; it never reaches the browser bundle or the image. The fix 7.1.0 of 2026-11-28 is younger than 7 days. Added 2026-12-01 (owner decision, option A, HAAL-216) when the advisory reached the audit database; GHSA-m6qr-m48x-3xhh (high, argument injection on Windows only, through backslashes before a double quote; the same versions, the same fix 7.1.0) added 2026-12-04 (owner decision, HAAL-224) when it reached the audit database the same day. On expiry override cross-spawn to 7.1.x and remove this exception."
     }
   ]
 }
