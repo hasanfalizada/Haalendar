@@ -58,6 +58,9 @@ export const settingsQuery = queryOptions({
     // server, a partial answer) gets its default instead of undefined, which crashed the mini month.
     return withPending({ ...DEFAULT_SETTINGS, ...data }, pending);
   },
+  // +++===+++ 2026-12-05 01:00 +04 — Hasan Alizada — HAAL-231. Runs without a connection too: it has its own answer
+  // from this device, and TanStack Query pauses ("online" mode) a query started while the browser is offline.
+  networkMode: "always",
   staleTime: 5 * 60_000,
 });
 

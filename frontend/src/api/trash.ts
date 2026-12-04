@@ -45,6 +45,9 @@ export function trashQuery(module: TrashModule | "", q = "") {
       if (error !== undefined) throw new ApiError(error);
       return data;
     },
+    // +++===+++ 2026-12-05 01:00 +04 — Hasan Alizada — HAAL-231. Runs without a connection too: it has its own answer
+    // from this device, and TanStack Query pauses ("online" mode) a query started while the browser is offline.
+    networkMode: "always",
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.next_cursor ?? undefined,
     retry: false,
