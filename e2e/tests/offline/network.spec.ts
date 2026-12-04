@@ -178,6 +178,45 @@ test("a view switch without network stays, also after a reload, and reaches the 
   }
 });
 
+// +++===+++ 2026-12-05 00:00 +04 — Hasan Alizada — HAAL-231. The trash without a connection: the list from the device,
+// a restore through the outbox that reaches the server once the network is back.
+test("without network the trash lists what the device keeps and restores it; the server gets it once back", async ({
+  page,
+  context,
+  watch,
+  browser,
+  baseURL,
+}) => {
+  expectNetworkFailures(watch);
+  const day = "2027-05-08";
+  const title = unique("Restored offline");
+  await installed(page, `/calendar?date=${day}`);
+  await createEvent(page, { title });
+  await eventRow(page, title).click();
+  await page.getByRole("dialog", { name: "Event details" }).getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("dialog", { name: "Delete event?" }).getByRole("button", { name: "Delete" }).click();
+  await expect(eventRow(page, title)).toBeHidden();
+  await allSent(page);
+
+  await context.setOffline(true);
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Trash" }).click();
+  await expect(page.getByText(/^Without a connection: what this device keeps/)).toBeVisible();
+  const entry = page.getByRole("list", { name: "Trash" }).getByRole("listitem").filter({ hasText: title });
+  await entry.getByRole("button", { name: "Restore" }).click();
+  await expect(entry).toBeHidden();
+  await expect(connection(page)).toContainText("1 change waits on this device");
+
+  await context.setOffline(false);
+  await written(page, "1 change synced.");
+  const phone = await otherDevice(browser, baseURL ?? "");
+  try {
+    await phone.page.goto(`/calendar?date=${day}`);
+    await expect(eventRow(phone.page, title)).toBeVisible();
+  } finally {
+    await phone.close();
+  }
+});
+
 test("a change the server applied but whose answer was lost is applied once", async ({
   page,
   watch,

@@ -69,6 +69,9 @@ export const meQuery = queryOptions({
   staleTime: (query) => (isDeviceProfile(query.state.data) ? 0 : 5 * 60_000),
   refetchInterval: (query) => (isDeviceProfile(query.state.data) ? 30_000 : false),
   retry: false,
+  // +++===+++ 2026-12-05 01:00 +04 — Hasan Alizada — HAAL-231. Runs without a connection too: the profile on this
+  // device answers, and TanStack Query pauses ("online" mode) a query started while the browser is offline.
+  networkMode: "always",
 });
 
 // +++===+++ 2026-12-04 21:00 +04 — Hasan Alizada — HAAL-230. The device first (FR-OFF-01, the owner's option A): a

@@ -33,6 +33,9 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ### Fixed
 
+- The trash works without a connection: it lists what the device keeps and restores it at once; the server gets the
+  restore once the connection is back. Attachments and converting an item (event, note, card) still need a
+  connection, and now say so instead of failing.
 - The app works offline in more cases: on a network that is up but does not answer (a weak signal, Wi-Fi without
   internet) it no longer stays on a white screen but opens at once from the device; switching the day between list and
   hours, the time scale, hiding a calendar or a layer and the notes' grid or list now work without a connection — the
