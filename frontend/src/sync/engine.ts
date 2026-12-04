@@ -100,6 +100,9 @@ export class SyncEngine {
   private releaseLock: (() => void) | null = null;
   private readonly onNotification: () => void;
   private readonly session: () => Promise<SessionState>;
+  // +++===+++ 2026-12-04 21:30 +04 — Hasan Alizada — HAAL-230. The view switches kept on this device go first, before
+  // the outbox and the pull: the pull would otherwise bring the server's older settings back over them.
+  private readonly beforePush: () => Promise<"ok" | "network" | "auth">;
   private source: EventSource | null = null;
   private liveRetry: ReturnType<typeof setTimeout> | null = null;
   private liveFailures = 0;
@@ -116,7 +119,9 @@ export class SyncEngine {
     onChanged: () => void,
     onNotification: () => void = () => undefined,
     session: () => Promise<SessionState> = () => Promise.resolve("ready"),
+    beforePush: () => Promise<"ok" | "network" | "auth"> = () => Promise.resolve("ok"),
   ) {
+    this.beforePush = beforePush;
     this.user = user;
     this.onChanged = onChanged;
     this.onNotification = onNotification;
@@ -319,7 +324,16 @@ export class SyncEngine {
       // +++===+++ 2026-10-31 — Hasan Alizada — HAAL-142. A live session (with its CSRF token) first: an app started on
       // the profile from this device had none and its pushes were refused (403) until the profile was checked again.
       const session = await this.session();
-      const pushed = session === "ready" ? await this.push(db) : session === "signedOut" ? "auth" : "network";
+      // Not once stopped (signing out deletes the local database; the kept switches would open it again, HAAL-228).
+      const ready =
+        session !== "ready"
+          ? session === "signedOut"
+            ? "auth"
+            : "network"
+          : this.stopped
+            ? "ok"
+            : await this.beforePush();
+      const pushed = ready === "ok" ? await this.push(db) : ready;
       outcome = pushed === "ok" ? await this.pull(db) : pushed;
     } catch (error) {
       // The local database failed (quota, closed by sign-out): retried like a server error unless stopped.

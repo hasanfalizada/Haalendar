@@ -33,6 +33,11 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ### Fixed
 
+- The app works offline in more cases: on a network that is up but does not answer (a weak signal, Wi-Fi without
+  internet) it no longer stays on a white screen but opens at once from the device; switching the day between list and
+  hours, the time scale, hiding a calendar or a layer and the notes' grid or list now work without a connection — the
+  choice stays on the device and reaches the server when the connection is back, instead of being put back with "Not
+  saved"; and a start without the server keeps the user's settings (week start, hidden calendars and the rest).
 - Pressing **Sign out** again while signing out no longer leaves an empty local database of the account on the
   device: one sign-out runs at a time and the button says "Signing out…".
 

@@ -25,8 +25,40 @@ export function newRequestId(): string {
   return crypto.randomUUID().replaceAll("-", "");
 }
 
+// +++===+++ 2026-12-04 21:00 +04 — Hasan Alizada — HAAL-230. A time limit on reads (the owner's option A): on a network
+// that is up but does not answer, a read waited for the system's own limit (on a phone up to minutes), and whatever
+// waited for it stood still. A read that has no answer (its headers) within the limit fails like a lost connection, so
+// the callers' offline paths take over: the profile on this device, the local store. Writes are not limited: they may
+// be slow, and the outbox already waits for them.
+export const READ_TIME_LIMIT_MS = 10_000;
+
+/** fetch with the time limit on reads; the caller's own signal still cancels the request. */
+export async function fetchWithTimeLimit(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const request = new Request(input, init);
+  if (!SAFE_METHODS.has(request.method)) return globalThis.fetch(request);
+  const controller = new AbortController();
+  const callerSignal = request.signal;
+  if (callerSignal.aborted) controller.abort(callerSignal.reason);
+  else
+    callerSignal.addEventListener("abort", () => {
+      controller.abort(callerSignal.reason);
+    });
+  const timer = setTimeout(() => {
+    controller.abort(new DOMException(`no answer within ${String(READ_TIME_LIMIT_MS)} ms`, "TimeoutError"));
+  }, READ_TIME_LIMIT_MS);
+  try {
+    return await globalThis.fetch(new Request(request, { signal: controller.signal }));
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // Absolute URL built from the current origin: identical in the browser, and valid for fetch in test environments.
-client.setConfig({ baseUrl: new URL(API_BASE_URL, window.location.origin).toString(), credentials: "same-origin" });
+client.setConfig({
+  baseUrl: new URL(API_BASE_URL, window.location.origin).toString(),
+  credentials: "same-origin",
+  fetch: fetchWithTimeLimit,
+});
 
 client.interceptors.request.use((request) => {
   if (!request.headers.has(REQUEST_ID_HEADER)) request.headers.set(REQUEST_ID_HEADER, newRequestId());

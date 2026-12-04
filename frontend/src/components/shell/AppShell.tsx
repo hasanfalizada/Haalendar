@@ -36,7 +36,7 @@ import { SearchField } from "@/components/search/SearchField";
 import { SearchDialog } from "@/components/search/SearchLauncher";
 import { allowDrafts } from "@/lib/drafts";
 import { listenToWorker } from "@/lib/push";
-import { startSync } from "@/sync";
+import { setBeforePush, startSync } from "@/sync";
 
 import { ConnectionStatus } from "./ConnectionStatus";
 import { UpdateBanner } from "@/components/updates/UpdateBanner";
@@ -49,6 +49,9 @@ import { MODULE_ITEMS, SECONDARY_ITEMS, type NavItem } from "./nav-items";
 import { useModuleShortcuts } from "./useModuleShortcuts";
 import { useUndoShortcuts } from "./useUndoShortcuts";
 import { useUserMenu } from "./useUserMenu";
+import { useSigningOut } from "@/lib/useSignOut";
+import { sendKeptSettings } from "@/api/settingChoice";
+import { log } from "@/lib/log";
 import "./appModules";
 
 const LOGO_SRC = "/icon.svg";
@@ -107,6 +110,19 @@ export function AppShell() {
       setSessionExpiredHandler(null);
     };
   }, [goToSignIn]);
+  // +++===+++ 2026-12-04 21:00 +04 — Hasan Alizada — HAAL-230. The app opens from the profile on this device and checks
+  // the session in the background (sessionAtStart): when the server says the session has ended, the sign-in page
+  // follows. Not while signing out: that goes to the sign-in page by itself.
+  const signingOut = useSigningOut();
+  const shownWithUser = useRef(false);
+  useEffect(() => {
+    if (me) shownWithUser.current = true;
+    else if (me === null && shownWithUser.current && !signingOut) {
+      shownWithUser.current = false;
+      log.info("session_ended_on_server");
+      goToSignIn();
+    }
+  }, [me, signingOut, goToSignIn]);
   const secondaryItems = SECONDARY_ITEMS.filter((item) => !item.adminOnly || me?.role === "admin");
   const userMenu = useUserMenu();
   useModuleShortcuts();
@@ -114,6 +130,14 @@ export function AppShell() {
   // +++===+++ 2026-10-21 — Hasan Alizada — HAAL-052. The sync engine of the signed-in user (also with the profile
   // cached on this device: offline it waits for the connection).
   const userId = me?.id;
+  // +++===+++ 2026-12-04 21:30 +04 — Hasan Alizada — HAAL-230. The view switches kept on this device go with each sync
+  // turn, before the outbox (set before the engine starts: the effects run in this order).
+  useEffect(() => {
+    setBeforePush((user) => sendKeptSettings(queryClient, user));
+    return () => {
+      setBeforePush(null);
+    };
+  }, [queryClient]);
   useEffect(() => {
     if (!userId) return;
     // +++===+++ 2026-11-09 — Hasan Alizada — HAAL-154. A new session in this tab may keep drafts again (signing out stopped them).
