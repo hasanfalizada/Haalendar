@@ -46,6 +46,8 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ### Fixed
 
+- The installed app (seen on an iPhone) no longer says **a new version is available** at almost every start when
+  nothing changed on the server: a waiting service worker of the running version now takes over quietly.
 - With many all-day events the open all-day row of the week and of the day on the hours no longer gives the calendar
   a third scroll bar.
 - A comment you are typing on a card, new or a change, is no longer lost when the card closes: it waits on the device
