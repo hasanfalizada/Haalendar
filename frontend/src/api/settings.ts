@@ -9,7 +9,6 @@ import { ApiError } from "./problem";
 import { meQuery, meQueryKey } from "./session";
 import type { Me } from "./generated/types.gen";
 import { log } from "@/lib/log";
-import { deviceSettings, pendingSettings, withPending } from "@/sync/pendingSettings";
 
 const UNREACHABLE = new Set([502, 503, 504]);
 
@@ -41,11 +40,11 @@ export const settingsQuery = queryOptions({
   queryKey: settingsQueryKey,
   queryFn: async ({ client }): Promise<Settings> => {
     const user = client.getQueryData<Me | null>(meQueryKey)?.id;
-    // Both at once: the switches kept on this device cost no extra wait.
-    const [kept, answer] = await Promise.all([
-      user ? pendingSettings(user).catch(() => []) : Promise.resolve([]),
-      getSettings().catch(() => null),
-    ]);
+    // Both at once: the switches kept on this device cost no extra wait. The local database is loaded here, not with
+    // this module: the sign-in page uses it too and stays light (HAAL-226).
+    const [device, answer] = await Promise.all([import("@/sync/pendingSettings"), getSettings().catch(() => null)]);
+    const { deviceSettings, pendingSettings, withPending } = device;
+    const kept = user ? await pendingSettings(user).catch(() => []) : [];
     const pending = kept;
     if (!answer?.response || UNREACHABLE.has(answer.response.status)) {
       const stored = user ? await deviceSettings(user, DEFAULT_SETTINGS).catch(() => null) : null;
