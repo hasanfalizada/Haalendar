@@ -9,7 +9,7 @@ Security fixes are made for the latest release and published as a new version ([
 
 | Version | Supported |
 |---|---|
-| Latest release (1.2.x) | Yes |
+| Latest release (1.3.x) | Yes |
 | Older releases | No |
 | The earlier application (tag `legacy`) | No |
 
