@@ -6,21 +6,12 @@
 // tab's history after a reload find them.
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
-import { useEffect } from "react";
 
 import "@/api/client";
 import "@/i18n";
-import { installUnloadGuard } from "@/api/write";
 import { ReauthProvider } from "@/components/auth/ReauthProvider";
-import "@/components/attachments/undo-attachments";
-// +++===+++ 2026-10-23 — Hasan Alizada — HAAL-063. Undo / redo of the event editor.
-import "@/components/calendar/undo-events";
-// +++===+++ 2026-11-25 17:09 +04 — Hasan Alizada — HAAL-122. Undo / redo of converting an item to another kind.
-import "@/components/convert/convertWrites";
-import "@/components/sharing/undo-sharing";
-// +++===+++ 2026-10-29 — Hasan Alizada — HAAL-100. Notes (D-87).
-import "@/components/todo/noteWrites";
-import "@/lib/bulk";
+// +++===+++ 2026-12-04 08:00 +04 — Hasan Alizada — HAAL-226. The undo handlers, the bulk operations and the guard against
+// closing the tab during a write moved to the shell (components/shell/appModules.ts): the sign-in page needs none.
 import { Notifications } from "@/components/ui/notifications";
 import { ThemeProvider } from "@/theme/ThemeProvider";
 
@@ -32,7 +23,6 @@ interface AppProps {
 }
 
 export function App({ queryClient, router }: AppProps) {
-  useEffect(() => installUnloadGuard(), []);
   return (
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>

@@ -19,12 +19,9 @@ import { type NewMutation, enqueue } from "./outbox";
 export type { NewMutation } from "./outbox";
 export type { SyncStatus } from "./engine";
 
-export const localKeys = {
-  all: ["local"] as const,
-  table: (entity: EntityType) => ["local", entity] as const,
-  // +++===+++ 2026-10-22 — Hasan Alizada — HAAL-054. Open conflicts of a user.
-  conflicts: (user: string) => ["local", "conflicts", user] as const,
-};
+import { localKeys } from "./keys";
+
+export { localKeys };
 
 let engine: SyncEngine | null = null;
 

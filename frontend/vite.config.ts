@@ -12,6 +12,7 @@ import { fileURLToPath, URL } from "node:url";
 import { defineConfig, loadEnv } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
+import { APP_PRELOAD_FILE, appPreloadScript, preloadPlan } from "./src/app-preload";
 import { appVersion } from "./src/app-version";
 import { MANIFEST, NETWORK_ONLY_PATHS, PRECACHE_GLOBS, SW_VERSION_FILE, swVersionScript } from "./src/pwa-config";
 
@@ -39,6 +40,21 @@ export default defineConfig(({ mode }) => {
         apply: "build",
         generateBundle() {
           this.emitFile({ type: "asset", fileName: SW_VERSION_FILE, source: swVersionScript(version) });
+        },
+      },
+      // +++===+++ 2026-12-04 08:00 +04 — Hasan Alizada — HAAL-226. app-preload.js: on a page of the app the chunks of the
+      // shell and of the page load beside the entry; the sign-in pages skip them (src/app-preload.ts).
+      {
+        name: "haalendar-app-preload",
+        apply: "build",
+        generateBundle(_options, bundle) {
+          this.emitFile({ type: "asset", fileName: APP_PRELOAD_FILE, source: appPreloadScript(preloadPlan(bundle)) });
+        },
+        transformIndexHtml: {
+          order: "post",
+          handler: () => [
+            { tag: "script", attrs: { type: "module", src: `/${APP_PRELOAD_FILE}` }, injectTo: "head-prepend" },
+          ],
         },
       },
       VitePWA({
