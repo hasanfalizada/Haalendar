@@ -1012,6 +1012,33 @@ export function DayView({
     },
   });
 
+  // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-221. G: "Go to date" under the small month, wherever it is — the
+  // sidebar opened on a desktop, the overlay on a tablet, the date sheet on a phone (D-141).
+  useShortcut({
+    id: "calendar:go-to-date",
+    keys: ["G"],
+    group: "navigation",
+    label: "calendar.nav.goToDateKey",
+    handler: () => {
+      if (desktop) {
+        storeSidebarOpen(true);
+        setPinned(true);
+      } else if (tablet) {
+        setOverlayOpen(true);
+      } else {
+        setPickerOpen(true);
+      }
+      // The field appears with the sidebar or the sheet: a few frames at most.
+      let tries = 0;
+      const focus = () => {
+        const field = document.querySelector<HTMLInputElement>("[data-go-to-date]");
+        if (field) field.focus();
+        else if (tries++ < 20) requestAnimationFrame(focus);
+      };
+      requestAnimationFrame(focus);
+    },
+  });
+
   function toggleSidebar() {
     if (desktop) {
       storeSidebarOpen(!pinned);

@@ -27,6 +27,7 @@ keys do nothing while you type in a field.
 |---|---|
 | `Left` / `Right` | Previous / next day, week, month or range |
 | `T` | Today |
+| `G` | Go to a date: the field under the small month (it opens the sidebar or, on a phone, the date sheet) |
 | `D`, `W`, `M`, `A` | Day, week, month, agenda view |
 | `N` | New event |
 

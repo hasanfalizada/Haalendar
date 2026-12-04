@@ -12,7 +12,9 @@ The agenda lists the coming days (how many: [Settings](settings.md#preferences))
 keeps the view and the date, so a bookmark opens the same page; on today the address has no date, so a reload or a
 bookmark opens the current day, and an open calendar moves on to the new day at midnight.
 
-The sidebar (it can be hidden) has a small month with ISO week numbers to jump to any date, the number of **overdue
+The sidebar (it can be hidden) has a small month with ISO week numbers to jump to any date: its month's name opens
+the months of a year (‹ › change the year), and **Go to date** below opens a date typed or picked (`G` goes there; on a
+phone both are behind the date at the top). It also has the number of **overdue
 events** if you turned it on in [Settings](settings.md#preferences) (one-off events of past days and repeating series
 that began before today; it is hidden at zero), your calendars and the **layers**. The header shows the time, the ISO week number, the day of the year and, if you turned
 it on, the Week A/B label of the week ([Settings](settings.md#preferences)).
