@@ -18,6 +18,15 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-04
+
+New: colour themes, a time scale of the hours, going to a far date, deleted items in the search and a search in the
+trash, a reminder sound; and fixes, among them the update notice that the installed app showed at almost every start.
+The database gets four new migrations that run by themselves on start; `.env`, `compose.yaml` and the backup format
+stay as they are, so an upgrade is the image tag alone ([usual steps](docs/guide/admin/install.md#3-upgrade)). Going
+back to 1.2.1 needs the backup made before the upgrade together with the previous image
+([roll back](docs/guide/admin/install.md#roll-back-an-upgrade)).
+
 ### Added
 
 - **Colour themes**: the main colour of the app can be teal (as before), blue, violet, pink, orange, red or graphite,
@@ -268,7 +277,8 @@ which stays available under the tag [`legacy`](https://github.com/hasanfalizada/
 - The minor findings of the acceptance test are open; they are listed in
   [the acceptance record](docs/requirements/uat.md#6-findings).
 
-[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.2.1...development
+[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.3.0...development
+[1.3.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.3.0
 [1.2.1]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.2.1
 [1.2.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.2.0
 [1.1.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.1.0
