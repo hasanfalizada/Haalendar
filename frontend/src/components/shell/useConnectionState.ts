@@ -49,3 +49,10 @@ export function useConnectionState(): ConnectionState {
   if (health.isPending) return "checking";
   return health.isError ? "serverUnreachable" : "online";
 }
+
+// +++===+++ 2026-12-04 23:45 +04 — Hasan Alizada — HAAL-231. For a command that only the server can do (converting an
+// item, FR-OFF-05): false without a connection or while the server cannot be reached.
+export function useServerReachable(): boolean {
+  const state = useConnectionState();
+  return state === "online" || state === "checking";
+}

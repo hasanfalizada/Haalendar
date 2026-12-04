@@ -25,6 +25,8 @@ import { ArrowLeftRight, Trash2 } from "lucide-react";
 import { type SubmitEvent, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useServerReachable } from "@/components/shell/useConnectionState";
+
 import type { BoardMember } from "@/api/boards";
 import type { Color, Priority } from "@/api/generated/types.gen";
 import { Attachments } from "@/components/attachments/Attachments";
@@ -122,6 +124,7 @@ export function CardEditor({
   onClose,
 }: CardEditorProps) {
   const { t } = useTranslation();
+  const reachable = useServerReachable();
   const id = String(card.id);
   const timeZone = useDisplayTimeZone();
   const now = useNow();
@@ -472,14 +475,14 @@ export function CardEditor({
             {canWrite ? (
               <Button
                 // The server converts the card it has: one made here may still be on its way, changes are saved first.
-                disabled={!onServer || dirty || remindersDirty}
+                disabled={!reachable || !onServer || dirty || remindersDirty}
                 title={!onServer ? t("convert.syncing") : dirty || remindersDirty ? t("convert.saveFirst") : undefined}
                 onClick={() => {
                   setConverting(true);
                 }}
               >
                 <ArrowLeftRight aria-hidden />
-                {t("convert.open")}
+                {t(reachable ? "convert.open" : "convert.needsConnection")}
               </Button>
             ) : null}
             <Button onClick={close}>{t(saving ? "common.cancel" : "common.close")}</Button>

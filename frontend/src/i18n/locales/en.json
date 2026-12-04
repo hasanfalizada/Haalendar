@@ -695,6 +695,7 @@
     "search": "Search the trash",
     "noneFound": "Nothing in the trash matches “{{query}}”.",
     "intro": "Deleted items are kept here forever. Restore anything you need.",
+    "fromDevice": "Without a connection: what this device keeps. What you restore comes back here at once and on the server once the connection is back.",
     "module": "Show",
     "all": "Everything",
     "types": {
@@ -734,6 +735,8 @@
     "restored_other": "{{count}} entries restored.",
     "failed_one": "{{count}} entry could not be restored (already restored or not yours to restore).",
     "failed_other": "{{count}} entries could not be restored (already restored or not yours to restore).",
+    "needsConnection_one": "{{count}} attachment needs a connection to be restored.",
+    "needsConnection_other": "{{count}} attachments need a connection to be restored.",
     "parentTitle": "“{{title}}” is in the trash too",
     "parentBody": "The item belongs to it and would stay invisible. Restore “{{title}}” as well?",
     "parentConfirm": "Restore both",
@@ -1952,6 +1955,7 @@
   },
   "convert": {
     "open": "Convert to…",
+    "needsConnection": "Convert to… — needs a connection",
     "title": "Convert {{title}}",
     "untitled": "(No title)",
     "to": "Convert to",

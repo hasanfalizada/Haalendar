@@ -27,6 +27,8 @@ import {
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useServerReachable } from "@/components/shell/useConnectionState";
+
 import type { Attachment, Priority } from "@/api/generated/types.gen";
 import { useSettings } from "@/api/settings";
 import { AttachmentPreview } from "@/components/attachments/Attachments";
@@ -98,6 +100,7 @@ export function EventDetails({
   onConvert,
 }: EventDetailsProps) {
   const { t, i18n } = useTranslation();
+  const reachable = useServerReachable();
   const { time_format: timeFormat } = useSettings();
   const viewerTz = useDisplayTimeZone();
   const [full, setFull] = useState(false);
@@ -284,12 +287,14 @@ export function EventDetails({
           </Button>
           <Button
             // The server converts the event it has: one made here may still be on its way.
-            disabled={!(typeof row.version === "number" && row.version > 0)}
+            // +++===+++ 2026-12-04 23:45 +04 — Hasan Alizada — HAAL-231. Only the server converts: without it the command
+            // says so instead of failing (FR-OFF-05).
+            disabled={!reachable || !(typeof row.version === "number" && row.version > 0)}
             title={typeof row.version === "number" && row.version > 0 ? undefined : t("convert.syncing")}
             onClick={onConvert}
           >
             <ArrowLeftRight aria-hidden />
-            {t("convert.open")}
+            {t(reachable ? "convert.open" : "convert.needsConnection")}
           </Button>
           <Button variant="danger" onClick={onDelete}>
             <Trash2 aria-hidden />

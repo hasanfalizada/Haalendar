@@ -22,6 +22,8 @@ import { ArrowLeftRight, ListChecks, ListX, LogOut, Users } from "lucide-react";
 import { type SubmitEvent, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useServerReachable } from "@/components/shell/useConnectionState";
+
 import type { Color, Priority } from "@/api/generated/types.gen";
 import { useSettings } from "@/api/settings";
 import { sharesQuery } from "@/api/sharing";
@@ -113,6 +115,7 @@ export function NoteEditor({
   onClose,
 }: NoteEditorProps) {
   const { t } = useTranslation();
+  const reachable = useServerReachable();
   const settings = useSettings();
   const timeZone = useDisplayTimeZone();
   const now = useNow();
@@ -472,14 +475,14 @@ export function NoteEditor({
             ) : null}
             {note && storedNote && access === "owner" ? (
               <Button
-                disabled={!onServer || dirty}
+                disabled={!reachable || !onServer || dirty}
                 title={!onServer ? t("todo.editor.shareSyncing") : dirty ? t("convert.saveFirst") : undefined}
                 onClick={() => {
                   setConverting(true);
                 }}
               >
                 <ArrowLeftRight aria-hidden />
-                {t("convert.open")}
+                {t(reachable ? "convert.open" : "convert.needsConnection")}
               </Button>
             ) : null}
             {note && access !== "owner" ? (

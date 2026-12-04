@@ -7,7 +7,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { QueryClient } from "@tanstack/react-query";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { localDb } from "@/sync/db";
 
@@ -157,6 +157,10 @@ async function open(path: string, converted: (call: Call) => Record<string, unkn
 const converts = (calls: Call[]) => calls.filter((c) => c.method === "POST" && c.path.endsWith("/convert"));
 
 describe("convert", { timeout: 20_000 }, () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("an event becomes a card on a board, opens there, and Undo converts it back", async () => {
     const { user, calls, router } = await open(`/calendar?date=${DAY}&view=day`, (call) => {
       const body = call.body as Record<string, unknown>;
@@ -204,6 +208,16 @@ describe("convert", { timeout: 20_000 }, () => {
       title: "Dentist",
       body: "Bring the card",
     });
+  });
+
+  // +++===+++ 2026-12-05 00:00 +04 — Hasan Alizada — HAAL-231. Only the server converts (FR-OFF-05).
+  it("without a connection the command says that it needs one", async () => {
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const { user, calls } = await open(`/calendar?date=${DAY}&view=day`, () => event);
+    await user.click(await screen.findByRole("button", { name: "Details of Dentist" }));
+    const details = await screen.findByRole("dialog", { name: "Event details" });
+    expect(within(details).getByRole("button", { name: "Convert to… — needs a connection" })).toBeDisabled();
+    expect(converts(calls)).toHaveLength(0);
   });
 
   it("a repeating event says why it cannot be converted", async () => {
