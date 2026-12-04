@@ -197,7 +197,9 @@ export async function runWrite<T>(options: WriteOptions<T>): Promise<WriteResult
     return { ok: false, code, problem, reason };
   };
 
-  pending += 1;
+  // A change kept on this device is safe already: closing the tab need not wait for it (HAAL-230).
+  const guarded = !options.keptWhenUnreachable;
+  if (guarded) pending += 1;
   let outcome: Awaited<ReturnType<typeof options.run>> | typeof TIMED_OUT;
   try {
     outcome = await withTimeout(options.run(), options.timeoutMs ?? WRITE_TIMEOUT_MS);
@@ -206,7 +208,7 @@ export async function runWrite<T>(options: WriteOptions<T>): Promise<WriteResult
     log.warn(`${options.name}_unreachable`, { error: describeError(error) });
     return fail("network", null, null);
   } finally {
-    pending -= 1;
+    if (guarded) pending -= 1;
   }
 
   if (outcome === TIMED_OUT) return fail("timeout", null, null);

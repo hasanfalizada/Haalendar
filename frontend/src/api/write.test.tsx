@@ -198,6 +198,23 @@ describe("runWrite", () => {
     expect(idle.defaultPrevented).toBe(false);
     remove();
   });
+
+  // +++===+++ 2026-12-04 23:00 +04 — Hasan Alizada — HAAL-230. A change kept on this device is safe already.
+  it("does not hold the tab for a change kept on this device", async () => {
+    let finish: (value: { data: string }) => void = () => undefined;
+    const write = runWrite({
+      name: "switch_save",
+      run: () =>
+        new Promise<{ data: string }>((resolve) => {
+          finish = resolve;
+        }),
+      success: () => null,
+      keptWhenUnreachable: true,
+    });
+    expect(pendingWrites()).toBe(0);
+    finish({ data: "ok" });
+    await write;
+  });
 });
 
 describe("offline notifications", () => {
