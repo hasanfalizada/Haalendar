@@ -20,6 +20,8 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ### Added
 
+- **Colour themes**: the main colour of the app can be teal (as before), blue, violet, pink, orange, red or graphite,
+  in light and dark alike (Settings → Preferences, "Colour theme"; for every device).
 - **Reminder sound**: a short sound when a reminder comes while Haalendar is open (on by default; Settings →
   Preferences, "Reminder sound"). The sound is "glass_004" of Kenney's Interface Sounds (CC0).
 - **Time scale** of the hours in the week and the day on the hours, as in Outlook: 1 hour, 30 or 15 minutes a row, or

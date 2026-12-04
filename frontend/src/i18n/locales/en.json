@@ -290,6 +290,17 @@
       "themeSystem": "System",
       "themeLight": "Light",
       "themeDark": "Dark",
+      "colorTheme": "Colour theme",
+      "colorThemeHint": "The main colour of Haalendar: buttons, selection, today and links. Light and dark stay as they are.",
+      "colorThemes": {
+        "teal": "Teal",
+        "blue": "Blue",
+        "violet": "Violet",
+        "pink": "Pink",
+        "orange": "Orange",
+        "red": "Red",
+        "graphite": "Graphite"
+      },
       "signedInAs": "Signed in as {{email}}"
     },
     "notFound": {

@@ -49,6 +49,8 @@ class UserSettings(Base):
     time_scale: Mapped[str] = mapped_column(String(3), default="30", server_default="30")
     # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-218. A sound when a reminder comes, on by default (D-139).
     reminder_sound: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-220. The colour theme of the app (D-140).
+    color_theme: Mapped[str] = mapped_column(String(8), default="teal", server_default="teal")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     version: Mapped[int] = mapped_column(BigInteger, default=1, server_default="1")

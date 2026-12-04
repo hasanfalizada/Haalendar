@@ -8,6 +8,7 @@ menu; they follow you to every device.
 | Setting | What it changes |
 |---|---|
 | Theme | System, Light or Dark |
+| Colour theme | The main colour of Haalendar (buttons, selection, today, links): Teal, Blue, Violet, Pink, Orange, Red or Graphite; shown at once, kept with Save, in light and dark alike |
 | Time format | 24-hour or 12-hour |
 | Week starts on | The first day of weeks and of the small month |
 | Default color for new items | The colour new events, notes and cards get |

@@ -4230,6 +4230,7 @@ Exactly one form: offset_minutes, or all_day_time with all_day_days_before. Pers
 | `day_layout` | string: `list`, `hours` | yes | How the day view shows the events of the day: a list (the legacy day list) or hours (the week grid for one day); one choice for all devices; default `list` |
 | `overdue_counter` | boolean | yes | Whether the calendar shows "N overdue events" (events that started before today) under the mini month; off by default, as past events usually stay without a warning; default `false` |
 | `time_scale` | string: `60`, `30`, `15`, `fit` | yes | The scale of the hour grid of the week and of the day on the hours, as in Outlook: the minutes one row stands for (60 is the most compact, 30 the default), or fit: the whole day in the height of the window; one choice for all devices; default `30` |
+| `color_theme` | string: `teal`, `blue`, `violet`, `pink`, `orange`, `red`, `graphite` | yes | The main colour of the app (buttons, selection, today, links), as the themes of Outlook but colours only; light and dark (`theme`) stay as they are. One choice for all devices; default `teal` |
 | `reminder_sound` | boolean | yes | Whether the web app plays a short sound when a reminder comes while it is open; on by default. Notifications of the system keep the sound of the system; default `true` |
 | `version` | integer | yes |  |
 
@@ -4256,6 +4257,7 @@ Exactly one form: offset_minutes, or all_day_time with all_day_days_before. Pers
 | `overdue_counter` | boolean |  |  |
 | `time_scale` | string: `60`, `30`, `15`, `fit` |  |  |
 | `reminder_sound` | boolean |  |  |
+| `color_theme` | string: `teal`, `blue`, `violet`, `pink`, `orange`, `red`, `graphite` |  |  |
 
 ### Share
 

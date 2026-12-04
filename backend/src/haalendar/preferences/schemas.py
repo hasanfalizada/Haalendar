@@ -25,6 +25,8 @@ Layer = Literal["note_due", "card_due"]
 DayLayout = Literal["list", "hours"]
 # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211. The scale of the hour grid (D-138).
 TimeScale = Literal["60", "30", "15", "fit"]
+# +++===+++ 2026-12-03 — Hasan Alizada — HAAL-220. The colour theme of the app (D-140).
+ColorTheme = Literal["teal", "blue", "violet", "pink", "orange", "red", "graphite"]
 
 
 class WeekAbOut(BaseModel):
@@ -51,6 +53,7 @@ class SettingsOut(BaseModel):
     overdue_counter: bool
     time_scale: TimeScale
     reminder_sound: bool
+    color_theme: ColorTheme
     version: int
 
 
@@ -77,3 +80,4 @@ class SettingsPatchIn(ApiModel):
     overdue_counter: bool | None = None
     time_scale: TimeScale | None = None
     reminder_sound: bool | None = None
+    color_theme: ColorTheme | None = None

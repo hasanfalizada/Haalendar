@@ -42,7 +42,9 @@ describe("preferences", () => {
     const section = await preferences();
     await user.click(within(section).getByRole("radio", { name: /12-hour/ }));
     await user.selectOptions(within(section).getByLabelText("Week starts on"), "Sunday");
-    await user.click(within(section).getByRole("radio", { name: "Blue" }));
+    // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-220. The colour theme has a Blue too: the default colour's group.
+    const defaultColor = within(section).getByRole("group", { name: "Default color for new items" });
+    await user.click(within(defaultColor).getByRole("radio", { name: "Blue" }));
     const agenda = within(section).getByLabelText("Agenda shows (days)");
     await user.clear(agenda);
     await user.type(agenda, "14");
