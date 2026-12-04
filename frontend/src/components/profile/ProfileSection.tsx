@@ -25,7 +25,7 @@ import { UnsavedChangesDialog } from "@/components/ui/unsaved-changes-dialog";
 import { Field, Input, Select } from "@/components/ui/input";
 import { notify } from "@/lib/notify";
 import { useDraft } from "@/lib/useDraft";
-import { useSignOut } from "@/lib/useSignOut";
+import { useSignOut, useSigningOut } from "@/lib/useSignOut";
 import { saveHint, useUnsavedGuard } from "@/lib/useUnsavedGuard";
 
 export function ProfileSection() {
@@ -46,6 +46,7 @@ function ProfileForm({ me }: { me: Me }) {
   const [nameError, setNameError] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
   const { requestSignOut, signOutDialog } = useSignOut();
+  const signingOut = useSigningOut(); // +++===+++ 2026-12-04 — Hasan Alizada — HAAL-228
   const dirty = name.trim() !== me.display_name || timeZone !== me.time_zone;
 
   const baseline = useMemo(
@@ -219,8 +220,8 @@ function ProfileForm({ me }: { me: Me }) {
 
       <div className="flex flex-col gap-2 border-t border-line pt-4">
         <p>{t("pages.settings.signedInAs", { email: me.email })}</p>
-        <Button className="w-fit" onClick={requestSignOut}>
-          {t("auth.signOut")}
+        <Button className="w-fit" disabled={signingOut} onClick={requestSignOut}>
+          {signingOut ? t("auth.signingOut") : t("auth.signOut")}
         </Button>
       </div>
 

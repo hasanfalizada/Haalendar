@@ -352,6 +352,7 @@
     },
     "offline": "The server is unreachable. Check the connection and try again.",
     "signOut": "Sign out",
+    "signingOut": "Signing out…",
     "login": {
       "title": "Sign in to Haalendar",
       "intro": "Use the e-mail address and password of your account.",

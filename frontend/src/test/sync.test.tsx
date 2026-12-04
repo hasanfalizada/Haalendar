@@ -18,7 +18,7 @@ import { runWrite } from "@/api/write";
 import { createCalendar, deleteCalendar } from "@/components/calendar/calendarWrites";
 import { listLocalNotifications } from "@/lib/localNotifications";
 import { forgetProfile, rememberProfile } from "@/lib/profileCache";
-import { localChanged, mutate, prepareSignOut, startSync, syncStatus } from "@/sync";
+import { localChanged, mutate, prepareSignOut, startSync, syncStatus, wipeLocalStore } from "@/sync";
 import { dbName, localDb } from "@/sync/db";
 import { applyServerChanges, removeRowsNotOnServer } from "@/sync/local";
 import { enqueue } from "@/sync/outbox";
@@ -547,4 +547,63 @@ describe("sign-out", () => {
     expect(calls.some((c) => c.path === "/auth/logout")).toBe(true);
     expect(await Dexie.exists(dbName(USER))).toBe(false);
   }, 15_000);
+
+  // +++===+++ 2026-12-04 18:30 +04 — Hasan Alizada — HAAL-228. One sign-out at a time: a second press while the first
+  // sends the outbox used to sign out again after the session had ended, and its sync opened the deleted database again.
+  it("ignores a second press while signing out, and the local database stays deleted", async () => {
+    setOnline(true);
+    let signedIn = true;
+    let logouts = 0;
+    const slow = (answer: () => Response) =>
+      new Promise<Response>((resolve) =>
+        setTimeout(() => {
+          resolve(answer());
+        }, 300),
+      );
+    stubApi({
+      "GET /me": () => (signedIn ? json(me()) : problem(401, "session_expired")),
+      "POST /auth/logout": () => {
+        logouts += 1;
+        signedIn = false;
+        return noContent();
+      },
+      "GET /sync/pull": () =>
+        slow(() => (signedIn ? json({ changes: [], cursor: "c1", has_more: false }) : problem(401, "session_expired"))),
+    });
+    const { router } = renderApp("/settings");
+    expect(await screen.findByText("Signed in as admin@example.org")).toBeInTheDocument();
+    await localDb(USER);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Sign out" }));
+    const busy = await screen.findByRole("button", { name: "Signing out…" });
+    expect(busy).toBeDisabled();
+    await user.click(await screen.findByRole("button", { name: "Account menu of Ada Admin" }));
+    await user.click(within(await screen.findByRole("menu")).getByRole("menuitem", { name: "Signing out…" }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/login");
+    });
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    expect(logouts).toBe(1);
+    expect(await Dexie.exists(dbName(USER))).toBe(false);
+  }, 15_000);
+
+  it("a sync stopped while it sends does not open the deleted database again", async () => {
+    setOnline(true);
+    stubApi({
+      "GET /me": () => json(me()),
+      "GET /sync/pull": () =>
+        new Promise<Response>((resolve) =>
+          setTimeout(() => {
+            resolve(json({ changes: [], cursor: "c1", has_more: false }));
+          }, 200),
+        ),
+    });
+    await localDb(USER);
+    startSync(USER, engineClient());
+    const counting = prepareSignOut(USER, 1_000);
+    await wipeLocalStore(USER);
+    expect(await counting).toBe(0);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(await Dexie.exists(dbName(USER))).toBe(false);
+  });
 });

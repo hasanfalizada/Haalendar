@@ -289,6 +289,9 @@ export class SyncEngine {
   async flush(timeoutMs: number): Promise<number> {
     const done = this.leader ? this.run() : Promise.resolve();
     await Promise.race([done, new Promise((resolve) => setTimeout(resolve, timeoutMs))]);
+    // +++===+++ 2026-12-04 18:30 +04 — Hasan Alizada — HAAL-228. Stopped meanwhile (signed out): the local database is
+    // gone; opening it to count would create it again, empty.
+    if (this.stopped) return 0;
     const db = await localDb(this.user);
     return db.outbox.count();
   }
