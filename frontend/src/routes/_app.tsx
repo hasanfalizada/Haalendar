@@ -8,13 +8,13 @@
 // (offline-first); `me` is then null in the route context.
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { meQuery } from "@/api/session";
+import { sessionAtStart } from "@/api/session";
 import { AppShell } from "@/components/shell/AppShell";
 import { describeError, log } from "@/lib/log";
 
 export const Route = createFileRoute("/_app")({
   beforeLoad: async ({ context, location }) => {
-    const me = await context.queryClient.query(meQuery).catch((error: unknown) => {
+    const me = await sessionAtStart(context.queryClient).catch((error: unknown) => {
       log.warn("session_check_unavailable", { error: describeError(error) });
       return undefined;
     });

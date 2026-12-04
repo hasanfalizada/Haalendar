@@ -4,7 +4,15 @@ import { expect, test, unique, Watch } from "../../fixtures";
 import { ADMIN } from "../../users";
 import { createEvent, eventRow, written } from "../legacy/calendar";
 
-import { allSent, connection, expectNetworkFailures, expectServerAway, installed, otherDevice } from "./offline";
+import {
+  allSent,
+  connection,
+  expectNetworkFailures,
+  expectServerAway,
+  expectServerSilent,
+  installed,
+  otherDevice,
+} from "./offline";
 
 test("changes made without network wait on the device and sync when it is back", async ({
   page,
@@ -107,6 +115,67 @@ test("a server that does not answer is named as such; changes wait and sync once
   await written(page, "1 change synced.");
   await expect(connection(page)).toHaveText("Connected");
   await expect(page.getByText(/^The server cannot be reached\./)).toBeHidden();
+});
+
+// +++===+++ 2026-12-04 22:30 +04 — Hasan Alizada — HAAL-230. Found by the owner on a phone: on a network that is up but
+// does not answer (a weak signal, Wi-Fi without internet) the app stayed on a white screen while its start waited for
+// the session; it opens from the device now.
+test("a network that does not answer: the app opens from the device at once, days and screens work", async ({
+  page,
+  watch,
+}) => {
+  expectServerSilent(watch);
+  await installed(page, "/calendar?date=2027-05-06&view=day");
+  await page.route("**/api/v1/**", () => undefined); // never answered
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Calendar: May 6, 2027", { timeout: 5_000 });
+  await page.getByRole("button", { name: "Next day" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Calendar: May 7, 2027");
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "To-Do" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("To-Do");
+});
+
+// +++===+++ 2026-12-04 22:30 +04 — Hasan Alizada — HAAL-230. The view switches were put back without network with "Not
+// saved — the server cannot be reached"; now they stay on the device and reach the server when it is back.
+test("a view switch without network stays, also after a reload, and reaches the server once it is back", async ({
+  page,
+  context,
+  watch,
+  browser,
+  baseURL,
+}) => {
+  expectNetworkFailures(watch);
+  const day = "2027-05-07";
+  await installed(page, `/calendar?date=${day}&view=day`);
+  const layout = (p: typeof page) => p.getByRole("radiogroup", { name: "Day as" });
+  await expect(layout(page).getByRole("radio", { name: "List" })).toHaveAttribute("aria-checked", "true");
+  try {
+    await context.setOffline(true);
+    await layout(page).getByRole("radio", { name: "Hours" }).click();
+    await expect(layout(page).getByRole("radio", { name: "Hours" })).toHaveAttribute("aria-checked", "true");
+    await page.reload();
+    await expect(layout(page).getByRole("radio", { name: "Hours" })).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByText(/^Not saved/)).toBeHidden();
+
+    await context.setOffline(false);
+    const phone = await otherDevice(browser, baseURL ?? "");
+    try {
+      await expect(async () => {
+        await phone.page.goto(`/calendar?date=${day}&view=day`);
+        await expect(layout(phone.page).getByRole("radio", { name: "Hours" })).toHaveAttribute("aria-checked", "true", {
+          timeout: 2_000,
+        });
+      }).toPass({ timeout: 20_000 });
+    } finally {
+      await phone.close();
+    }
+  } finally {
+    // The setting belongs to the shared administrator: back to the list for the other scenarios.
+    await context.setOffline(false);
+    await layout(page).getByRole("radio", { name: "List" }).click();
+    await expect(layout(page).getByRole("radio", { name: "List" })).toHaveAttribute("aria-checked", "true");
+    await allSent(page);
+  }
 });
 
 test("a change the server applied but whose answer was lost is applied once", async ({

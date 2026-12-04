@@ -9,7 +9,13 @@ working: create, change, move, delete. Each change waits on the device, and the 
 wait; once the connection is back they are sent in the order you made them, and what changed on your other devices
 arrives. Changes of other people show up within seconds while you are online.
 
-Needs a connection: settings, sharing, adding images, `.ics` import and export, data exports, and the history.
+Needs a connection: the Settings page, sharing, adding images, `.ics` import and export, data exports, and the
+history. The switches of the views work without one: the day as a list or as hours, the time scale, hiding a calendar
+or a layer of due dates, and the notes as a grid or a list — the choice stays on the device and reaches your other
+devices once the connection is back.
+
+On a network that is there but does not answer (a weak signal, Wi-Fi without internet) the app opens from the device
+as well, and says that the server cannot be reached.
 
 **Unsaved text** of an open editor is kept on the device too: if the page closes before you save, the editor offers it
 the next time (**Restore** or **Discard**).

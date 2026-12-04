@@ -63,6 +63,11 @@ export interface WriteOptions<T> {
   /** Offer Retry on failures where repeating can help (default true). */
   retry?: boolean;
   timeoutMs?: number;
+  /**
+   * The change is kept on this device and sent later when the server cannot be reached (no connection, no answer):
+   * nothing is reported then, and the result carries the failure code for the caller (HAAL-230, view switches).
+   */
+  keptWhenUnreachable?: boolean;
 }
 
 // Apple keyboards say ⌘ where others say Ctrl.
@@ -171,6 +176,11 @@ export async function runWrite<T>(options: WriteOptions<T>): Promise<WriteResult
   const kept = options.draft ?? false;
 
   const fail = (code: WriteFailureCode, problem: Problem | null, status: number | null): WriteResult<T> => {
+    const unreachable = code === "network" || code === "timeout" || (status !== null && status >= 502 && status <= 504);
+    if (options.keptWhenUnreachable && unreachable) {
+      log.info(`${options.name}_kept_on_device`, { code });
+      return { ok: false, code, problem: null, reason: null };
+    }
     const custom = problem ? options.reasons?.(problem) : null;
     const reason = custom ?? reasonFor(code, status, kept);
     log.warn(`${options.name}_failed`, { code, status, request_id: problem?.request_id ?? null });
