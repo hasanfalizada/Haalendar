@@ -4,20 +4,26 @@
 import "@/i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { settingsQueryKey } from "@/api/settings";
 import { meQueryKey } from "@/api/session";
 import { LiveClock } from "@/components/calendar/HeaderInfo";
 import { todayIn } from "@/lib/datetime";
 
-import { json, me, renderApp, settings, stubApi } from "./fake-api";
+import { fixToday, json, me, renderApp, settings, stubApi } from "./fake-api";
 
 async function open(date: string) {
   stubApi({ "GET /me": () => json(me()) });
   renderApp(`/calendar?date=${date}`);
   return screen.findByRole("heading", { level: 1, name: /^Calendar:/ });
 }
+
+// +++===+++ 2026-12-01 10:30 +04 — Hasan Alizada — HAAL-215. The dates here are fixed, so "today" is too: the heading says "Today" instead of
+// the date, which failed week 53 on 2026-12-31 and the week label on 2027-01-04. The live clock fixes its own time.
+beforeEach(() => {
+  fixToday();
+});
 
 describe("title and week", () => {
   it("says Today for today and the long date otherwise, with the weekday", async () => {

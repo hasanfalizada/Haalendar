@@ -3,6 +3,7 @@
 modules/accounts.yaml:
   operation-4xx-response:
     - '#/paths/setup_status/get/responses'
+    - '#/paths/auth_session/get/responses'
   operation-2xx-response:
     - '#/paths/auth_oidc_start/get/responses'
     - '#/paths/auth_oidc_callback/get/responses'

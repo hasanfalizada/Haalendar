@@ -115,6 +115,14 @@ export function ChecklistEditor({ entries, onChange, positionOf }: ChecklistEdit
     group: "editing",
     label: "todo.checklist.moveKeys",
   });
+  // +++===+++ 2026-11-30 15:42 +04 — Hasan Alizada — HAAL-202. The field's own keys are listed in "?" too (handled in `keys` below).
+  useShortcut({ id: "todo:checklist-new", keys: ["Enter"], group: "editing", label: "shortcuts.checklistNew" });
+  useShortcut({
+    id: "todo:checklist-remove-empty",
+    keys: ["Backspace"],
+    group: "editing",
+    label: "shortcuts.checklistRemoveEmpty",
+  });
   const inputs = useRef(new Map<string, HTMLInputElement>());
   const unchecked = entries.filter((entry) => !entry.checked);
   const checked = entries.filter((entry) => entry.checked);

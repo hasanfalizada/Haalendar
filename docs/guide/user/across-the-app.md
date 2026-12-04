@@ -7,7 +7,9 @@
 **Search** at the top, or `/`, searches events, notes and cards: titles, places, descriptions, checklists and comments,
 also without a connection. The results come in groups by module, with the words found marked. Filters narrow them by
 module, dates (today, this week, this month, the next 30 days or your own), calendar, colour, priority and label; with
-filters alone, without words, it lists everything that matches them. A date typed as `2027-06-16` opens that day.
+filters alone, without words, it lists everything that matches them. **Including deleted** shows what is in the
+trash too, struck through and marked **Deleted**: choosing one restores it and opens it. A date typed as `2027-06-16`
+opens that day.
 
 `Ctrl+K` (`⌘K` on a Mac) opens the same window with **commands** on top: go to a page, a board or today, create an
 event, a note, a list or a card — with the words you typed as its title.
@@ -59,7 +61,8 @@ as long as nobody changed the same thing meanwhile.
 
 Nothing is deleted for good. **Trash** keeps whatever was deleted — events, notes, cards, calendars, boards, columns,
 images, comments — and **Restore** brings it back, with what was deleted together with it. An item whose calendar or
-board is in the trash too asks to restore both.
+board is in the trash too asks to restore both. The search field of the trash finds entries by the words of their
+title or name.
 
 ![The trash](images/trash.png)
 

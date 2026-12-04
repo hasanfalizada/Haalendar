@@ -83,7 +83,7 @@ import { itemColorClasses } from "@/lib/palette";
 import { useShortcut } from "@/lib/shortcuts";
 import { planSplit, splitsWhole } from "@/lib/seriesSplit";
 import { batchStep, newStep } from "@/lib/undo";
-import { useAttachmentCounts, useRowFlags } from "@/lib/eventRow";
+import { useEventMarks } from "@/lib/eventRow";
 import { useListNavigation } from "@/lib/useListNavigation";
 import { DESKTOP_UP, TABLET_UP, useMediaQuery } from "@/lib/useMediaQuery";
 import { type Selection, useSelection } from "@/lib/useSelection";
@@ -96,10 +96,10 @@ import { type DueEntry, duesOnDays } from "@/lib/dueLayers";
 import { type DropTarget, type EventTimes, droppedTimes, planDrop, seriesMovable } from "@/lib/eventDrag";
 import { addMonths, monthOf, sameDayIn } from "@/lib/monthGrid";
 import { monthTitle, monthWeeks } from "@/lib/monthView";
-import { weekDays, rangeTitle } from "@/lib/weekView";
+import { TIME_SCALES, type TimeScale, weekDays, rangeTitle } from "@/lib/weekView";
 import type { EventForm } from "@/lib/eventForm";
 import { blockForm, suggestedStart } from "@/lib/timeBlock";
-import { isOpenAt, type OpenDetails } from "@/lib/openDetails";
+import { isOpenAt, type OpenDetails, openLook } from "@/lib/openDetails";
 import { localKeys, localRows, mutate } from "@/sync";
 
 import { DayNumberLabel, IsoWeekLabel, LiveClock, WeekAbBadge } from "./HeaderInfo";
@@ -218,6 +218,29 @@ function DayLayoutSwitch({ layout, onChange }: { layout: DayLayout; onChange: (l
   );
 }
 
+// +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211. The scale of the hour grid beside the views (D-138): a plain select,
+// short on any header, the phone's own picker on a phone; the same setting as in Settings → Preferences.
+function TimeScaleSelect({ scale, onChange }: { scale: TimeScale; onChange: (scale: TimeScale) => void }) {
+  const { t } = useTranslation();
+  return (
+    <select
+      aria-label={t("calendar.views.scale")}
+      title={t("calendar.views.scale")}
+      value={scale}
+      onChange={(e) => {
+        onChange(e.target.value as TimeScale);
+      }}
+      className="h-11 rounded-sm border border-line bg-bg px-1.5 text-[13px] pointer-fine:md:h-8"
+    >
+      {TIME_SCALES.map((value) => (
+        <option key={value} value={value}>
+          {t(`calendar.views.scales.${value}`)}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 const PANEL_KEY = "haalendar.calendar.timeBlock";
 
 function storedPanelOpen(): boolean {
@@ -317,8 +340,7 @@ function DayList({
   // A long press on touch selects; the context menu it also raises must not open the card.
   const pointer = useRef("mouse");
   const label = dayLabel(date, i18n.language);
-  const attachmentCounts = useAttachmentCounts(user);
-  const rowFlags = useRowFlags();
+  const eventMarks = useEventMarks(user);
   const byKey = (key: string | undefined) => entries.find((entry) => entry.key === key);
   const navigation = useListNavigation(
     entries.map((entry) => entry.key),
@@ -387,9 +409,9 @@ function DayList({
         {...navigation.listProps}
       >
         {entries.map((entry) => {
-          const attachments = attachmentCounts.get(entry.id) ?? 0;
           // The row's name stays "Details of <title>"; what the icons show is its accessible description (D-72).
-          const flags = rowFlags(entry, attachments);
+          const marks = eventMarks(entry);
+          const { flags } = marks;
           const flagsId = `day-row-flags-${entry.key}`;
           const selected = selection.isSelected(entry.key);
           const selectProps = selection.rowProps(
@@ -419,7 +441,7 @@ function DayList({
               }}
               className="flex min-h-11 min-w-0 flex-1 items-start gap-3 rounded-sm py-2 pr-3 pl-1 text-left outline-none select-none focus-visible:ring-2 focus-visible:ring-primary pointer-fine:md:min-h-7 pointer-fine:md:py-1"
             >
-              <EventRowBody entry={entry} attachments={attachments} flags={flags} flagsId={flagsId} />
+              <EventRowBody entry={entry} marks={marks} flagsId={flagsId} />
             </button>
           );
           return (
@@ -428,6 +450,7 @@ function DayList({
               className={cn(
                 "flex items-start rounded-sm text-[13px]",
                 itemColorClasses(entry.color),
+                openLook(open, entry.key, date),
                 selected && "ring-2 ring-primary",
               )}
             >
@@ -493,6 +516,7 @@ export function DayView({
     default_color: defaultColor,
     day_order: dayOrderBy,
     day_layout: dayLayout,
+    time_scale: timeScale,
   } = useSettings();
   const client = useQueryClient();
   const desktop = useMediaQuery(DESKTOP_UP);
@@ -988,6 +1012,33 @@ export function DayView({
     },
   });
 
+  // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-221. G: "Go to date" under the small month, wherever it is — the
+  // sidebar opened on a desktop, the overlay on a tablet, the date sheet on a phone (D-141).
+  useShortcut({
+    id: "calendar:go-to-date",
+    keys: ["G"],
+    group: "navigation",
+    label: "calendar.nav.goToDateKey",
+    handler: () => {
+      if (desktop) {
+        storeSidebarOpen(true);
+        setPinned(true);
+      } else if (tablet) {
+        setOverlayOpen(true);
+      } else {
+        setPickerOpen(true);
+      }
+      // The field appears with the sidebar or the sheet: a few frames at most.
+      let tries = 0;
+      const focus = () => {
+        const field = document.querySelector<HTMLInputElement>("[data-go-to-date]");
+        if (field) field.focus();
+        else if (tries++ < 20) requestAnimationFrame(focus);
+      };
+      requestAnimationFrame(focus);
+    },
+  });
+
   function toggleSidebar() {
     if (desktop) {
       storeSidebarOpen(!pinned);
@@ -1061,6 +1112,17 @@ export function DayView({
         }}
       />
     ) : null;
+
+  // The hour grid is on screen: the week, or the day on the hours.
+  const grid = view === "week" || hours;
+  const scaleSelect = grid ? (
+    <TimeScaleSelect
+      scale={timeScale}
+      onChange={(scale) => {
+        if (user) void setSettingChoice(client, user, "time_scale", scale, timeScale);
+      }}
+    />
+  ) : null;
 
   const layoutSwitch = (
     <DayLayoutSwitch
@@ -1186,7 +1248,12 @@ export function DayView({
               {view === "day" ? <DayNumberLabel date={date} /> : null}
             </div>
             {/* A phone has no room for it beside the views: it ends the line of the clock. */}
-            {view === "day" && !tablet ? <div className="ml-auto">{layoutSwitch}</div> : null}
+            {!tablet && (view === "day" || grid) ? (
+              <div className="ml-auto flex items-center gap-2">
+                {scaleSelect}
+                {view === "day" ? layoutSwitch : null}
+              </div>
+            ) : null}
           </div>
           {timeBlocking ? (
             <Button
@@ -1210,6 +1277,7 @@ export function DayView({
             keyClassName="group-data-[fold-4]/header:hidden"
           />
           <div className="flex items-center gap-2 max-md:order-1 max-md:ml-auto">
+            {tablet ? scaleSelect : null}
             {view === "day" && tablet ? layoutSwitch : null}
             <ViewSwitch view={view} onChange={switchView} />
           </div>

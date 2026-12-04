@@ -193,7 +193,6 @@ test("signing out with unsent changes asks first and then removes the device's d
   const page = await context.newPage();
   const watch = new Watch(page);
   expectNetworkFailures(watch);
-  watch.allow(/^401 GET \/api\/v1\/me$/);
   watch.allow(/api_request_failed .*status: 401, method: GET/);
   try {
     await page.goto("/login");

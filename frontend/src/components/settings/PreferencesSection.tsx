@@ -24,6 +24,8 @@ import { addDays, todayIn, useDisplayTimeZone } from "@/lib/datetime";
 import { useDraft } from "@/lib/useDraft";
 import { saveHint, useUnsavedGuard } from "@/lib/useUnsavedGuard";
 import { cn } from "@/lib/utils";
+import { TIME_SCALES, type TimeScale } from "@/lib/weekView";
+import { COLOR_THEMES, type ColorTheme } from "@/theme/colorTheme";
 import { useTheme } from "@/theme/ThemeProvider";
 import type { ThemePreference } from "@/theme/theme";
 
@@ -44,11 +46,15 @@ const SAMPLE_TIME = new Date(Date.UTC(2026, 0, 5, 14, 30));
 /** Form values as strings (they are also the local draft). */
 interface Values extends Record<string, string> {
   theme: Theme;
+  color_theme: ColorTheme;
   week_start: string;
   time_format: TimeFormat;
   default_color: Color;
   agenda_days: string;
   day_order: DayOrder;
+  overdue_counter: "true" | "false";
+  time_scale: TimeScale;
+  reminder_sound: "true" | "false";
   week_ab_enabled: "true" | "false";
   week_ab_anchor: string;
   week_ab_label_a: string;
@@ -60,11 +66,15 @@ type Errors = Partial<Record<"agenda_days" | "week_ab_anchor" | "week_ab_label_a
 function valuesOf(settings: Settings): Values {
   return {
     theme: settings.theme,
+    color_theme: settings.color_theme,
     week_start: String(settings.week_start),
     time_format: settings.time_format,
     default_color: settings.default_color,
     agenda_days: String(settings.agenda_days),
     day_order: settings.day_order,
+    overdue_counter: settings.overdue_counter ? "true" : "false",
+    time_scale: settings.time_scale,
+    reminder_sound: settings.reminder_sound ? "true" : "false",
     week_ab_enabled: settings.week_ab.enabled ? "true" : "false",
     week_ab_anchor: settings.week_ab.anchor ?? "",
     week_ab_label_a: settings.week_ab.labels?.[0] ?? "A",
@@ -76,11 +86,15 @@ function valuesOf(settings: Settings): Values {
 function patchOf(values: Values, saved: Values): SettingsPatch {
   const patch: SettingsPatch = {};
   if (values.theme !== saved.theme) patch.theme = values.theme;
+  if (values.color_theme !== saved.color_theme) patch.color_theme = values.color_theme;
   if (values.week_start !== saved.week_start) patch.week_start = Number(values.week_start);
   if (values.time_format !== saved.time_format) patch.time_format = values.time_format;
   if (values.default_color !== saved.default_color) patch.default_color = values.default_color;
   if (values.agenda_days !== saved.agenda_days) patch.agenda_days = Number(values.agenda_days);
   if (values.day_order !== saved.day_order) patch.day_order = values.day_order;
+  if (values.overdue_counter !== saved.overdue_counter) patch.overdue_counter = values.overdue_counter === "true";
+  if (values.time_scale !== saved.time_scale) patch.time_scale = values.time_scale;
+  if (values.reminder_sound !== saved.reminder_sound) patch.reminder_sound = values.reminder_sound === "true";
   const weekAb: NonNullable<SettingsPatch["week_ab"]> = {};
   if (values.week_ab_enabled !== saved.week_ab_enabled) weekAb.enabled = values.week_ab_enabled === "true";
   if (values.week_ab_anchor && values.week_ab_anchor !== saved.week_ab_anchor) weekAb.anchor = values.week_ab_anchor;
@@ -159,10 +173,46 @@ export function PreferencesSection() {
   );
 }
 
+/** The colour themes as swatches, each in its own colour (data-color on the swatch, D-140). */
+function ColorThemePicker({ value, onChange }: { value: ColorTheme; onChange: (value: ColorTheme) => void }) {
+  const { t } = useTranslation();
+  const hint = useId();
+  return (
+    <fieldset className="flex flex-col gap-1.5" aria-describedby={hint}>
+      <legend className="mb-1.5 text-[13px] font-medium">{t("pages.settings.colorTheme")}</legend>
+      <div role="radiogroup" aria-label={t("pages.settings.colorTheme")} className="flex flex-wrap gap-2">
+        {COLOR_THEMES.map((theme) => (
+          <button
+            key={theme}
+            type="button"
+            role="radio"
+            aria-checked={theme === value}
+            data-color={theme}
+            title={t(`pages.settings.colorThemes.${theme}`)}
+            onClick={() => {
+              onChange(theme);
+            }}
+            className={cn(
+              "flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-primary pointer-coarse:min-h-11",
+              theme === value ? "border-primary bg-primary-tint text-primary" : "border-line hover:bg-surface",
+            )}
+          >
+            <span aria-hidden className="size-3.5 rounded-full bg-primary" />
+            {t(`pages.settings.colorThemes.${theme}`)}
+          </button>
+        ))}
+      </div>
+      <p id={hint} className="text-xs text-muted">
+        {t("pages.settings.colorThemeHint")}
+      </p>
+    </fieldset>
+  );
+}
+
 function PreferencesForm({ settings }: { settings: Settings }) {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
-  const { setPreference, setPreview } = useTheme();
+  const { setPreference, setPreview, setColor, setColorPreview } = useTheme();
   const timeZone = useDisplayTimeZone();
   const form = useRef<HTMLFormElement>(null);
   const saved = useMemo(() => valuesOf(settings), [settings]);
@@ -196,6 +246,7 @@ function PreferencesForm({ settings }: { settings: Settings }) {
       await draft.discard();
       setValues(saved);
       setPreview(null);
+      setColorPreview(null);
     },
     scope: form,
     onSave: () => {
@@ -207,13 +258,15 @@ function PreferencesForm({ settings }: { settings: Settings }) {
   useEffect(
     () => () => {
       setPreview(null);
+      setColorPreview(null);
     },
-    [setPreview],
+    [setPreview, setColorPreview],
   );
 
   function set<K extends keyof Values>(key: K, value: Values[K]) {
     setValues((current) => ({ ...current, [key]: value }));
     if (key === "theme") setPreview(value as ThemePreference);
+    if (key === "color_theme") setColorPreview(value as ColorTheme);
   }
 
   const weekdays = useMemo(() => {
@@ -291,6 +344,8 @@ function PreferencesForm({ settings }: { settings: Settings }) {
         await draft.commit();
         setPreference(updated.theme);
         setPreview(null);
+        setColor(updated.color_theme);
+        setColorPreview(null);
         queryClient.setQueryData(settingsQueryKey, updated);
       },
     });
@@ -311,6 +366,7 @@ function PreferencesForm({ settings }: { settings: Settings }) {
           if (fields) {
             setValues({ ...saved, ...fields });
             setPreview(fields.theme);
+            setColorPreview(fields.color_theme);
           }
         }}
         onDiscard={() => void draft.discard()}
@@ -322,6 +378,13 @@ function PreferencesForm({ settings }: { settings: Settings }) {
           value={values.theme}
           onChange={(value) => {
             set("theme", value);
+          }}
+        />
+        {/* +++===+++ 2026-12-03 — Hasan Alizada — HAAL-220. The colour theme, shown at once (D-140). */}
+        <ColorThemePicker
+          value={values.color_theme}
+          onChange={(value) => {
+            set("color_theme", value);
           }}
         />
         <Segmented
@@ -389,6 +452,46 @@ function PreferencesForm({ settings }: { settings: Settings }) {
             set("day_order", value);
           }}
         />
+        {/* +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211. The scale of the hour grid (D-138). */}
+        <div className="flex flex-col gap-1">
+          <Segmented
+            label={t("preferences.timeScale")}
+            options={TIME_SCALES.map((scale) => ({ value: scale, text: t(`calendar.views.scales.${scale}`) }))}
+            value={values.time_scale}
+            onChange={(value) => {
+              set("time_scale", value);
+            }}
+          />
+          <p className="text-xs text-muted">{t("preferences.timeScaleHint")}</p>
+        </div>
+        {/* +++===+++ 2026-12-03 — Hasan Alizada — HAAL-218. The reminder sound, on by default (D-139). */}
+        <div className="flex flex-col gap-1">
+          <label className="flex items-center gap-2 text-[13px]">
+            <input
+              type="checkbox"
+              checked={values.reminder_sound === "true"}
+              onChange={(e) => {
+                set("reminder_sound", e.target.checked ? "true" : "false");
+              }}
+            />
+            {t("preferences.reminderSound")}
+          </label>
+          <p className="text-xs text-muted">{t("preferences.reminderSoundHint")}</p>
+        </div>
+        {/* +++===+++ 2026-12-03 — Hasan Alizada — HAAL-210. The overdue counter, off by default (D-137). */}
+        <div className="flex flex-col gap-1">
+          <label className="flex items-center gap-2 text-[13px]">
+            <input
+              type="checkbox"
+              checked={values.overdue_counter === "true"}
+              onChange={(e) => {
+                set("overdue_counter", e.target.checked ? "true" : "false");
+              }}
+            />
+            {t("preferences.overdueCounter")}
+          </label>
+          <p className="text-xs text-muted">{t("preferences.overdueCounterHint")}</p>
+        </div>
 
         <fieldset className="flex flex-col gap-3 rounded-sm border border-line p-3">
           <legend className="px-1 text-[13px] font-medium">{t("preferences.weekAb.title")}</legend>

@@ -5,9 +5,19 @@ import { expect, test } from "../fixtures";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
+// +++===+++ 2026-11-30 17:30 +04 — Hasan Alizada — HAAL-203. A visitor who is not signed in: the app asks
+// GET /auth/session (200, `me` null) and goes to the sign-in page; nothing in the console, no answer of 400 or more.
+test("the sign-in page logs nothing for a visitor who is not signed in", async ({ page }) => {
+  await page.goto("/calendar");
+  await expect(page).toHaveURL(/\/login/);
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("E-mail")).toBeVisible();
+});
+
 test("signs in, refuses a wrong password and signs out", async ({ page, watch }) => {
-  // Expected: the session check before signing in and the wrong password (the app logs each as a warning).
-  watch.allow(/^401 (GET \/api\/v1\/me|POST \/api\/v1\/auth\/login)$/);
+  // Expected: the wrong password (the app logs it as a warning).
+  watch.allow(/^401 POST \/api\/v1\/auth\/login$/);
   watch.allow(/api_request_failed .*status: 401/);
   await page.goto("/calendar");
   await expect(page).toHaveURL(/\/login/);

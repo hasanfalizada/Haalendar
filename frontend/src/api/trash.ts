@@ -9,15 +9,22 @@ export type TrashModule = TrashEntry["type"];
 
 export const trashKeys = {
   all: ["trash"] as const,
-  list: (module: TrashModule | "") => ["trash", module] as const,
+  list: (module: TrashModule | "", q = "") => ["trash", module, q] as const,
 };
 
-export function trashQuery(module: TrashModule | "") {
+// +++===+++ 2026-12-03 — Hasan Alizada — HAAL-222 (D-142). With the words searched for (`q`, on the server: the
+// trash comes in pages).
+export function trashQuery(module: TrashModule | "", q = "") {
   return infiniteQueryOptions({
-    queryKey: trashKeys.list(module),
+    queryKey: trashKeys.list(module, q),
     queryFn: async ({ pageParam }) => {
       const { data, error } = await listTrash({
-        query: { limit: 50, ...(module ? { module } : {}), ...(pageParam ? { cursor: pageParam } : {}) },
+        query: {
+          limit: 50,
+          ...(module ? { module } : {}),
+          ...(q ? { q } : {}),
+          ...(pageParam ? { cursor: pageParam } : {}),
+        },
       });
       if (error !== undefined) throw new ApiError(error);
       return data;

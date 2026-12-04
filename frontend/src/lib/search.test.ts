@@ -89,6 +89,41 @@ describe("searchItems", () => {
     expect(found.todo).toEqual([]);
   });
 
+  // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-222 (D-142). Deleted items on request: marked, after the live ones of
+  // the same score; a note only of its owner; never in a hidden calendar or of a deleted board or column.
+  it("finds deleted items on request, marked, after the live ones", () => {
+    const gone = "2026-11-01T00:00:00Z";
+    const rows = [
+      event("1", "Dentist", { deleted_at: gone }),
+      event("2", "Dentist"),
+      event("3", "Dentist", { deleted_at: gone, container_id: "hidden" }),
+      { id: "4", kind: "note", title: "Dentist", owner_id: "me", deleted_at: gone },
+      { id: "5", kind: "note", title: "Dentist", owner_id: "other", deleted_at: gone },
+      { id: "6", kind: "card", title: "Dentist", container_id: "b", column_id: "live", deleted_at: gone },
+      { id: "7", kind: "card", title: "Dentist", container_id: "b", column_id: "dead", deleted_at: gone },
+      { id: "8", kind: "card", title: "Dentist", container_id: "gone", column_id: "live", deleted_at: gone },
+    ];
+    const extra = {
+      calendarShown: (id: unknown) => id !== "hidden",
+      boards: [{ id: "gone", deleted_at: gone }],
+      columns: [
+        { id: "live", deleted_at: null },
+        { id: "dead", deleted_at: gone },
+      ],
+    };
+    const without = searchItems(input(rows, extra), "dentist");
+    expect(without.calendar.map((hit) => [hit.row.id, hit.deleted])).toEqual([["2", false]]);
+    expect(without.todo).toEqual([]);
+
+    const found = searchItems(input(rows, { ...extra, deletedOf: "me" }), "dentist");
+    expect(found.calendar.map((hit) => [hit.row.id, hit.deleted])).toEqual([
+      ["2", false],
+      ["1", true],
+    ]);
+    expect(found.todo.map((hit) => hit.row.id)).toEqual(["4"]);
+    expect(found.kanban.map((hit) => hit.row.id)).toEqual(["6"]);
+  });
+
   it("finds nothing for an empty query and keeps at most the limit", () => {
     const many = Array.from({ length: 30 }, (_, i) => event(String(i), `Stand-up ${String(i)}`));
     expect(searchItems(input(many), "  ").calendar).toEqual([]);

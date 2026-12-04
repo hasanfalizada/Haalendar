@@ -12,7 +12,8 @@ import { runWrite } from "@/api/write";
 import { localKeys } from "@/sync";
 import { localDb } from "@/sync/db";
 
-export type SettingChoice = "note_layout" | "day_layout";
+// +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211. The scale of the hour grid, from the calendar's header (D-138).
+export type SettingChoice = "note_layout" | "day_layout" | "time_scale";
 
 async function show<K extends SettingChoice>(
   client: QueryClient,

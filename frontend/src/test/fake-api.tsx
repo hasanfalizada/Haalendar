@@ -104,6 +104,10 @@ export function settings(overrides: Partial<Settings> = {}): Settings {
     day_order: "time", // +++===+++ 2026-11-18 16:37 +04 — Hasan Alizada — HAAL-185 (D-111).
     hidden_layers: [], // +++===+++ 2026-11-23 22:58 +04 — Hasan Alizada — HAAL-121 (D-122).
     day_layout: "list", // +++===+++ 2026-11-25 11:40 +04 — Hasan Alizada — HAAL-195 (D-124).
+    overdue_counter: false, // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-210 (D-137).
+    time_scale: "30", // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211 (D-138).
+    reminder_sound: true, // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-218 (D-139).
+    color_theme: "teal", // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-220 (D-140).
     version: 1,
     ...overrides,
   };
@@ -123,7 +127,21 @@ export function stubApi(routes: Record<string, Handler>): Call[] {
       hold.mockRestore();
     });
   }
-  const table = Object.entries({ ...DEFAULTS, ...routes }).map(([key, handler]) => [matcher(key), handler] as const);
+  // +++===+++ 2026-11-30 17:30 +04 — Hasan Alizada — HAAL-203. The app asks GET /auth/session on start; unless a test
+  // stubs it, it answers from the test's "GET /me": its profile as `me`, or `me` null where /me answers 401.
+  const session: Record<string, Handler> = {};
+  const meHandler = routes["GET /me"];
+  if (meHandler && !routes["GET /auth/session"]) {
+    session["GET /auth/session"] = async (call) => {
+      const answer = await meHandler(call);
+      if (answer.status === 401) return json({ me: null });
+      if (!answer.ok) return answer;
+      return json({ me: (await answer.json()) as unknown });
+    };
+  }
+  const table = Object.entries({ ...DEFAULTS, ...session, ...routes }).map(
+    ([key, handler]) => [matcher(key), handler] as const,
+  );
   vi.stubGlobal(
     "fetch",
     vi.fn(async (request: Request) => {
@@ -150,6 +168,20 @@ export function renderApp(initialPath: string) {
   const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: [initialPath] }));
   render(<App queryClient={queryClient} router={router} />);
   return { router, queryClient };
+}
+
+// +++===+++ 2026-12-01 10:30 +04 — Hasan Alizada — HAAL-215. Tests whose dates are fixed in the code fix "today" too: the calendar
+// treats today differently (D-132 leaves it out of the address, the heading says "Today", T and the mini month go to
+// it), so such a test failed on the day its fixed date was today. Only Date is faked; timers stay real.
+export const FIXED_NOW = "2026-10-15T10:00:00Z";
+
+/** Fixes "today" at 2026-10-15 for the running test; real time comes back when it finishes. */
+export function fixToday(): void {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(FIXED_NOW));
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
 }
 
 /** A single component with the query client, translations and the notification region (no router). */

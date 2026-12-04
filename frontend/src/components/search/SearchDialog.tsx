@@ -31,6 +31,7 @@ import { dayLabel } from "@/lib/dayView";
 import { dayToShow } from "@/lib/duplicates";
 import { itemTarget } from "@/lib/links";
 import { log } from "@/lib/log";
+import { notify } from "@/lib/notify";
 import { toPlainText } from "@/lib/markdown-text";
 import {
   fieldText,
@@ -42,9 +43,9 @@ import {
   snippet,
 } from "@/lib/search";
 import { compileFilter } from "@/lib/searchFilter";
-import { keyCaps } from "@/lib/shortcuts";
+import { keyCaps, useShortcut } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
-import { localKeys, localRows } from "@/sync";
+import { localKeys, localRows, mutate } from "@/sync";
 import type { EntityType } from "@/sync/db";
 
 import { SearchFilters } from "./SearchFilters";
@@ -107,6 +108,15 @@ export default function SearchWindow() {
   const shares = useLocal(user, "share");
   const mode = useSearchMode();
   const palette = mode === "commands";
+  // +++===+++ 2026-11-30 15:42 +04 — Hasan Alizada — HAAL-202. The result list's keys (`onKeyDown` below) are listed in "?" while the window is open.
+  useShortcut({ id: "search-move", keys: ["Up", "Down"], group: "navigation", label: "shortcuts.searchMove" });
+  useShortcut({
+    id: "search-ends",
+    keys: ["Ctrl+Home", "Ctrl+End"],
+    group: "navigation",
+    label: "shortcuts.searchEnds",
+  });
+  useShortcut({ id: "search-open", keys: ["Enter"], group: "navigation", label: "shortcuts.searchOpen" });
   const location = useRouterState({ select: (state) => state.location });
   // +++===+++ 2026-11-23 12:00 +04 — Hasan Alizada — HAAL-046 (D-120). The filters, under the field.
   const labels = useLocal(user, "label");
@@ -140,9 +150,18 @@ export default function SearchWindow() {
     }
     return [...names.values()].sort((a, b) => a.localeCompare(b));
   }, [labels]);
+  // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-222 (D-142). "Including deleted": the deleted items too, marked;
+  // choosing one restores it (as Undo does, through the outbox) and opens it.
+  const deletedOf = filter.deleted ? user : undefined;
   const results = useMemo(
-    () => searchItems({ items, checklistItems, comments, boards, calendarShown: shown }, deferred, 20, compiled),
-    [items, checklistItems, comments, boards, shown, deferred, compiled],
+    () =>
+      searchItems(
+        { items, checklistItems, comments, boards, calendarShown: shown, deletedOf, columns: columnRows },
+        deferred,
+        20,
+        compiled,
+      ),
+    [items, checklistItems, comments, boards, shown, deletedOf, columnRows, deferred, compiled],
   );
   const trimmed = deferred.trim();
   const asked = trimmed !== "" || compiled.active;
@@ -246,8 +265,16 @@ export default function SearchWindow() {
       void navigate({ to: "/calendar", search: { date: option.date, view: "day" } });
       return;
     }
-    const { row } = option.hit;
-    log.info("search_opened", { kind: String(row.kind) });
+    const { row, deleted } = option.hit;
+    log.info("search_opened", { kind: String(row.kind), deleted });
+    if (deleted && user) {
+      const title = typeof row.title === "string" && row.title.trim() ? row.title : t("search.noTitle");
+      void mutate(user, { entity_type: "item", entity_id: String(row.id), op: "restore" }).then(({ data }) =>
+        data.queued
+          ? notify.queued(1, { text: t("search.restored", { title }) })
+          : notify.success(t("search.restored", { title })),
+      );
+    }
     if (row.kind === "event") {
       const date = dayToShow(row, today, viewerTz);
       if (date) void navigate({ to: "/calendar", search: { date, view: "day", event: String(row.id) } });
@@ -462,8 +489,19 @@ export default function SearchWindow() {
                     typeof hit.row.title === "string" && hit.row.title.trim() ? hit.row.title : t("search.noTitle");
                   return (
                     <div key={String(hit.row.id)} {...optionProps({ kind: "hit", hit })}>
-                      <span className="truncate text-sm font-medium">
-                        <Marked text={title} query={deferred} />
+                      <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
+                        <span className={cn("truncate", hit.deleted && "text-muted line-through")}>
+                          <Marked text={title} query={deferred} />
+                        </span>
+                        {hit.deleted ? (
+                          <span
+                            title={t("search.deletedHint")}
+                            className="shrink-0 rounded-sm border border-line px-1.5 text-[11px] leading-4 font-normal text-muted"
+                          >
+                            {t("search.deleted")}
+                            <span className="sr-only">. {t("search.deletedHint")}</span>
+                          </span>
+                        ) : null}
                       </span>
                       <span className="flex min-w-0 gap-2 text-xs text-muted">{describe(hit)}</span>
                     </div>

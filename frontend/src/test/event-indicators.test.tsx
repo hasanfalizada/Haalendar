@@ -2,12 +2,13 @@
 // has visible text (Markdown stripped) and a paperclip when the event has active attachments (local database); screen
 // readers get both, with the repeat flag, as the row's accessible description while its name stays "Details of …".
 import { screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { entriesOn } from "@/lib/dayView";
 import { localDb } from "@/sync/db";
 
-import { json, me, renderApp, stubApi } from "./fake-api";
+import { json, me, renderApp, settings, stubApi } from "./fake-api";
+import { stubMatchMedia } from "./setup";
 
 const USER = me().id;
 const CAL = "0199f000-0000-7000-8000-0000000000c1";
@@ -107,5 +108,105 @@ describe("indicator icons in the day list", () => {
       expect(bothRow).toHaveAccessibleDescription("repeats, has a description, 2 attachments");
     });
     expect(within(bothRow).getByTitle("2 attachments")).toBeInTheDocument();
+  });
+});
+
+// +++===+++ 2026-12-03 — Hasan Alizada — HAAL-209. A bell for an event with an active reminder, and the icons in every
+// view (owner, 2026-12-03): the day list, the day on the hours, the week (its hours and its all-day row), the month and
+// the agenda; in the grids the time and the flags are the event's accessible description.
+describe("a bell for a reminder, and the icons in every view", { timeout: 20_000 }, () => {
+  afterEach(() => {
+    stubMatchMedia(false);
+  });
+
+  /** A computer's screen: the month shows its events, not only their number. */
+  function screenWidth(width: number): void {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn((query: string) => {
+        const min = /min-width:\s*(\d+)px/.exec(query);
+        return {
+          matches: min ? width >= Number(min[1]) : false,
+          media: query,
+          onchange: null,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        };
+      }),
+    );
+  }
+
+  async function open(path: string, layout: "list" | "hours" = "list") {
+    window.localStorage.clear();
+    screenWidth(1280);
+    const reminded = event({ title: "Reminded", all_day: false, start_time: "10:00", end_time: "11:00" });
+    const allDayReminded = event({ title: "Whole day", rrule: "FREQ=WEEKLY" });
+    const quiet = event({ title: "Quiet", all_day: false, start_time: "14:00", end_time: "15:00" });
+    const db = await localDb(USER);
+    await db.calendars.put({ id: CAL, name: "Work", owner_id: USER, deleted_at: null });
+    await db.items.bulkPut([reminded, allDayReminded, quiet]);
+    await db.reminders.bulkPut([
+      { id: "r1", item_id: reminded.id, offset_minutes: 15, deleted_at: null },
+      { id: "r2", item_id: allDayReminded.id, all_day_time: "09:00:00", all_day_days_before: 0, deleted_at: null },
+      // Deleted: no bell.
+      { id: "r3", item_id: quiet.id, offset_minutes: 5, deleted_at: "2026-10-20T10:00:00Z" },
+    ]);
+    await db.attachments.put(attachment(String(reminded.id), "a1"));
+    stubApi({
+      "GET /me": () => json(me()),
+      "GET /me/settings": () => json(settings({ day_layout: layout })),
+    });
+    renderApp(path);
+    await screen.findByRole("heading", { level: 1, name: /^Calendar:/ });
+  }
+
+  // The first one: a weekly event shows on several days of the agenda.
+  const details = async (title: string) =>
+    (await screen.findAllByRole("button", { name: `Details of ${title}` }))[0] as HTMLElement;
+
+  async function expectMarks() {
+    const reminded = await details("Reminded");
+    await waitFor(() => {
+      expect(within(reminded).getByTitle("Has a reminder")).toBeInTheDocument();
+    });
+    expect(within(reminded).getByTitle("1 attachment")).toBeInTheDocument();
+    expect(reminded).toHaveAccessibleDescription(/has a reminder, 1 attachment$/);
+    const whole = await details("Whole day");
+    expect(within(whole).getByTitle("Has a reminder")).toBeInTheDocument();
+    expect(within(whole).getByTitle("Repeats")).toBeInTheDocument();
+    expect(whole).toHaveAccessibleDescription(/repeats, has a reminder$/);
+    // The month shows two of the day's three events, "+1 more" for Quiet.
+    for (const quiet of screen.queryAllByRole("button", { name: "Details of Quiet" })) {
+      expect(within(quiet).queryByTitle("Has a reminder")).not.toBeInTheDocument();
+      expect(quiet).not.toHaveAccessibleDescription(/reminder/);
+    }
+  }
+
+  it("in the day list", async () => {
+    await open(`/calendar?date=${DAY}&view=day`);
+    await expectMarks();
+  });
+
+  it("in the day on the hours", async () => {
+    await open(`/calendar?date=${DAY}&view=day`, "hours");
+    await expectMarks();
+  });
+
+  it("in the week, its hours and its all-day row", async () => {
+    await open(`/calendar?date=${DAY}&view=week`);
+    await expectMarks();
+  });
+
+  it("in the month", async () => {
+    await open(`/calendar?date=${DAY}&view=month`);
+    await expectMarks();
+  });
+
+  it("in the agenda", async () => {
+    await open(`/calendar?date=${DAY}&view=agenda`);
+    await expectMarks();
   });
 });

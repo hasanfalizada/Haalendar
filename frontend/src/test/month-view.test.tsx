@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { localDb } from "@/sync/db";
 
-import { json, me, renderApp, stubApi } from "./fake-api";
+import { fixToday, json, me, renderApp, stubApi } from "./fake-api";
 import { stubMatchMedia } from "./setup";
 
 const USER = me().id;
@@ -141,6 +141,9 @@ describe("month view", { timeout: 15_000 }, () => {
   });
 
   it("moves by a month keeping the day, or the month's last day", async () => {
+    // +++===+++ 2026-11-30 16:20 +04 — Hasan Alizada — P21. Only the date is fixed, timers stay real: on the day the
+    // test reached (2026-11-30) was today, which D-132 leaves out of the address, and the test failed on that day.
+    fixToday();
     const { router, user } = await open("/calendar?date=2026-10-31&view=month");
     await user.click(screen.getByRole("button", { name: "Next month" }));
     await screen.findByRole("heading", { level: 1, name: "Calendar: November 2026" });

@@ -31,7 +31,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import ColumnElement, exists, func, or_, select, tuple_
+from sqlalchemy import ColumnElement, and_, exists, func, or_, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from haalendar.accounts.models import UserAccount
@@ -82,6 +82,8 @@ class TrashSource:
     parent_in_trash: Callable[[AsyncSession, Any], Awaitable[ParentOut | None]] | None = None
     # SQL condition: the rows of the model that belong to this source (a table shared by several kinds).
     scope: Callable[[], ColumnElement[bool] | None] = field(default=lambda: None)
+    # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-222 (D-142). The column of the title, for a search in the trash.
+    title_column: Callable[[], Any] = field(default=lambda: Item.title)
 
 
 def _edit_access(model: Any) -> ColumnElement[bool]:
@@ -123,6 +125,7 @@ SOURCES: dict[str, TrashSource] = {
         kind="calendar",
         model=Calendar,
         title=lambda row: row.name,
+        title_column=lambda: Calendar.name,
         may_restore=lambda user_id: Calendar.owner_id == user_id,
         refuse=lambda row, user_id: None if row.owner_id == user_id else "forbidden",
         children=(("event", Item), ("attachment", Attachment)),
@@ -133,6 +136,7 @@ SOURCES: dict[str, TrashSource] = {
         kind="board",
         model=Board,
         title=lambda row: row.name,
+        title_column=lambda: Board.name,
         may_restore=lambda user_id: Board.owner_id == user_id,
         refuse=lambda row, user_id: None if row.owner_id == user_id else "forbidden",
         # +++===+++ 2026-10-29 — Hasan Alizada — HAAL-111. And its columns.
@@ -157,6 +161,7 @@ SOURCES: dict[str, TrashSource] = {
         kind="column",
         model=BoardColumn,
         title=lambda row: row.name,
+        title_column=lambda: BoardColumn.name,
         may_restore=lambda user_id: _edit_access(BoardColumn),
         refuse=lambda row, user_id: None,
         root_only=lambda: (
@@ -235,6 +240,7 @@ SOURCES: dict[str, TrashSource] = {
         kind="attachment",
         model=Attachment,
         title=lambda row: row.file_name,
+        title_column=lambda: Attachment.file_name,
         may_restore=lambda user_id: _edit_access(Attachment),
         refuse=lambda row, user_id: None,
         root_only=lambda: (
@@ -268,8 +274,27 @@ async def _contents(db: AsyncSession, source: TrashSource, batch_id: uuid.UUID) 
     return counts
 
 
+def _like_pattern(word: str) -> str:
+    escaped = word.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
+
+
+def _title_matches(column: Any, q: str | None) -> ColumnElement[bool] | None:
+    """Every word of `q` is in the title, in any order, case aside; None: no words."""
+    words = (q or "").split()
+    if not words:
+        return None
+    return and_(*(column.ilike(_like_pattern(word), escape="\\") for word in words))
+
+
 async def list_trash(
-    db: AsyncSession, user_id: uuid.UUID, *, module: str | None, cursor: str | None, limit: int
+    db: AsyncSession,
+    user_id: uuid.UUID,
+    *,
+    module: str | None,
+    cursor: str | None,
+    limit: int,
+    q: str | None = None,
 ) -> TrashPageOut:
     after = _decode(cursor) if cursor else None
     candidates: list[tuple[datetime, uuid.UUID, TrashSource, Any, str | None]] = []
@@ -285,7 +310,7 @@ async def list_trash(
             .order_by(model.deleted_at.desc(), model.id.desc())
             .limit(limit + 1)
         )
-        for condition in (source.root_only(), source.scope()):
+        for condition in (source.root_only(), source.scope(), _title_matches(source.title_column(), q)):
             if condition is not None:
                 statement = statement.where(condition)
         if after is not None:

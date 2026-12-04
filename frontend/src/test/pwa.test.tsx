@@ -3,11 +3,13 @@
 // allows it, and the update offered after a new version is downloaded.
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { runInNewContext } from "node:vm";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { isDeviceProfile, meQuery } from "@/api/session";
 import { cachedProfile, forgetProfile, rememberProfile } from "@/lib/profileCache";
-import { MANIFEST, NETWORK_ONLY_PATHS, PRECACHE_GLOBS } from "@/pwa-config";
+import { APP_VERSION } from "@/lib/about";
+import { GET_VERSION, MANIFEST, NETWORK_ONLY_PATHS, PRECACHE_GLOBS, swVersionScript } from "@/pwa-config";
 import { mutate, syncNow } from "@/sync";
 
 import { json, me, problem, renderApp, stubApi } from "./fake-api";
@@ -189,10 +191,21 @@ describe("app update", () => {
     vi.resetModules();
   });
 
-  it("is offered after a new version is downloaded and applied on Reload", async () => {
-    const handlers = new Map<string, () => void>();
+  // +++===+++ 2026-12-04 — Hasan Alizada — HAAL-223 (D-143). The waiting worker is asked its version: the same as the
+  // app's takes over quietly; another one, or none (a worker built before), is offered with Reload.
+  /** A waiting worker that answers GET_VERSION with `version` (undefined: never answers). */
+  function waitingWorker(version: string | undefined) {
+    return {
+      postMessage: vi.fn((message: { type: string }, [port]: MessagePort[]) => {
+        if (version !== undefined && message.type === GET_VERSION) port?.postMessage(version);
+      }),
+    } as unknown as ServiceWorker;
+  }
+
+  async function start() {
+    const handlers = new Map<string, (event: unknown) => void>();
     const workbox = {
-      addEventListener: vi.fn((name: string, handler: () => void) => handlers.set(name, handler)),
+      addEventListener: vi.fn((name: string, handler: (event: unknown) => void) => handlers.set(name, handler)),
       register: vi.fn(async () => undefined),
       messageSkipWaiting: vi.fn(),
     };
@@ -208,16 +221,54 @@ describe("app update", () => {
     const { registerServiceWorker } = await import("@/lib/pwa");
     const { renderWithProviders } = await import("./fake-api");
     renderWithProviders(<div />);
-
     registerServiceWorker();
     expect(workbox.register).toHaveBeenCalledOnce();
-    act(() => {
-      handlers.get("waiting")?.();
-    });
+    const waiting = (sw: ServiceWorker, wasWaitingBeforeRegister = false) => {
+      act(() => {
+        handlers.get("waiting")?.({ sw, wasWaitingBeforeRegister });
+      });
+    };
+    return { workbox, waiting };
+  }
+
+  it("is offered after a new version is downloaded and applied on Reload", async () => {
+    const { workbox, waiting } = await start();
+    waiting(waitingWorker("99.0.0"));
     const reload = await screen.findByRole("button", { name: "Reload" });
     expect(screen.getByText("A new version of Haalendar is available.")).toBeInTheDocument();
+    expect(workbox.messageSkipWaiting).not.toHaveBeenCalled();
     await userEvent.setup().click(reload);
     expect(workbox.messageSkipWaiting).toHaveBeenCalledOnce();
     Reflect.deleteProperty(navigator, "serviceWorker");
+  });
+
+  it("is not offered for a waiting worker of the version running: that one takes over quietly", async () => {
+    const { workbox, waiting } = await start();
+    waiting(waitingWorker(APP_VERSION), true);
+    await waitFor(() => {
+      expect(workbox.messageSkipWaiting).toHaveBeenCalledOnce();
+    });
+    expect(screen.queryByText("A new version of Haalendar is available.")).not.toBeInTheDocument();
+    Reflect.deleteProperty(navigator, "serviceWorker");
+  });
+
+  it("asks a worker its version and gives up on one that does not answer", async () => {
+    const { workerVersion } = await import("@/lib/pwa");
+    await expect(workerVersion(waitingWorker("1.2.3"))).resolves.toBe("1.2.3");
+    await expect(workerVersion(waitingWorker(undefined), 20)).resolves.toBeNull();
+    await expect(workerVersion(undefined)).resolves.toBeNull();
+  });
+
+  it("builds a worker script that answers with its version", () => {
+    const listeners: ((event: unknown) => void)[] = [];
+    const self: Record<string, unknown> = {
+      addEventListener: (_name: string, listener: (event: unknown) => void) => listeners.push(listener),
+    };
+    runInNewContext(swVersionScript('1.2.1"; evil()'), { self });
+    expect(self.HAALENDAR_VERSION).toBe('1.2.1"; evil()');
+    const port = { postMessage: vi.fn() };
+    listeners[0]?.({ data: { type: GET_VERSION }, ports: [port] });
+    listeners[0]?.({ data: { type: "SKIP_WAITING" }, ports: [port] });
+    expect(port.postMessage).toHaveBeenCalledExactlyOnceWith('1.2.1"; evil()');
   });
 });

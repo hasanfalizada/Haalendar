@@ -6,9 +6,11 @@
 // +++===+++ 2026-10-16 — Hasan Alizada — HAAL-036. The shared bulk bar; Ctrl/Cmd+click on a row and Ctrl/Cmd+A select.
 // +++===+++ 2026-10-16 — Hasan Alizada — HAAL-037. Keyboard: ↑/↓ between entries, Space selects, Enter restores.
 // Delete does nothing here: the trash keeps everything (no purge, D-38).
+// +++===+++ 2026-12-03 — Hasan Alizada — HAAL-222 (D-142). A search field: the words of the title, searched on the
+// server as typed (a moment after), with the module; an empty result says what was searched for.
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { Trash2 } from "lucide-react";
-import { useState } from "react";
+import { Search, Trash2 } from "lucide-react";
+import { useDeferredValue, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { restoreFromTrash } from "@/api/generated/sdk.gen";
@@ -36,7 +38,19 @@ export function TrashPage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [module, setModule] = useState<TrashModule | "">("");
-  const trash = useInfiniteQuery(trashQuery(module));
+  const [typed, setTyped] = useState("");
+  // The server is asked a moment after the typing stops, not at every key.
+  const [query, setQuery] = useState("");
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setQuery(typed.trim());
+    }, 250);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [typed]);
+  const q = useDeferredValue(query);
+  const trash = useInfiniteQuery(trashQuery(module, q));
   const entries: TrashEntry[] = trash.data?.pages.flatMap((page) => page.data) ?? [];
   const selection = useSelection(
     entries.map((e) => e.id),
@@ -96,6 +110,20 @@ export function TrashPage() {
     <div className="flex h-full flex-col">
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-2.5">
         <h1 className="flex-1 text-lg font-semibold">{t("pages.trash.title")}</h1>
+        <label className="relative flex items-center">
+          <Search className="pointer-events-none absolute left-2 size-4 text-muted" aria-hidden />
+          <input
+            type="search"
+            aria-label={t("trash.search")}
+            placeholder={t("trash.search")}
+            value={typed}
+            onChange={(event) => {
+              setTyped(event.target.value);
+              selection.clear();
+            }}
+            className="h-11 w-56 rounded-sm border border-line bg-bg pr-2 pl-8 text-[13px] pointer-fine:md:h-9"
+          />
+        </label>
         <Select
           aria-label={t("trash.module")}
           value={module}
@@ -114,7 +142,9 @@ export function TrashPage() {
         </Select>
       </div>
 
-      {trash.isSuccess && entries.length === 0 ? (
+      {trash.isSuccess && entries.length === 0 && q ? (
+        <p className="px-4 py-6 text-center text-muted">{t("trash.noneFound", { query: q })}</p>
+      ) : trash.isSuccess && entries.length === 0 ? (
         <div className="grid flex-1 place-items-center p-6 text-center">
           <div className="flex max-w-sm flex-col items-center gap-2">
             <div className="grid size-12 place-items-center rounded-md bg-primary-tint text-primary">

@@ -131,6 +131,30 @@ describe("week view", { timeout: 15_000 }, () => {
     await screen.findByRole("heading", { level: 1, name: /Oct 26.*Nov 1, 2026/ });
   });
 
+  // +++===+++ 2026-11-29 — Hasan Alizada — HAAL-208. The open card's event stands out: framed, the others dimmed;
+  // closing the card brings them back.
+  it("frames the event whose card is open and dims the others until the card closes", async () => {
+    const { user } = await open(`/calendar?date=${DAY}&view=week`);
+    const workshop = await screen.findByRole("button", { name: "Details of Workshop" });
+    const call = screen.getByRole("button", { name: "Details of Call bank" });
+    const conference = within(dayList("All day, Thursday, October 29, 2026")).getByRole("button", {
+      name: "Details of Conference",
+    });
+    expect(document.querySelectorAll(".ev-dimmed")).toHaveLength(0);
+    await user.click(workshop);
+    await screen.findByRole("dialog", { name: "Event details" });
+    expect(workshop).toHaveClass("ring-inset", "ring-primary");
+    expect(workshop).not.toHaveClass("ev-dimmed");
+    expect(call).toHaveClass("ev-dimmed");
+    expect(conference).toHaveClass("ev-dimmed");
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "Event details" })).not.toBeInTheDocument();
+    });
+    expect(document.querySelectorAll(".ev-dimmed")).toHaveLength(0);
+    expect(workshop).not.toHaveClass("ring-inset");
+  });
+
   it("draws the current-time line only in today's column", async () => {
     const today = todayIn(me().time_zone);
     await open(`/calendar?date=${today}&view=week`);

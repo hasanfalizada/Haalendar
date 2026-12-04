@@ -2,6 +2,8 @@
 // field (FR-X-19): Module, Dates (today, this week, this month, the next 30 days or a range of one's own), Calendar,
 // Colour, Priority and Label as menus of checkboxes, and Reset. A button with a choice shows it ("Colour · 2"). On
 // phones the row scrolls sideways.
+// +++===+++ 2026-12-03 — Hasan Alizada — HAAL-222 (D-142). And "Including deleted", a toggle at the end: not a
+// filter by itself (no words, nothing listed), kept until Reset.
 import { ChevronDown } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -219,7 +221,17 @@ export function SearchFilters({ filter, onChange, calendars, labels, today, week
           }}
           empty={t("search.filters.noLabels")}
         />
-        {filterActive(filter) ? (
+        <button
+          type="button"
+          aria-pressed={filter.deleted}
+          className={triggerClass(filter.deleted)}
+          onClick={() => {
+            set({ deleted: !filter.deleted });
+          }}
+        >
+          {t("search.filters.deleted")}
+        </button>
+        {filterActive(filter) || filter.deleted ? (
           <button
             type="button"
             className="h-11 shrink-0 rounded-sm px-2.5 text-[13px] whitespace-nowrap text-primary hover:bg-surface pointer-fine:md:h-8"

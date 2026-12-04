@@ -95,10 +95,32 @@ async def current_auth(request: Request, db: DbSession, settings: AppSettings) -
 
 
 PASSWORD_CHANGE_ALLOWED_PATHS = frozenset(
-    {"/api/v1/me", "/api/v1/me/password", "/api/v1/auth/reauth", "/api/v1/auth/logout"}
+    {
+        "/api/v1/me",
+        "/api/v1/me/password",
+        "/api/v1/auth/reauth",
+        "/api/v1/auth/logout",
+        "/api/v1/auth/session",
+    }
 )
 
 Auth = Annotated[CurrentAuth, Depends(current_auth)]
+
+
+# +++===+++ 2026-11-30 17:30 +04 — Hasan Alizada — HAAL-203. The session if there is one, None instead of 401 (GET /auth/session); every other
+# refusal (a password to change on another path, CSRF) stands.
+async def optional_auth(request: Request, db: DbSession, settings: AppSettings) -> CurrentAuth | None:
+    if not request.cookies.get(SESSION_COOKIE):
+        return None
+    try:
+        return await current_auth(request, db, settings)
+    except ProblemError as error:
+        if error.status == 401:
+            return None
+        raise
+
+
+OptionalAuth = Annotated[CurrentAuth | None, Depends(optional_auth)]
 
 
 async def current_admin(auth: Auth, db: DbSession) -> CurrentAuth:

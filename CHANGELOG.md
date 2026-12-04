@@ -18,6 +18,56 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-04
+
+New: colour themes, a time scale of the hours, going to a far date, deleted items in the search and a search in the
+trash, a reminder sound; and fixes, among them the update notice that the installed app showed at almost every start.
+The database gets four new migrations that run by themselves on start; `.env`, `compose.yaml` and the backup format
+stay as they are, so an upgrade is the image tag alone ([usual steps](docs/guide/admin/install.md#3-upgrade)). Going
+back to 1.2.1 needs the backup made before the upgrade together with the previous image
+([roll back](docs/guide/admin/install.md#roll-back-an-upgrade)).
+
+### Added
+
+- **Colour themes**: the main colour of the app can be teal (as before), blue, violet, pink, orange, red or graphite,
+  in light and dark alike (Settings → Preferences, "Colour theme"; for every device).
+- **Go to a far date**: the month's name in the small month opens the months of a year, and **Go to date** opens a
+  typed or picked date (`G`), on a desktop and on a phone.
+- **Deleted items in the search**: "Including deleted" among the search filters lists what is in the trash too, marked;
+  choosing one restores it and opens it. The **trash** has a search field (`GET /trash?q=`).
+- **Reminder sound**: a short sound when a reminder comes while Haalendar is open (on by default; Settings →
+  Preferences, "Reminder sound"). The sound is "glass_004" of Kenney's Interface Sounds (CC0).
+- **Time scale** of the hours in the week and the day on the hours, as in Outlook: 1 hour, 30 or 15 minutes a row, or
+  the whole day fitted to the window; beside the views and in Settings → Preferences, for every device.
+
+### Changed
+
+- An event with a reminder shows a bell after its title. The icons of an event (repeats, reminder, description,
+  attachments) now show in every view of the calendar: also in the day and the week on the hours, their all-day row
+  and the month, smaller there.
+- The number of overdue events under the small month of the calendar is off by default, also on existing accounts: past
+  events stay without a warning, as in Outlook. Turn it on in Settings → Preferences, "Show the number of overdue
+  events".
+- While the details of an event are open, the event is framed and the other events are greyed out, in every view of
+  the calendar, so you can see which event the details belong to.
+- `?` lists every key that works where you are, also the keys of the checklist, of adding a card, of the text editor,
+  of comments, of the image preview, of the mini calendar and of the search, and it opens over an open window too.
+
+### Fixed
+
+- The installed app (seen on an iPhone) no longer says **a new version is available** at almost every start when
+  nothing changed on the server: a waiting service worker of the running version now takes over quietly.
+- With many all-day events the open all-day row of the week and of the day on the hours no longer gives the calendar
+  a third scroll bar.
+- A comment you are typing on a card, new or a change, is no longer lost when the card closes: it waits on the device
+  and is back in its box when you open the card again, also after a reload. Sending, saving, emptying the box or
+  cancelling the change removes it.
+- The sign-in page no longer logs an error in the browser console for a visitor who is not signed in. The app asks
+  the new `GET /api/v1/auth/session`, which answers without a 401; `GET /api/v1/me` is unchanged.
+- The job worker (reminders, data exports) starts again by itself within seconds when the database refuses
+  connections for a moment, for example while PostgreSQL restarts, instead of stopping and waiting for Docker to
+  restart its container.
+
 ## [1.2.1] - 2026-11-29
 
 Fixes: the Today button after midnight, and a change of the secret key that broke two-factor sign-in and browser
@@ -227,7 +277,8 @@ which stays available under the tag [`legacy`](https://github.com/hasanfalizada/
 - The minor findings of the acceptance test are open; they are listed in
   [the acceptance record](docs/requirements/uat.md#6-findings).
 
-[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.2.1...development
+[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.3.0...development
+[1.3.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.3.0
 [1.2.1]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.2.1
 [1.2.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.2.0
 [1.1.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.1.0

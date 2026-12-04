@@ -23,6 +23,10 @@ DayOrder = Literal["time", "color"]
 Layer = Literal["note_due", "card_due"]
 # +++===+++ 2026-11-25 11:40 +04 — Hasan Alizada — HAAL-195. The day view as a list or as hours (D-124).
 DayLayout = Literal["list", "hours"]
+# +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211. The scale of the hour grid (D-138).
+TimeScale = Literal["60", "30", "15", "fit"]
+# +++===+++ 2026-12-03 — Hasan Alizada — HAAL-220. The colour theme of the app (D-140).
+ColorTheme = Literal["teal", "blue", "violet", "pink", "orange", "red", "graphite"]
 
 
 class WeekAbOut(BaseModel):
@@ -45,6 +49,11 @@ class SettingsOut(BaseModel):
     day_order: DayOrder
     hidden_layers: list[Layer]
     day_layout: DayLayout
+    # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-210. The overdue counter, off by default (D-137).
+    overdue_counter: bool
+    time_scale: TimeScale
+    reminder_sound: bool
+    color_theme: ColorTheme
     version: int
 
 
@@ -68,3 +77,7 @@ class SettingsPatchIn(ApiModel):
     # +++===+++ 2026-11-23 22:58 +04 — Hasan Alizada — HAAL-121. The whole list of hidden layers (D-122).
     hidden_layers: list[Layer] | None = Field(default=None, max_length=2)
     day_layout: DayLayout | None = None
+    overdue_counter: bool | None = None
+    time_scale: TimeScale | None = None
+    reminder_sound: bool | None = None
+    color_theme: ColorTheme | None = None

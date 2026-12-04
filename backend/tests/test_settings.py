@@ -26,6 +26,10 @@ DEFAULTS = {
     "day_order": "time",  # +++===+++ 2026-11-18 16:37 +04 — Hasan Alizada — HAAL-185 (D-111).
     "hidden_layers": [],  # +++===+++ 2026-11-23 22:58 +04 — Hasan Alizada — HAAL-121 (D-122).
     "day_layout": "list",  # +++===+++ 2026-11-25 11:40 +04 — Hasan Alizada — HAAL-195 (D-124).
+    "overdue_counter": False,  # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-210 (D-137).
+    "time_scale": "30",  # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211 (D-138).
+    "reminder_sound": True,  # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-218 (D-139).
+    "color_theme": "teal",  # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-220 (D-140).
     "version": 1,
 }
 
@@ -75,6 +79,10 @@ def test_patch_with_if_match(api: TestClient, clean_db: str) -> None:
         "day_order": "color",
         "hidden_layers": ["note_due", "card_due"],
         "day_layout": "hours",
+        "overdue_counter": True,
+        "time_scale": "fit",
+        "reminder_sound": False,
+        "color_theme": "violet",
     }
 
     missing = api.patch("/api/v1/me/settings", json=body, headers=headers)
@@ -130,6 +138,11 @@ def test_week_ab(api: TestClient, clean_db: str) -> None:
         {"day_order": "colour"},
         {"hidden_layers": ["event"]},
         {"day_layout": "grid"},
+        {"overdue_counter": "maybe"},
+        {"time_scale": "45"},
+        {"time_scale": 60},
+        {"reminder_sound": "maybe"},
+        {"color_theme": "green"},
         {"hidden_layers": ["note_due", "card_due", "note_due"]},
         {"week_ab": {"labels": ["A"]}},
         {"week_ab": {"anchor": "2026-02-30"}},

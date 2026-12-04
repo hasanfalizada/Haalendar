@@ -43,6 +43,14 @@ class UserSettings(Base):
     hidden_layers: Mapped[list[str]] = mapped_column(ARRAY(String(8)), default=list, server_default="{}")
     # +++===+++ 2026-11-25 11:40 +04 — Hasan Alizada — HAAL-195. The day view as a list or as hours (D-124).
     day_layout: Mapped[str] = mapped_column(String(5), default="list", server_default="list")
+    # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-210. "N overdue events" under the mini month, off by default (D-137).
+    overdue_counter: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211. The scale of the hour grid: 60, 30, 15 minutes a row, or fit (D-138).
+    time_scale: Mapped[str] = mapped_column(String(3), default="30", server_default="30")
+    # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-218. A sound when a reminder comes, on by default (D-139).
+    reminder_sound: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-220. The colour theme of the app (D-140).
+    color_theme: Mapped[str] = mapped_column(String(8), default="teal", server_default="teal")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     version: Mapped[int] = mapped_column(BigInteger, default=1, server_default="1")

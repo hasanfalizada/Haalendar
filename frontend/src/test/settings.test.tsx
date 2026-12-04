@@ -42,13 +42,26 @@ describe("preferences", () => {
     const section = await preferences();
     await user.click(within(section).getByRole("radio", { name: /12-hour/ }));
     await user.selectOptions(within(section).getByLabelText("Week starts on"), "Sunday");
-    await user.click(within(section).getByRole("radio", { name: "Blue" }));
+    // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-220. The colour theme has a Blue too: the default colour's group.
+    const defaultColor = within(section).getByRole("group", { name: "Default color for new items" });
+    await user.click(within(defaultColor).getByRole("radio", { name: "Blue" }));
     const agenda = within(section).getByLabelText("Agenda shows (days)");
     await user.clear(agenda);
     await user.type(agenda, "14");
     // +++===+++ 2026-11-18 16:37 +04 — Hasan Alizada — HAAL-185. The order of a day's events (D-111).
     expect(within(section).getByRole("radio", { name: "By time" })).toBeChecked();
     await user.click(within(section).getByRole("radio", { name: "By color" }));
+    // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-210. The overdue counter, off by default (D-137).
+    const counter = within(section).getByRole("checkbox", { name: "Show the number of overdue events" });
+    expect(counter).not.toBeChecked();
+    await user.click(counter);
+    // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211. The scale of the hours (D-138).
+    expect(within(section).getByRole("radio", { name: "30 minutes" })).toBeChecked();
+    await user.click(within(section).getByRole("radio", { name: "1 hour" }));
+    // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-218. The reminder sound, on by default (D-139).
+    const sound = within(section).getByRole("checkbox", { name: "Reminder sound" });
+    expect(sound).toBeChecked();
+    await user.click(sound);
     await user.click(within(section).getByRole("button", { name: "Save preferences" }));
 
     expect(await screen.findByText("Preferences saved.")).toBeInTheDocument();
@@ -59,6 +72,9 @@ describe("preferences", () => {
       default_color: "blue",
       agenda_days: 14,
       day_order: "color",
+      overdue_counter: true,
+      time_scale: "60",
+      reminder_sound: false,
     });
     expect(patch?.headers.get("If-Match")).toBe('"1"');
     expect(within(await preferences()).getByRole("button", { name: "Save preferences" })).toBeDisabled();

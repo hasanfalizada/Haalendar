@@ -7,12 +7,18 @@ queue keeps finished jobs (no deletion); only the worker registry is service dat
 (haalendar.security.no_delete.SERVICE_TABLES).
 +++===+++ 2026-10-28 — Hasan Alizada — HAAL-091. Reminders (D-79): a periodic task every minute checks and fires due
 reminders (haalendar.planning.reminders.check_reminders) on its own queue, one run at a time.
++++===+++ 2026-12-02 — Hasan Alizada — HAAL-204. The worker outlives a lost database: when the database refuses
+connections for a moment (the demo's reset, a restart of PostgreSQL), Procrastinate stops its worker; serve() starts it
+again in the same process after a growing pause, instead of leaving the restart to Docker.
 """
 
 from __future__ import annotations
 
 import asyncio
+import contextlib
+import signal
 import sys
+import time
 import uuid
 from typing import Any
 
@@ -32,6 +38,10 @@ CHECK_REMINDERS = "check_reminders"
 WORKER_QUEUES = [EXPORT_QUEUE, REMINDER_QUEUE]
 # +++===+++ 2026-11-01 — Hasan Alizada — HAAL-150. A worker updates its heartbeat every 10 s (Procrastinate default).
 HEARTBEAT_MAX_AGE_SECONDS = 60
+# +++===+++ 2026-12-02 — Hasan Alizada — HAAL-204. Pauses before starting a stopped worker again; back to the first
+# after a run that lasted a minute (a heartbeat is at most 60 s old, so a demo reset of a second goes unnoticed).
+RESTART_DELAYS_SECONDS = (1.0, 2.0, 5.0, 10.0, 30.0)
+STABLE_RUN_SECONDS = 60.0
 
 
 def connector_for(settings: Settings, pool_size: int = 4) -> PsycopgConnector:
@@ -107,6 +117,44 @@ def worker_alive(settings: Settings) -> bool:
     return bool(row and row[0])
 
 
+async def serve(
+    settings: Settings, stop: asyncio.Event, delays: tuple[float, ...] = RESTART_DELAYS_SECONDS
+) -> None:
+    """Run queued jobs until `stop` is set; a worker that stops on its own (Procrastinate stops it when its database
+    connection fails, e.g. while the demo's reset swaps the database) is started again after a pause from `delays`.
+    Setting `stop` lets the current job finish first, as a stop signal to Procrastinate does."""
+    app = make_job_app(settings)
+    async with app.open_async():
+        log.info("worker_started", queues=WORKER_QUEUES)
+        attempt = 0
+        while not stop.is_set():
+            started = time.monotonic()
+            worker = asyncio.create_task(
+                app.run_worker_async(queues=WORKER_QUEUES, install_signal_handlers=False), name="worker"
+            )
+            stopping = asyncio.create_task(stop.wait(), name="stop requested")
+            await asyncio.wait({worker, stopping}, return_when=asyncio.FIRST_COMPLETED)
+            if stop.is_set():
+                worker.cancel()  # Procrastinate turns the cancel into a graceful stop
+                await asyncio.gather(worker, return_exceptions=True)
+                break
+            stopping.cancel()
+            error = worker.exception()
+            if time.monotonic() - started >= STABLE_RUN_SECONDS:
+                attempt = 0
+            delay = delays[min(attempt, len(delays) - 1)]
+            attempt += 1
+            log.warning(
+                "worker_restarting",
+                attempt=attempt,
+                after_seconds=delay,
+                error=repr(error) if error else None,
+            )
+            with contextlib.suppress(TimeoutError):
+                await asyncio.wait_for(stop.wait(), timeout=delay)
+    log.info("worker_stopped")
+
+
 def run_worker() -> None:
     """Entry point `haalendar-worker`: run queued jobs until stopped (SIGINT/SIGTERM finish the current job first).
     `haalendar-worker check` exits 0 when a worker is alive (heartbeat), 1 otherwise (HAAL-150 health check)."""
@@ -114,12 +162,12 @@ def run_worker() -> None:
     if sys.argv[1:] == ["check"]:
         sys.exit(0 if worker_alive(settings) else 1)
     configure_logging(settings)
-    app = make_job_app(settings)
 
     async def main() -> None:
-        async with app.open_async():
-            log.info("worker_started", queues=WORKER_QUEUES)
-            await app.run_worker_async(queues=WORKER_QUEUES, install_signal_handlers=True)
-        log.info("worker_stopped")
+        stop = asyncio.Event()
+        loop = asyncio.get_running_loop()
+        for signum in (signal.SIGINT, signal.SIGTERM):
+            loop.add_signal_handler(signum, stop.set)
+        await serve(settings, stop)
 
     asyncio.run(main())

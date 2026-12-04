@@ -44,7 +44,7 @@ After the first sign-in the app works **without a connection**: your calendars, 
 device, and what you change is sent as soon as the connection is back. Settings, sharing and images need the
 connection. More in [Sync and conflicts](sync.md).
 
-When a new version of Haalendar is installed on the server, the app says so: **Reload** to use it.
+When a new version of Haalendar is installed on the server, the app says so once: **Reload** to use it.
 
 ## Signing out
 

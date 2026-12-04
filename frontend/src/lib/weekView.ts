@@ -12,6 +12,27 @@ export const DAY_MINUTES = 24 * 60;
 /** The shortest block drawn (minutes): a 15-minute or zero-length event still shows its title. */
 export const MIN_MINUTES = 30;
 
+// +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211. The scale of the hour grid, as in Outlook (D-138): the minutes one
+// row of ROW_PX stands for — 60 the most compact, 30 the grid as it was (48 px an hour), 15 the roomiest — or fit: the
+// whole day in the height the grid has (never below FIT_MIN_HOUR_PX an hour; a very low window scrolls again).
+export type TimeScale = "60" | "30" | "15" | "fit";
+export const TIME_SCALES: readonly TimeScale[] = ["60", "30", "15", "fit"];
+const ROW_PX = 24;
+const FIT_MIN_HOUR_PX = 12;
+/** The least height of a block, one line of title (px). */
+export const MIN_BLOCK_PX = 16;
+
+/** Pixels an hour takes at `scale`; `height` is the grid's visible height, used by fit (null before it is known). */
+export function hourHeight(scale: TimeScale, height: number | null): number {
+  if (scale === "fit") return height ? Math.max(FIT_MIN_HOUR_PX, height / 24) : 2 * ROW_PX;
+  return (60 / Number(scale)) * ROW_PX;
+}
+
+/** The shortest block drawn at `hourPx` (minutes): MIN_MINUTES, or longer where that would be under one line. */
+export function minMinutesAt(hourPx: number): number {
+  return Math.max(MIN_MINUTES, Math.ceil((MIN_BLOCK_PX * 60) / hourPx));
+}
+
 /** The 7 dates ("YYYY-MM-DD") of the week holding `date`; `weekStart` 0 = Sunday … 6 = Saturday. */
 export function weekDays(date: string, weekStart: number): string[] {
   const weekday = new Date(Date.parse(`${date}T00:00:00Z`)).getUTCDay();
@@ -36,7 +57,7 @@ function minutes(hhmm: string | null, fallback: number): number {
 }
 
 /** The timed entries of one day placed on the day's axis, overlapping ones side by side. */
-export function layoutDay(entries: readonly DayEntry[]): TimedBlock[] {
+export function layoutDay(entries: readonly DayEntry[], minMinutes = MIN_MINUTES): TimedBlock[] {
   const blocks = entries
     .filter((entry) => !entry.allDay && entry.start !== null && entry.end !== null)
     .map((entry) => {
@@ -46,7 +67,7 @@ export function layoutDay(entries: readonly DayEntry[]): TimedBlock[] {
     })
     // Earlier first, then longer first (a long event keeps the left column); the list order breaks ties.
     .sort((a, b) => a.start - b.start || b.end - a.end);
-  const drawnEnd = (block: TimedBlock) => Math.max(block.end, block.start + MIN_MINUTES);
+  const drawnEnd = (block: TimedBlock) => Math.max(block.end, block.start + minMinutes);
 
   let group: TimedBlock[] = [];
   let columnEnds: number[] = [];

@@ -6,13 +6,17 @@
 
 **Day**, **Week**, **Month** and **Agenda** at the top (keys `D`, `W`, `M`, `A`); the arrows or `←` `→` move by
 one day, week, month or range, **Today** (`T`) always brings the current date, after midnight too. The day shows its events as a list, or as **Hours** with
-**Day as**; the agenda lists the coming days (how many: [Settings](settings.md#preferences)). The address in the browser
+**Day as**. The week and the day on the hours have a **Time scale** beside the views: 1 hour, 30 or 15 minutes a row
+of the grid, or **Fit the day** to see the whole day without scrolling (also in [Settings](settings.md#preferences)).
+The agenda lists the coming days (how many: [Settings](settings.md#preferences)). The address in the browser
 keeps the view and the date, so a bookmark opens the same page; on today the address has no date, so a reload or a
 bookmark opens the current day, and an open calendar moves on to the new day at midnight.
 
-The sidebar (it can be hidden) has a small month with ISO week numbers to jump to any date, the number of **overdue
-events** (one-off events of past days and repeating series that began before today; it is hidden at zero), your
-calendars and the **layers**. The header shows the time, the ISO week number, the day of the year and, if you turned
+The sidebar (it can be hidden) has a small month with ISO week numbers to jump to any date: its month's name opens
+the months of a year (‹ › change the year), and **Go to date** below opens a date typed or picked (`G` goes there; on a
+phone both are behind the date at the top). It also has the number of **overdue
+events** if you turned it on in [Settings](settings.md#preferences) (one-off events of past days and repeating series
+that began before today; it is hidden at zero), your calendars and the **layers**. The header shows the time, the ISO week number, the day of the year and, if you turned
 it on, the Week A/B label of the week ([Settings](settings.md#preferences)).
 
 ![A month in the dark theme](../../screenshots/calendar-month-dark.png)
@@ -34,7 +38,8 @@ Times are in the time zone of your profile; an event made in another zone keeps 
 Clicking an event opens its **details**: the time, place, calendar, colour (changed right there), links, the start of
 the description (**more** shows all), when it was created and changed, and the actions **Edit** (`E`), **Move to next
 day**, **Duplicate…** (`D`, a copy with its details and images on the date you choose), **Convert to…** a note or a
-card, and **Delete** (`Del`).
+card, and **Delete** (`Del`). While the details are open, their event is framed and the other events are greyed out,
+so you can see which one they belong to.
 
 ![The details of an event](images/event-details.png)
 
@@ -68,7 +73,8 @@ event set their own.
 
 A reminder appears in the app's notifications (the bell) and, if you turned them on, as a notification of the browser
 even while Haalendar is closed ([Settings](settings.md#notifications)). One that could not be sent on time (the server
-was off) comes late and says so.
+was off) comes late and says so. While Haalendar is open a new reminder also plays a short sound, unless you turned
+it off ([Settings](settings.md#preferences)).
 
 ## Calendars
 

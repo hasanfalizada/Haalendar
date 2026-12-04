@@ -44,6 +44,10 @@ EXEMPT: dict[tuple[str, str], str] = {
     ("post", "/setup/admin"): PUBLIC,
     ("post", "/auth/login"): PUBLIC,
     ("post", "/auth/logout"): OWN,
+    (
+        "get",
+        "/auth/session",
+    ): OWN,  # +++===+++ 2026-11-30 17:30 +04 — Hasan Alizada — HAAL-203. Its own profile or null.
     ("post", "/auth/register"): PUBLIC,
     ("post", "/auth/invite-info"): PUBLIC,
     ("post", "/auth/verify-email"): PUBLIC,

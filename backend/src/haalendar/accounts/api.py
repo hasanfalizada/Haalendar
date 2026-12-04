@@ -48,6 +48,7 @@ from haalendar.accounts.schemas import (
     RegistrationIn,
     SessionListOut,
     SessionOut,
+    SessionStateOut,
     SetupAdminIn,
     SetupStatusOut,
     TokenIn,
@@ -58,7 +59,16 @@ from haalendar.accounts.schemas import (
 )
 from haalendar.api.preconditions import expected_version
 from haalendar.config import Settings
-from haalendar.deps import SESSION_COOKIE, Admin, AppMailer, AppSettings, AppStorage, Auth, DbSession
+from haalendar.deps import (
+    SESSION_COOKIE,
+    Admin,
+    AppMailer,
+    AppSettings,
+    AppStorage,
+    Auth,
+    DbSession,
+    OptionalAuth,
+)
 from haalendar.errors import ProblemCode, ProblemError
 
 auth_router = APIRouter(prefix="/auth", tags=["auth"])
@@ -126,6 +136,15 @@ async def login(
 async def logout(auth: Auth, response: Response) -> None:
     await service.logout(auth.session)
     response.delete_cookie(SESSION_COOKIE, path="/", secure=True, httponly=True, samesite="lax")
+
+
+# +++===+++ 2026-11-30 17:30 +04 — Hasan Alizada — HAAL-203. What the web app asks on start: 200 with `me` null when nobody is signed in, so a
+# visitor's browser logs no 401 on the sign-in page; GET /me keeps its 401 for API clients.
+@auth_router.get("/session", operation_id="getSession")
+async def get_session(auth: OptionalAuth) -> SessionStateOut:
+    if auth is None:
+        return SessionStateOut(me=None)
+    return SessionStateOut(me=to_me(auth.user, csrf_token=auth.session.csrf_secret))
 
 
 @me_router.get("/me", operation_id="getMe")

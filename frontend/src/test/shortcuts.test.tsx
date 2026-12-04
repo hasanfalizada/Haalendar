@@ -53,6 +53,35 @@ describe("keyboard in the app", () => {
     expect(within(dialog).queryByText("Delete the selection (asks first)")).not.toBeInTheDocument();
   });
 
+  // +++===+++ 2026-11-30 15:42 +04 — Hasan Alizada — HAAL-202. The keys of the mini calendar are listed on the
+  // calendar, and "?" opens over a dialog (here the search window) with that window's keys.
+  it("lists the keys of the widgets on the page, also over a dialog", async () => {
+    stubApi({ "GET /me": () => json(ADA) });
+    renderApp("/calendar");
+    await screen.findByRole("heading", { name: /^Calendar:/ });
+    fireEvent.keyDown(document.body, { code: "Slash", key: "?", shiftKey: true });
+    let dialog = await screen.findByRole("dialog", { name: "Keyboard shortcuts" });
+    expect(within(dialog).getByText("Mini calendar: previous / next month")).toBeInTheDocument();
+    expect(within(dialog).queryByText("Open the result")).not.toBeInTheDocument();
+    await userEvent.setup().keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    fireEvent.keyDown(document.body, { code: "Slash", key: "/" });
+    const search = await screen.findByRole("dialog", { name: /Search/ });
+    fireEvent.keyDown(search, { code: "Slash", key: "?", shiftKey: true });
+    dialog = await screen.findByRole("dialog", { name: "Keyboard shortcuts" });
+    expect(within(dialog).getByText("Open the result")).toBeInTheDocument();
+    expect(within(dialog).getByText("Previous / next result")).toBeInTheDocument();
+    const user = userEvent.setup();
+    await user.keyboard("{Escape}");
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+  });
+
   it("switches modules with Alt+digit and moves between regions with F6", async () => {
     stubApi({ "GET /me": () => json(ADA) });
     const { router } = renderApp("/calendar");

@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { DayEntry } from "./dayView";
-import { layoutDay, weekDays, rangeTitle } from "./weekView";
+import { hourHeight, layoutDay, minMinutesAt, weekDays, rangeTitle } from "./weekView";
 
 function timed(key: string, start: string, end: string, extra: Partial<DayEntry> = {}): DayEntry {
   return {
@@ -75,6 +75,26 @@ describe("layoutDay", () => {
       timed("late", "23:00", "01:00", { goesOn: true }),
     ]);
     expect(placed).toEqual({ night: [0, 120, 0, 1], late: [1380, 1440, 0, 1] });
+  });
+});
+
+// +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211. The scale of the hour grid (D-138).
+describe("the time scale", () => {
+  it("gives an hour 24, 48 or 96 px at 60, 30 and 15 minutes a row", () => {
+    expect([hourHeight("60", null), hourHeight("30", null), hourHeight("15", null)]).toEqual([24, 48, 96]);
+  });
+
+  it("fits the day into the height the grid has, never below 12 px an hour", () => {
+    expect(hourHeight("fit", 480)).toBe(20);
+    expect(hourHeight("fit", 120)).toBe(12);
+    expect(hourHeight("fit", null)).toBe(48); // before the height is known: the grid as it was
+  });
+
+  it("draws a short event at least one line high", () => {
+    expect([minMinutesAt(96), minMinutesAt(48), minMinutesAt(24), minMinutesAt(12)]).toEqual([30, 30, 40, 80]);
+    // At 1 hour a row a 30-minute event right after another would be drawn over it: they stand side by side.
+    const placed = layoutDay([timed("a", "09:00", "09:30"), timed("b", "09:30", "10:00")], minMinutesAt(24));
+    expect(placed.map((block) => block.columns)).toEqual([2, 2]);
   });
 });
 

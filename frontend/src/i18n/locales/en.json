@@ -41,7 +41,9 @@
       "noTitle": "(No title)",
       "repeats": "Repeats",
       "hasDescription": "Has a description",
+      "hasReminder": "Has a reminder",
       "flagRepeats": "repeats",
+      "flagReminder": "has a reminder",
       "flagDescription": "has a description",
       "flagAttachments_one": "{{count}} attachment",
       "flagAttachments_other": "{{count}} attachments",
@@ -64,6 +66,13 @@
       "goToday": "Go to today",
       "previousMonth": "Previous month",
       "nextMonth": "Next month",
+      "chooseMonth": "{{month}} — choose a month and year",
+      "previousYear": "Previous year",
+      "nextYear": "Next year",
+      "months": "Months of {{year}}",
+      "goToDate": "Go to date",
+      "go": "Go",
+      "goToDateKey": "Go to a date",
       "sidebar": "Calendar sidebar",
       "showSidebar": "Show the sidebar",
       "hideSidebar": "Hide the sidebar",
@@ -196,7 +205,14 @@
       "agendaKey": "Agenda view",
       "layout": "Day as",
       "list": "List",
-      "hours": "Hours"
+      "hours": "Hours",
+      "scale": "Time scale",
+      "scales": {
+        "60": "1 hour",
+        "30": "30 minutes",
+        "15": "15 minutes",
+        "fit": "Fit the day"
+      }
     },
     "week": {
       "allDay": "all day",
@@ -281,6 +297,17 @@
       "themeSystem": "System",
       "themeLight": "Light",
       "themeDark": "Dark",
+      "colorTheme": "Colour theme",
+      "colorThemeHint": "The main colour of Haalendar: buttons, selection, today and links. Light and dark stay as they are.",
+      "colorThemes": {
+        "teal": "Teal",
+        "blue": "Blue",
+        "violet": "Violet",
+        "pink": "Pink",
+        "orange": "Orange",
+        "red": "Red",
+        "graphite": "Graphite"
+      },
       "signedInAs": "Signed in as {{email}}"
     },
     "notFound": {
@@ -664,6 +691,8 @@
     }
   },
   "trash": {
+    "search": "Search the trash",
+    "noneFound": "Nothing in the trash matches “{{query}}”.",
     "intro": "Deleted items are kept here forever. Restore anything you need.",
     "module": "Show",
     "all": "Everything",
@@ -1001,7 +1030,23 @@
     "listDeleteFocused": "Delete the focused row (asks first)",
     "save": "Save",
     "search": "Search",
-    "commands": "Commands and search"
+    "commands": "Commands and search",
+    "checklistNew": "Checklist: a new item after this one",
+    "checklistRemoveEmpty": "Checklist: remove the empty item",
+    "addCard": "Add the card being typed",
+    "addCardCancel": "Stop adding a card",
+    "bold": "Bold",
+    "italic": "Italic",
+    "markdownTabs": "Write / Preview, on their tabs",
+    "commentSend": "Send the comment, or save the changed one",
+    "imageStep": "Previous / next image",
+    "miniMonthDay": "Mini calendar: previous / next day or week",
+    "miniMonthMonth": "Mini calendar: previous / next month",
+    "miniMonthWeek": "Mini calendar: start / end of the week",
+    "miniMonthOpen": "Mini calendar: open the day",
+    "searchMove": "Previous / next result",
+    "searchEnds": "First / last result",
+    "searchOpen": "Open the result"
   },
   "unsaved": {
     "title": "Unsaved changes",
@@ -1128,6 +1173,12 @@
     "agendaDays": "Agenda shows (days)",
     "agendaHint": "How many days ahead the agenda view lists, 1 to 365.",
     "dayOrder": "Events of a day",
+    "timeScale": "Time scale of the hours",
+    "timeScaleHint": "The week and the day on the hours: how much time a row of the grid stands for. 1 hour is the most compact; Fit the day shows the whole day without scrolling.",
+    "reminderSound": "Reminder sound",
+    "reminderSoundHint": "A short sound when a reminder comes while Haalendar is open. A browser plays it only after you have touched or clicked the page once. Notifications of the system keep the sound of your device.",
+    "overdueCounter": "Show the number of overdue events",
+    "overdueCounterHint": "Under the small month of the calendar: events of past days and repeating series that began before today. For those who delete what is done; past events stay without a warning while it is off.",
     "dayOrders": {
       "time": "By time",
       "color": "By color"
@@ -1778,10 +1829,14 @@
       "to": "To",
       "reset": "Reset",
       "noCalendars": "No calendars shown",
-      "noLabels": "No labels yet"
+      "noLabels": "No labels yet",
+      "deleted": "Including deleted"
     },
     "hintFilters": "Or choose filters below to list what matches them.",
-    "noneFiltered": "Nothing matches these filters."
+    "noneFiltered": "Nothing matches these filters.",
+    "deleted": "Deleted",
+    "deletedHint": "In the trash — choose it to restore it and open it",
+    "restored": "Restored: {{title}}"
   },
   "activity": {
     "title": "Activity",

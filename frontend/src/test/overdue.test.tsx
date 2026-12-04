@@ -2,16 +2,17 @@
 // events starting before today, series whose effective start is before today), the viewer's day for timed events,
 // deleted rows left out; shown under the mini month (desktop sidebar, phone date sheet), hidden at zero, moving on at
 // midnight by itself.
+// +++===+++ 2026-12-03 — Hasan Alizada — HAAL-210. Only when the setting `overdue_counter` is on (off by default, D-137).
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { OverdueCounter } from "@/components/calendar/OverdueCounter";
+import { OverdueCount } from "@/components/calendar/OverdueCounter";
 import { addDays, todayIn } from "@/lib/datetime";
 import { overdueCount } from "@/lib/overdue";
 import { localDb } from "@/sync/db";
 
-import { json, me, renderApp, stubApi } from "./fake-api";
+import { json, me, renderApp, settings, stubApi } from "./fake-api";
 import { stubMatchMedia } from "./setup";
 
 const TODAY = "2026-11-10";
@@ -68,7 +69,7 @@ describe("the counter", () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
     vi.setSystemTime(new Date("2026-11-10T22:59:30Z")); // 23:59:30 in Berlin
     const rows = [event("today", { start_date: TODAY, end_date: TODAY })];
-    render(<OverdueCounter rows={rows} viewerTz="Europe/Berlin" />);
+    render(<OverdueCount rows={rows} viewerTz="Europe/Berlin" />);
     expect(screen.queryByText(/overdue/)).not.toBeInTheDocument();
     act(() => {
       vi.advanceTimersByTime(60_000);
@@ -78,7 +79,7 @@ describe("the counter", () => {
 });
 
 describe("in the calendar", { timeout: 15_000 }, () => {
-  async function seed(): Promise<void> {
+  async function seed(counter = true): Promise<void> {
     const today = todayIn(me().time_zone);
     const db = await localDb(me().id);
     await db.items.bulkPut([
@@ -98,10 +99,13 @@ describe("in the calendar", { timeout: 15_000 }, () => {
         title: "Later",
       }),
     ]);
-    stubApi({ "GET /me": () => json(me()) });
+    stubApi({
+      "GET /me": () => json(me()),
+      "GET /me/settings": () => json(settings({ overdue_counter: counter })),
+    });
   }
 
-  it("desktop: under the mini month in the sidebar", async () => {
+  function desktop(): void {
     vi.stubGlobal(
       "matchMedia",
       vi.fn((query: string) => ({
@@ -115,6 +119,20 @@ describe("in the calendar", { timeout: 15_000 }, () => {
         dispatchEvent: vi.fn(),
       })),
     );
+  }
+
+  it("off by default: nothing under the mini month, however many events are past", async () => {
+    desktop();
+    await seed(false);
+    renderApp("/calendar");
+    const sidebar = await screen.findByRole("complementary", { name: "Calendar sidebar" });
+    await within(sidebar).findByRole("grid");
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(within(sidebar).queryByText(/overdue/)).not.toBeInTheDocument();
+  });
+
+  it("desktop: under the mini month in the sidebar", async () => {
+    desktop();
     await seed();
     renderApp("/calendar");
     const sidebar = await screen.findByRole("complementary", { name: "Calendar sidebar" });

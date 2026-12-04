@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { toggleMark } from "@/lib/markdown";
+import { useShortcut } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
 
 import { Markdown } from "./Markdown";
@@ -43,6 +44,10 @@ export function MarkdownEditor({
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>("write");
   const [helpOpen, setHelpOpen] = useState(false);
+  // +++===+++ 2026-11-30 15:42 +04 — Hasan Alizada — HAAL-202. Its keys are listed in "?" while an editor is on screen (handled below).
+  useShortcut({ id: "markdown-bold", keys: ["Mod+B"], group: "editing", label: "shortcuts.bold" });
+  useShortcut({ id: "markdown-italic", keys: ["Mod+I"], group: "editing", label: "shortcuts.italic" });
+  useShortcut({ id: "markdown-tabs", keys: ["Left", "Right"], group: "editing", label: "shortcuts.markdownTabs" });
   const area = useRef<HTMLTextAreaElement>(null);
   // Selection to restore once the new value is on screen (set synchronously, so fast key presses stay in order).
   const pendingSelection = useRef<{ start: number; end: number } | null>(null);

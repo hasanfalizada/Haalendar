@@ -15,6 +15,7 @@ import type { Attachment } from "@/api/generated/types.gen";
 import { runWrite } from "@/api/write";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { useShortcut } from "@/lib/shortcuts";
 import { newStep } from "@/lib/undo";
 import { cn } from "@/lib/utils";
 
@@ -199,6 +200,14 @@ export function AttachmentPreview({
 }) {
   const { t, i18n } = useTranslation();
   const current = index !== null ? attachments[index] : undefined;
+  // +++===+++ 2026-11-30 15:42 +04 — Hasan Alizada — HAAL-202. ← / → of the preview are listed in "?" while it is open.
+  useShortcut({
+    id: "attachment-step",
+    keys: ["Left", "Right"],
+    group: "navigation",
+    label: "shortcuts.imageStep",
+    enabled: current !== undefined && attachments.length > 1,
+  });
   const step = (by: number) => {
     if (index === null || attachments.length === 0) return;
     onIndex((index + by + attachments.length) % attachments.length);

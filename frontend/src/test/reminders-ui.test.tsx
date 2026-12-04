@@ -4,13 +4,15 @@
 // reader's zone, opens its day with the event's card, and one that arrives while the app is open also pops up.
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { notificationKeys } from "@/api/notifications";
+import { settingsQueryKey } from "@/api/settings";
 import { addDays, todayIn } from "@/lib/datetime";
+import { REMINDER_SOUND_URL, resetReminderSound } from "@/lib/reminderSound";
 import { localDb } from "@/sync/db";
 
-import { json, me, noPush, renderApp, stubApi } from "./fake-api";
+import { json, me, noPush, renderApp, settings, stubApi } from "./fake-api";
 import { stubMatchMedia } from "./setup";
 
 const USER = me().id;
@@ -207,6 +209,60 @@ describe("reminder notifications", { timeout: 15_000 }, () => {
     });
     const popped = await screen.findByText("Reminder: Dentist — Today, 11:00–12:00", { selector: "[data-title]" });
     expect(within(popped.closest("li") ?? document.body).getByRole("button", { name: "Open" })).toBeInTheDocument();
+  });
+});
+
+// +++===+++ 2026-12-03 — Hasan Alizada — HAAL-218. The sound of a reminder that comes while the app is open (D-139):
+// once for the reminders that come together, none for those there at the start, none while the setting is off.
+describe("the reminder sound", { timeout: 15_000 }, () => {
+  beforeEach(() => {
+    resetReminderSound();
+  });
+  afterEach(() => {
+    resetReminderSound();
+    vi.unstubAllGlobals();
+  });
+
+  async function arrive(sound: boolean) {
+    const play = vi.fn(() => Promise.resolve());
+    vi.stubGlobal(
+      "Audio",
+      vi.fn(function (this: Record<string, unknown>, src: string) {
+        Object.assign(this, { src, play, pause: vi.fn(), currentTime: 0, muted: false, preload: "" });
+      }),
+    );
+    await seed();
+    let notes = [reminderNote("n1")];
+    stubApi({
+      "GET /me": () => json(me()),
+      "GET /me/settings": () => json(settings({ reminder_sound: sound })),
+      "GET /notifications": () => json({ data: notes, unread_count: notes.length, next_cursor: null }),
+    });
+    const { queryClient } = renderApp(`/calendar?date=${TODAY}`);
+    await screen.findByRole("button", { name: /^Notifications/ });
+    await waitFor(() => {
+      expect(queryClient.getQueryData(settingsQueryKey)).toMatchObject({ reminder_sound: sound });
+    });
+    expect(play).not.toHaveBeenCalled(); // n1 was there when the app started
+    notes = [reminderNote("n2"), reminderNote("n3"), ...notes];
+    await act(async () => {
+      await queryClient.invalidateQueries({ queryKey: notificationKeys.all });
+    });
+    await screen.findAllByText("Reminder: Dentist — Today, 11:00–12:00", { selector: "[data-title]" });
+    return play;
+  }
+
+  it("plays once for the reminders that come together", async () => {
+    const play = await arrive(true);
+    await waitFor(() => {
+      expect(play).toHaveBeenCalledTimes(1);
+    });
+    expect(vi.mocked(Audio)).toHaveBeenCalledWith(REMINDER_SOUND_URL);
+  });
+
+  it("stays quiet while the setting is off", async () => {
+    const play = await arrive(false);
+    expect(play).not.toHaveBeenCalled();
   });
 });
 

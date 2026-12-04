@@ -2,9 +2,9 @@
 
 <!-- Generated from api/openapi.yaml by backend/tests/api_reference.py: do not edit by hand. After a change of the contract, run `cd backend && uv run python -m tests.api_reference`. -->
 
-Haalendar API 1.2.1: Calendar, To-Do and Kanban — self-hosted, multi-user, offline-first. The contract is [`api/openapi.yaml`](../../api/openapi.yaml) (OpenAPI 3.1); this page is written from it, and a test fails when the two differ. How to call the API from a script: [api-usage.md](api-usage.md).
+Haalendar API 1.3.0: Calendar, To-Do and Kanban — self-hosted, multi-user, offline-first. The contract is [`api/openapi.yaml`](../../api/openapi.yaml) (OpenAPI 3.1); this page is written from it, and a test fails when the two differ. How to call the API from a script: [api-usage.md](api-usage.md).
 
-Base path: `/api/v1`, on the address of the installation. 122 operations, 66 of them served by the server; the others are described for completeness and say how their data is reached instead (most through offline sync).
+Base path: `/api/v1`, on the address of the installation. 123 operations, 67 of them served by the server; the others are described for completeness and say how their data is reached instead (most through offline sync).
 
 ## Conventions
 
@@ -29,7 +29,7 @@ Operations marked **Public** need neither.
 ## Operations
 
 - [setup](#tag-setup) — First-run wizard (2)
-- [auth](#tag-auth) — Login, registration, password reset, re-authentication, OIDC (12)
+- [auth](#tag-auth) — Login, registration, password reset, re-authentication, OIDC (13)
 - [account](#tag-account) — Current user, settings, sessions, 2FA, push (18)
 - [admin](#tag-admin) — Account administration (no content access) (8)
 - [calendar](#tag-calendar) — Calendars, events, occurrences (16)
@@ -148,6 +148,20 @@ Revoke the current session; client then wipes local data (ADR-0005)
 | 204 | Done, no body. |  |
 | 401 | Not authenticated or session expired (`session_expired`). | `application/problem+json` [Problem](#schema-problem) |
 | 403 | Authenticated but not allowed (`forbidden`, `csrf_failed`, `reauth_required`). | `application/problem+json` [Problem](#schema-problem) |
+
+### GET /auth/session
+
+<a id="op-getsession"></a>
+
+The current user and CSRF token when signed in, `me` null when not (never 401)
+
+- **Public:** no sign-in needed.
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| 200 | Session state | `application/json` [SessionState](#schema-sessionstate) |
 
 ### POST /auth/register
 
@@ -2868,6 +2882,7 @@ Soft-deleted items and containers the user may restore, newest deletion first; k
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
 | `module` | query | string: `event`, `note`, `card`, `calendar`, `board`, `column`, `attachment` |  |  |
+| `q` | query | string |  | Words the entry's title (an item's title, a container's name, a file's name) contains, each of them, in any order; case does not matter; max length `200` |
 | `cursor` | query | string |  | Opaque cursor from `next_cursor` of the previous page; max length `512` |
 | `limit` | query | integer |  | min `1`, max `200`, default `50` |
 
@@ -2878,6 +2893,7 @@ Soft-deleted items and containers the user may restore, newest deletion first; k
 | 200 | Trash entries | `application/json`, below |
 | 400 | Malformed request. | `application/problem+json` [Problem](#schema-problem) |
 | 401 | Not authenticated or session expired (`session_expired`). | `application/problem+json` [Problem](#schema-problem) |
+| 422 | Body is well-formed but invalid (`validation_failed`); see `errors`. | `application/problem+json` [Problem](#schema-problem) |
 
 Body of `200`:
 
@@ -4186,6 +4202,14 @@ Exactly one form: offset_minutes, or all_day_time with all_day_days_before. Pers
 | `ip_prefix` | string or null |  | Null when the client address was not known |
 | `current` | boolean | yes |  |
 
+### SessionState
+
+<a id="schema-sessionstate"></a>
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `me` | [Me](#schema-me) or null | yes |  |
+
 ### Settings
 
 <a id="schema-settings"></a>
@@ -4206,6 +4230,10 @@ Exactly one form: offset_minutes, or all_day_time with all_day_days_before. Pers
 | `day_order` | string: `time`, `color` | yes | How the calendar views order the events of one day: by time, or by colour as the legacy app (atom calendar.day_order.v2); one choice for all devices; default `time` |
 | `hidden_layers` | array of string: `note_due`, `card_due` | yes | Layers this user hides in the calendar views: due dates of notes, of cards (FR-CAL-24); sorted, no repeats; empty shows both |
 | `day_layout` | string: `list`, `hours` | yes | How the day view shows the events of the day: a list (the legacy day list) or hours (the week grid for one day); one choice for all devices; default `list` |
+| `overdue_counter` | boolean | yes | Whether the calendar shows "N overdue events" (events that started before today) under the mini month; off by default, as past events usually stay without a warning; default `false` |
+| `time_scale` | string: `60`, `30`, `15`, `fit` | yes | The scale of the hour grid of the week and of the day on the hours, as in Outlook: the minutes one row stands for (60 is the most compact, 30 the default), or fit: the whole day in the height of the window; one choice for all devices; default `30` |
+| `color_theme` | string: `teal`, `blue`, `violet`, `pink`, `orange`, `red`, `graphite` | yes | The main colour of the app (buttons, selection, today, links), as the themes of Outlook but colours only; light and dark (`theme`) stay as they are. One choice for all devices; default `teal` |
+| `reminder_sound` | boolean | yes | Whether the web app plays a short sound when a reminder comes while it is open; on by default. Notifications of the system keep the sound of the system; default `true` |
 | `version` | integer | yes |  |
 
 ### SettingsPatch
@@ -4228,6 +4256,10 @@ Exactly one form: offset_minutes, or all_day_time with all_day_days_before. Pers
 | `day_order` | string: `time`, `color` |  |  |
 | `hidden_layers` | array of string: `note_due`, `card_due` |  | The whole list replaces the stored one; max items `2` |
 | `day_layout` | string: `list`, `hours` |  |  |
+| `overdue_counter` | boolean |  |  |
+| `time_scale` | string: `60`, `30`, `15`, `fit` |  |  |
+| `reminder_sound` | boolean |  |  |
+| `color_theme` | string: `teal`, `blue`, `violet`, `pink`, `orange`, `red`, `graphite` |  |  |
 
 ### Share
 

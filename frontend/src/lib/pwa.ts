@@ -4,7 +4,14 @@
 // - installation: the browser's `beforeinstallprompt` is kept so the user menu can offer "Install app" when (and only
 //   when) the browser allows it; iOS has no such event — Help explains "Share → Add to Home Screen" there.
 // Listeners hear changes of the install state.
-import { Workbox } from "workbox-window";
+// +++===+++ 2026-12-04 — Hasan Alizada — HAAL-223 (D-143). On an iPhone the notice came at almost every start with
+// nothing new on the server (the About dialog showed the same version before and after Reload): a waiting worker of
+// the very version running. The app now asks a waiting worker its version (sw-version.js): the same version takes over
+// quietly, without a reload; another one, or no answer within 3 s, is offered with "Reload" as before.
+import { Workbox, type WorkboxLifecycleWaitingEvent } from "workbox-window";
+
+import { APP_VERSION } from "@/lib/about";
+import { GET_VERSION } from "@/pwa-config";
 
 import i18n from "@/i18n";
 import { describeError, log } from "@/lib/log";
@@ -65,13 +72,46 @@ export function listenForInstall(): void {
   });
 }
 
+const VERSION_TIMEOUT_MS = 3_000;
+
+/** The version of a service worker's build; null when it does not answer (built before HAAL-223) or in time. */
+export function workerVersion(
+  worker: ServiceWorker | undefined,
+  timeoutMs = VERSION_TIMEOUT_MS,
+): Promise<string | null> {
+  if (!worker) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    const timer = setTimeout(() => {
+      channel.port1.close();
+      resolve(null);
+    }, timeoutMs);
+    channel.port1.onmessage = (event: MessageEvent<unknown>) => {
+      clearTimeout(timer);
+      channel.port1.close();
+      resolve(typeof event.data === "string" ? event.data : null);
+    };
+    worker.postMessage({ type: GET_VERSION }, [channel.port2]);
+  });
+}
+
 /** Registers the service worker (production only) and offers a waiting new version. */
 export function registerServiceWorker(): void {
   if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
   const workbox = new Workbox("/sw.js");
   let reloading = false;
-  workbox.addEventListener("waiting", () => {
-    log.info("app_update_waiting");
+  workbox.addEventListener("waiting", (event: WorkboxLifecycleWaitingEvent) => {
+    void workerVersion(event.sw).then((version) => {
+      if (version === APP_VERSION) {
+        log.info("app_update_same_version", { version, was_waiting: event.wasWaitingBeforeRegister === true });
+        workbox.messageSkipWaiting();
+        return;
+      }
+      offer(version);
+    });
+  });
+  const offer = (version: string | null) => {
+    log.info("app_update_waiting", { version: version ?? "unknown", running: APP_VERSION });
     notify.update(i18n.t("pwa.updateReady"), {
       label: i18n.t("pwa.reload"),
       run: () => {
@@ -79,7 +119,7 @@ export function registerServiceWorker(): void {
         workbox.messageSkipWaiting();
       },
     });
-  });
+  };
   workbox.addEventListener("controlling", () => {
     if (reloading) window.location.reload();
   });

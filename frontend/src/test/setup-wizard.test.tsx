@@ -39,6 +39,8 @@ function stubBackend(status: Status, adminResponse: () => Response = () => json(
       requests.push(request);
       const path = new URL(request.url).pathname;
       if (path === "/api/v1/setup/status") return json({ ...status, registration_mode: "invite", demo_mode: false });
+      // +++===+++ 2026-11-30 17:30 +04 — Hasan Alizada — HAAL-203. Signed in, as GET /me answered before.
+      if (path === "/api/v1/auth/session") return json({ me: ME });
       if (path === "/api/v1/setup/admin") {
         status.setup_required = false;
         return adminResponse();

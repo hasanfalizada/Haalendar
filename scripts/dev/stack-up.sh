@@ -6,7 +6,7 @@
 # plain http on a host name is not a secure context, so browser APIs the app needs (crypto.randomUUID, service
 # worker) are missing there. Logs, uploads and the session ids live in <repo>/.dev (git-ignored);
 # each process runs in its own session (setsid), so stack-down stops it with all its children.
-# Usage: scripts/dev/stack-up.sh [--demo] [--preview] [--scan]   then open the printed URL; stop with scripts/dev/stack-down.sh
+# Usage: scripts/dev/stack-up.sh [--demo] [--preview] [--scan] [--e2e]   then open the printed URL; stop with scripts/dev/stack-down.sh
 # +++===+++ 2026-10-31 — Hasan Alizada — HAAL-142. --preview also builds the web app for production and serves it with
 # `vite preview` on http://localhost:4173 (same API): the build with the service worker, so the app opens offline
 # after a reload (D-55). The offline end-to-end tests use it.
@@ -18,6 +18,13 @@
 # +++===+++ 2026-11-18 21:00 +04 — Hasan Alizada — HAAL-193. --demo fills the new database with the public demo's
 # made-up accounts and data (dates of the current week; python -m haalendar.demo.local) and makes Mira its
 # administrator, so a live check starts without the first-run setup. Not demo mode: nothing is refused or reset.
+# +++===+++ 2026-12-01 13:31 +04 — Hasan Alizada — HAAL-217. --e2e raises the rate limits for the end-to-end tests (e2e/global-setup.ts), as
+# compose-check.sh does for its run: all tests come from one address, and the faster the run, the closer it came to the
+# budget of .env.example (a run on an idle server got 429 at the 15th test). The limiter is tested in the backend.
+# +++===+++ 2026-12-03 — Hasan Alizada — HAAL-205. Ready only once the API answers on its own port: the wait went
+# through Vite's proxy, which answers 502 while the API is still starting, and curl without -f counts any answer as
+# success (one run printed "api: 000"). An API that does not start within 90 s ends the script with exit 1 and the tail
+# of its log, so the end-to-end setup and CI stop with the reason.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
@@ -28,12 +35,14 @@ export PATH="$HOME/.local/bin:$PATH"
 PREVIEW=0
 SCAN=0
 DEMO=0
+E2E=0
 for arg in "$@"; do
   case "$arg" in
     --preview) PREVIEW=1 ;;
     --scan) SCAN=1 ;;
     --demo) DEMO=1 ;;
-    *) echo "unknown option: $arg (--preview, --scan, --demo)"; exit 2 ;;
+    --e2e) E2E=1 ;;
+    *) echo "unknown option: $arg (--preview, --scan, --demo, --e2e)"; exit 2 ;;
   esac
 done
 DB=haalendar-dev-db
@@ -57,9 +66,11 @@ export HAALENDAR_STORAGE_DIR="$DEV_DIR/storage" HAALENDAR_MAIL_DIR="$DEV_DIR/mai
 export HAALENDAR_BIND_HOST=127.0.0.1 HAALENDAR_PORT="$API_PORT" HAALENDAR_PUBLIC_URL="$URL"
 # The production build on 4173 sends unsafe requests from its own origin (CSRF Origin check).
 export HAALENDAR_EXTRA_ALLOWED_ORIGINS=http://localhost:4173,http://127.0.0.1:4173
-if [ "$SCAN" = 1 ]; then
+if [ "$SCAN" = 1 ] || [ "$E2E" = 1 ]; then
   export HAALENDAR_RATE_LIMIT_PER_MINUTE=100000 HAALENDAR_RATE_LIMIT_BURST=10000
   export HAALENDAR_AUTH_RATE_LIMIT_PER_MINUTE=1000 HAALENDAR_AUTH_RATE_LIMIT_BURST=500
+fi
+if [ "$SCAN" = 1 ]; then
   export HAALENDAR_EXTRA_ALLOWED_HOSTS="${SCAN_HOST:-172.17.0.1}"
 fi
 cd backend
@@ -89,12 +100,20 @@ if [ "$PREVIEW" = 1 ]; then
   VITE_API_TARGET=http://127.0.0.1:$API_PORT start preview.log pnpm exec vite preview --host 127.0.0.1 --port 4173 --strictPort
 fi
 
-for _ in $(seq 1 90); do curl -s -o /dev/null "http://127.0.0.1:5173/api/v1/health/live" && break; sleep 1; done
+# wait_for <seconds> <url>: until the URL answers 2xx (curl -f), or the time is over (exit 1).
+wait_for() { local i; for i in $(seq 1 "$1"); do curl -fs -o /dev/null "$2" && return 0; sleep 1; done; return 1; }
+if ! wait_for 90 "http://127.0.0.1:$API_PORT/api/v1/health/ready"; then
+  echo "API did not start within 90 s (http://127.0.0.1:$API_PORT/api/v1/health/ready), last lines of $DEV_DIR/api.log:"
+  tail -n 20 "$DEV_DIR/api.log"
+  echo "stop the rest with scripts/dev/stack-down.sh"
+  exit 1
+fi
+wait_for 60 "http://127.0.0.1:5173/" || { echo "Vite did not start within 60 s, see $DEV_DIR/vite.log"; exit 1; }
 echo "api:   $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:$API_PORT/api/v1/health/ready)"
 echo "web:   $(curl -s -o /dev/null -w '%{http_code}' http://localhost:5173/)"
 echo "setup: $(curl -s http://127.0.0.1:5173/api/v1/setup/status)"
 if [ "$PREVIEW" = 1 ]; then
-  for _ in $(seq 1 30); do curl -s -o /dev/null "http://127.0.0.1:4173/" && break; sleep 1; done
+  wait_for 30 "http://127.0.0.1:4173/" || { echo "vite preview did not start within 30 s, see $DEV_DIR/preview.log"; exit 1; }
   echo "build: $(curl -s -o /dev/null -w '%{http_code}' http://localhost:4173/)   (production build with the service worker)"
 fi
 [ -n "$DEMO_LINE" ] && echo "$DEMO_LINE"
