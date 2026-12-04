@@ -35,5 +35,24 @@ export const MANIFEST: Partial<ManifestOptions> = {
 // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-218. wav: the reminder sound plays offline too (D-139).
 export const PRECACHE_GLOBS = ["**/*.{js,css,html,svg,png,ico,woff2,webmanifest,wav}"];
 
+// +++===+++ 2026-12-04 — Hasan Alizada — HAAL-223 (D-143). The service worker knows the version of its build: a
+// script imported by it (beside push-sw.js), written by the build, that answers "GET_VERSION" on the port of the message.
+// The app asks a waiting worker, so that a worker of its own version takes over quietly instead of offering "Reload".
+export const SW_VERSION_FILE = "sw-version.js";
+export const GET_VERSION = "GET_VERSION";
+
+export function swVersionScript(version: string): string {
+  return [
+    `// The version of this build of Haalendar, for the app to ask a waiting service worker (HAAL-223).`,
+    `self.HAALENDAR_VERSION = ${JSON.stringify(version)};`,
+    `self.addEventListener("message", (event) => {`,
+    `  if (event.data && event.data.type === ${JSON.stringify(GET_VERSION)} && event.ports[0]) {`,
+    `    event.ports[0].postMessage(self.HAALENDAR_VERSION);`,
+    `  }`,
+    `});`,
+    ``,
+  ].join("\n");
+}
+
 /** Paths the service worker leaves to the network: the API, metrics and health endpoints. */
 export const NETWORK_ONLY_PATHS: RegExp[] = [/^\/api\//, /^\/metrics/, /^\/health/];

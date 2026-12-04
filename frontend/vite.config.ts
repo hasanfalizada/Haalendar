@@ -13,7 +13,7 @@ import { defineConfig, loadEnv } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 import { appVersion } from "./src/app-version";
-import { MANIFEST, NETWORK_ONLY_PATHS, PRECACHE_GLOBS } from "./src/pwa-config";
+import { MANIFEST, NETWORK_ONLY_PATHS, PRECACHE_GLOBS, SW_VERSION_FILE, swVersionScript } from "./src/pwa-config";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
@@ -24,6 +24,7 @@ export default defineConfig(({ mode }) => {
   // +++===+++ 2026-11-11 — Hasan Alizada — HAAL-156. …unless the build names its version (HAALENDAR_VERSION, set in the
   // Dockerfile from the release tag): src/app-version.ts.
   const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf-8")) as { version: string };
+  const version = appVersion(process.env.HAALENDAR_VERSION, pkg.version);
 
   return {
     // +++===+++ 2026-10-15 — Hasan Alizada — HAAL-164. Route code splitting is off under Vitest: tests then do not
@@ -32,6 +33,14 @@ export default defineConfig(({ mode }) => {
       tanstackRouter({ target: "react", autoCodeSplitting: mode !== "test" }),
       react(),
       tailwindcss(),
+      // +++===+++ 2026-12-04 — Hasan Alizada — HAAL-223 (D-143). The version of the build for the service worker.
+      {
+        name: "haalendar-sw-version",
+        apply: "build",
+        generateBundle() {
+          this.emitFile({ type: "asset", fileName: SW_VERSION_FILE, source: swVersionScript(version) });
+        },
+      },
       VitePWA({
         registerType: "prompt",
         injectRegister: false, // registered by src/lib/pwa.ts (workbox-window), only in production
@@ -39,7 +48,7 @@ export default defineConfig(({ mode }) => {
         includeAssets: ["favicon.ico", "apple-touch-icon.png"],
         workbox: {
           // +++===+++ 2026-10-28 — Hasan Alizada — HAAL-091. Web Push handlers (public/push-sw.js).
-          importScripts: ["push-sw.js"],
+          importScripts: ["push-sw.js", SW_VERSION_FILE],
           globPatterns: PRECACHE_GLOBS,
           navigateFallback: "/index.html",
           navigateFallbackDenylist: NETWORK_ONLY_PATHS,
@@ -49,7 +58,7 @@ export default defineConfig(({ mode }) => {
         devOptions: { enabled: false },
       }),
     ],
-    define: { __APP_VERSION__: JSON.stringify(appVersion(process.env.HAALENDAR_VERSION, pkg.version)) },
+    define: { __APP_VERSION__: JSON.stringify(version) },
     resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
     server: {
       port: 5173,
