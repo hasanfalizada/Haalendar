@@ -59,6 +59,7 @@ from haalendar.sharing.api import router as sharing_router
 from haalendar.storage import create_storage
 from haalendar.sync.api import router as sync_router
 from haalendar.trash.api import router as trash_router
+from haalendar.updates.api import router as update_router
 from haalendar.web import install_web_app
 
 log = get_logger(__name__)
@@ -163,6 +164,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(exports_router, prefix=API_PREFIX)
     app.include_router(settings_router, prefix=API_PREFIX)
     app.include_router(notifications_router, prefix=API_PREFIX)
+    app.include_router(update_router, prefix=API_PREFIX)  # +++===+++ 2026-12-04 — Hasan Alizada — HAAL-227
     app.include_router(sync_router, prefix=API_PREFIX)
     app.include_router(ics_router, prefix=API_PREFIX)  # +++===+++ 2026-10-29 — Hasan Alizada — HAAL-095
     app.include_router(boards_router, prefix=API_PREFIX)  # +++===+++ 2026-10-30 — Hasan Alizada — HAAL-119

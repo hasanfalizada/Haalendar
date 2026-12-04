@@ -138,6 +138,11 @@ class Settings(BaseSettings):
     # +++===+++ 2026-11-13 21:58 +04 — Hasan Alizada — HAAL-177. Where security problems are reported (RFC 9116 Contact): a
     # mailto: or https: address; empty = no /.well-known/security.txt (404). Checked at start.
     security_contact: str = ""
+    # +++===+++ 2026-12-04 12:00 +04 — Hasan Alizada — HAAL-227 (D-144). Once a day the worker asks the project's latest
+    # release (GitHub's API, nothing sent but the request itself) and tells the administrators of a newer version. On by
+    # default; off in demo mode. The address can point to a mirror that answers in the same format.
+    update_check: bool = True
+    update_check_url: str = "https://api.github.com/repos/hasanfalizada/Haalendar/releases/latest"
 
     @field_validator("security_contact")
     @classmethod

@@ -4,7 +4,7 @@
 
 Haalendar API 1.3.0: Calendar, To-Do and Kanban — self-hosted, multi-user, offline-first. The contract is [`api/openapi.yaml`](../../api/openapi.yaml) (OpenAPI 3.1); this page is written from it, and a test fails when the two differ. How to call the API from a script: [api-usage.md](api-usage.md).
 
-Base path: `/api/v1`, on the address of the installation. 123 operations, 67 of them served by the server; the others are described for completeness and say how their data is reached instead (most through offline sync).
+Base path: `/api/v1`, on the address of the installation. 126 operations, 70 of them served by the server; the others are described for completeness and say how their data is reached instead (most through offline sync).
 
 ## Conventions
 
@@ -31,7 +31,7 @@ Operations marked **Public** need neither.
 - [setup](#tag-setup) — First-run wizard (2)
 - [auth](#tag-auth) — Login, registration, password reset, re-authentication, OIDC (13)
 - [account](#tag-account) — Current user, settings, sessions, 2FA, push (18)
-- [admin](#tag-admin) — Account administration (no content access) (8)
+- [admin](#tag-admin) — Account administration (no content access) (11)
 - [calendar](#tag-calendar) — Calendars, events, occurrences (16)
 - [todo](#tag-todo) — Notes (5)
 - [kanban](#tag-kanban) — Boards, columns, cards (16)
@@ -1003,6 +1003,63 @@ Turning on require_admin_2fa is refused with 409 while the acting administrator 
 | 412 | `If-Match` does not match the current version (`version_conflict`); body contains the current resource in `current`. | `application/problem+json` [Problem](#schema-problem) |
 | 422 | Body is well-formed but invalid (`validation_failed`); see `errors`. | `application/problem+json` [Problem](#schema-problem) |
 | 428 | `If-Match` header missing. | `application/problem+json` [Problem](#schema-problem) |
+
+### GET /admin/update
+
+<a id="op-admingetupdate"></a>
+
+The update check — the running and the latest version
+
+The worker asks the project's latest release once a day and when it starts (HAALENDAR_UPDATE_CHECK, on by default; off in demo mode). `available` when the latest is newer than the running version; `security` when its notes have a Security section; `dismissed` when this administrator closed the notice of that version (never for a security release).
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| 200 | The stored result | `application/json` [UpdateStatus](#schema-updatestatus) |
+| 401 | Not authenticated or session expired (`session_expired`). | `application/problem+json` [Problem](#schema-problem) |
+| 403 | Authenticated but not allowed (`forbidden`, `csrf_failed`, `reauth_required`). | `application/problem+json` [Problem](#schema-problem) |
+
+### POST /admin/update/check
+
+<a id="op-admincheckupdate"></a>
+
+Check for a new release now
+
+Asks the release server at once, unless the last check is under a minute old (then the stored result). A failed request is not an error of this call: `error` says what went wrong. 409 when the check is turned off.
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| 200 | The result | `application/json` [UpdateStatus](#schema-updatestatus) |
+| 401 | Not authenticated or session expired (`session_expired`). | `application/problem+json` [Problem](#schema-problem) |
+| 403 | Authenticated but not allowed (`forbidden`, `csrf_failed`, `reauth_required`). | `application/problem+json` [Problem](#schema-problem) |
+| 409 | State conflict (`duplicate`, `invalid_state`). | `application/problem+json` [Problem](#schema-problem) |
+
+### PUT /admin/update/dismissed
+
+<a id="op-admindismissupdate"></a>
+
+Close the notice of a version
+
+For this administrator, on every device, until a newer version comes. 409 when the version is not the one on offer, or when the release has security fixes (its notice stays until the upgrade).
+
+**Request body** `application/json`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `version` | string | yes | min length `5`, max length `32`, pattern `^\d{1,4}\.\d{1,4}\.\d{1,4}$` |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| 204 | Done, no body. |  |
+| 401 | Not authenticated or session expired (`session_expired`). | `application/problem+json` [Problem](#schema-problem) |
+| 403 | Authenticated but not allowed (`forbidden`, `csrf_failed`, `reauth_required`). | `application/problem+json` [Problem](#schema-problem) |
+| 409 | State conflict (`duplicate`, `invalid_state`). | `application/problem+json` [Problem](#schema-problem) |
+| 422 | Body is well-formed but invalid (`validation_failed`); see `errors`. | `application/problem+json` [Problem](#schema-problem) |
 
 ## calendar
 
@@ -4029,7 +4086,7 @@ Type: string; min length `15`, max length `128`
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `id` | [Uuid](#schema-uuid) | yes |  |
-| `kind` | string: `reminder`, `share_received`, `share_revoked`, `sync_error`, `assigned`, `comment`, `export_ready` | yes |  |
+| `kind` | string: `reminder`, `share_received`, `share_revoked`, `sync_error`, `assigned`, `comment`, `export_ready`, `update` | yes |  |
 | `item_id` | [Uuid](#schema-uuid) or null |  |  |
 | `payload` | object | yes |  |
 | `created_at` | [Timestamp](#schema-timestamp) | yes |  |
@@ -4323,6 +4380,22 @@ Type: string (date-time)
 | `created_at` | [Timestamp](#schema-timestamp) | yes |  |
 | `updated_at` | [Timestamp](#schema-timestamp) | yes |  |
 | `contents` | object | yes | What was deleted together with it, per type (e.g. {"event": 37}); empty when nothing |
+
+### UpdateStatus
+
+<a id="schema-updatestatus"></a>
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | boolean | yes | HAALENDAR_UPDATE_CHECK, and not demo mode |
+| `current` | string | yes | The running version |
+| `latest` | string or null | yes | The latest release found, null before the first answer |
+| `available` | boolean | yes |  |
+| `security` | boolean | yes |  |
+| `release_url` | string or null | yes | The page of the latest release |
+| `checked_at` | [Timestamp](#schema-timestamp) or null | yes |  |
+| `error` | string or null | yes | Why the last check failed; null when it succeeded |
+| `dismissed` | boolean | yes |  |
 
 ### Uuid
 

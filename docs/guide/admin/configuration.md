@@ -57,6 +57,8 @@ always come as push and in-app notifications, never by mail.
 | Variable | Default | What it does |
 |---|---|---|
 | `HAALENDAR_SECURITY_CONTACT` | — | Where security problems with this installation are reported: one `mailto:` or `https:` address. Served as `/.well-known/security.txt` (RFC 9116); without it there is none |
+| `HAALENDAR_UPDATE_CHECK` | `true` | Once a day (and when the worker starts) ask the project's latest release and tell the administrators of a newer one: a banner above the page and a notification. One GET request with the User-Agent `Haalendar/<version> (update check)`; nothing else about the installation is sent. `false`: no request is ever made. Always off in demo mode |
+| `HAALENDAR_UPDATE_CHECK_URL` | `https://api.github.com/repos/hasanfalizada/Haalendar/releases/latest` | Where the update check asks: an address answering in the format of GitHub's [latest release](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) (`tag_name`, `html_url`, `body`), for example a mirror |
 | `HAALENDAR_EXTRA_ALLOWED_HOSTS` | — | More host names accepted in the `Host` header, comma-separated (the public host and loopback always are) |
 | `HAALENDAR_EXTRA_ALLOWED_ORIGINS` | — | More origins allowed to send changes, comma-separated (the public address always is) |
 | `HAALENDAR_FORWARDED_ALLOW_IPS` | `127.0.0.1` | Addresses or networks of the reverse proxies whose `X-Forwarded-*` headers are trusted. `compose.yaml` sets it to `HAALENDAR_WEB_SUBNET`; for a proxy on another network, set it in `compose.override.yaml` ([install.md](install.md#2-install)) |

@@ -13,8 +13,16 @@ from pydantic import BaseModel, Field, model_validator
 
 from haalendar.security.schemas import ApiModel
 
+# +++===+++ 2026-12-04 — Hasan Alizada — HAAL-227. `update`: a new release, for administrators (D-144).
 Kind = Literal[
-    "reminder", "share_received", "share_revoked", "sync_error", "assigned", "comment", "export_ready"
+    "reminder",
+    "share_received",
+    "share_revoked",
+    "sync_error",
+    "assigned",
+    "comment",
+    "export_ready",
+    "update",
 ]
 
 

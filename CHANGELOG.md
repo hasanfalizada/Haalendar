@@ -18,6 +18,14 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+### Added
+
+- Each installation checks once a day for a new release and tells its administrators: a banner names the new version,
+  links to what changed and to the upgrade steps, and can be closed until the next version; the admin page shows the
+  running and the latest version and has **Check now**. A release with security fixes is marked, and its banner stays
+  until the upgrade. The check sends one request and nothing about the installation; `HAALENDAR_UPDATE_CHECK=false`
+  turns it off.
+
 ### Changed
 
 - The sign-in page opens faster on a slow connection: it no longer loads the code of the app behind it (about a third

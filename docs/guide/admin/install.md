@@ -99,6 +99,11 @@ with its default in [configuration.md](configuration.md); add them to `.env`. Se
    if you use it). `migrate` runs the new migrations before the app and the worker start; they are forward-only.
 3. Check `docker compose ps` and the health endpoint as after the installation.
 
+Administrators learn of a new release in the app: a banner names it with links to its notes and to these steps, and
+the admin page shows the running and the latest version with **Check now**. A release with security fixes is marked
+and its banner stays until the upgrade. The check sends one request a day and nothing about the installation
+(`HAALENDAR_UPDATE_CHECK`, [configuration](configuration.md#security-and-limits)).
+
 Which versions exist and what each one changed: the [changelog](../../../CHANGELOG.md). Name an exact version in
 `HAALENDAR_IMAGE` (`…/haalendar:1.3.0`) rather than `latest`, so that an upgrade happens only when you decide it. A
 major version (2.0.0) may need more than these steps; its release notes then say what.

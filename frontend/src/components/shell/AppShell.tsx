@@ -39,6 +39,7 @@ import { listenToWorker } from "@/lib/push";
 import { startSync } from "@/sync";
 
 import { ConnectionStatus } from "./ConnectionStatus";
+import { UpdateBanner } from "@/components/updates/UpdateBanner";
 import { DemoBanner } from "./DemoBanner";
 import { OfflineBanner } from "./OfflineBanner";
 import { ShortcutsOverlay } from "./ShortcutsOverlay";
@@ -243,6 +244,8 @@ export function AppShell() {
         <DemoBanner onReset={goToSignIn} />
         <OfflineBanner />
         <TimeZoneMismatch />
+        {/* +++===+++ 2026-12-04 12:00 +04 — Hasan Alizada — HAAL-227. A new release, for administrators (D-144). */}
+        <UpdateBanner isAdmin={me?.role === "admin"} />
         <div className="min-h-0 flex-1">
           <Outlet />
         </div>
