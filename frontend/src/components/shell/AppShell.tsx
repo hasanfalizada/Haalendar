@@ -22,7 +22,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { meQuery, meQueryKey } from "@/api/session";
-import { setSessionExpiredHandler } from "@/api/write";
+import { installUnloadGuard, setSessionExpiredHandler } from "@/api/write";
 import { Button } from "@/components/ui/button";
 import {
   NotificationBell,
@@ -48,6 +48,7 @@ import { MODULE_ITEMS, SECONDARY_ITEMS, type NavItem } from "./nav-items";
 import { useModuleShortcuts } from "./useModuleShortcuts";
 import { useUndoShortcuts } from "./useUndoShortcuts";
 import { useUserMenu } from "./useUserMenu";
+import "./appModules";
 
 const LOGO_SRC = "/icon.svg";
 
@@ -85,6 +86,8 @@ function DrawerLink({ item, onNavigate }: { item: NavItem; onNavigate: () => voi
 
 export function AppShell() {
   const { t } = useTranslation();
+  // +++===+++ 2026-12-04 08:00 +04 — Hasan Alizada — HAAL-226. Moved here from App: writes happen inside the app only.
+  useEffect(() => installUnloadGuard(), []);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerFocusMoved = useRef(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);

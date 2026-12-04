@@ -17,10 +17,7 @@ import type { Me } from "./generated/types.gen";
 import { wipeDrafts } from "@/lib/drafts";
 import { cachedProfile, forgetProfile, rememberProfile } from "@/lib/profileCache";
 import { wipeLocalNotifications } from "@/lib/localNotifications";
-import { bindUndoUser } from "@/lib/undo";
-import { disablePush } from "@/lib/push";
 import { describeError, log } from "@/lib/log";
-import { wipeLocalStore } from "@/sync";
 
 export const meQueryKey = ["session", "me"] as const;
 
@@ -86,6 +83,13 @@ export function rememberSession(queryClient: QueryClient, me: Me, csrfToken: str
 // and confirmed first: useSignOut).
 export async function signOut(queryClient: QueryClient): Promise<void> {
   const user = queryClient.getQueryData<Me | null>(meQueryKey)?.id;
+  // +++===+++ 2026-12-04 08:00 +04 — Hasan Alizada — HAAL-226. Push, the local database and undo are loaded when signing
+  // out, not with this module: the sign-in page uses it too and stays light on a slow network.
+  const [{ disablePush }, { wipeLocalStore }, { bindUndoUser }] = await Promise.all([
+    import("@/lib/push"),
+    import("@/sync"),
+    import("@/lib/undo"),
+  ]);
   // +++===+++ 2026-10-28 — Hasan Alizada — HAAL-091. This browser stops receiving the user's reminders (while the
   // session still works); quietly, signing out goes on whatever happens.
   if (user) await disablePush(user, "sign_out").catch(() => undefined);

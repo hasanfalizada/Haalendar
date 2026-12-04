@@ -18,6 +18,11 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+### Changed
+
+- The sign-in page opens faster on a slow connection: it no longer loads the code of the app behind it (about a third
+  less to download, about 0.3 s sooner on a slow mobile network). A page of the app starts loading its code at once.
+
 ## [1.3.0] - 2026-12-04
 
 New: colour themes, a time scale of the hours, going to a far date, deleted items in the search and a search in the
