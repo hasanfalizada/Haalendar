@@ -16,6 +16,8 @@ export interface SearchFilter {
   priorities: Priority[];
   /** Label names, folded. */
   labels: string[];
+  /** +++===+++ 2026-12-03 — Hasan Alizada — HAAL-222. Deleted items too, marked (D-142); not a filter by itself. */
+  deleted: boolean;
 }
 
 export const NO_FILTER: SearchFilter = {
@@ -26,4 +28,5 @@ export const NO_FILTER: SearchFilter = {
   colors: [],
   priorities: [],
   labels: [],
+  deleted: false,
 };

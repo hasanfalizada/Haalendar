@@ -7,6 +7,9 @@
 // - deleted items, events of calendars the views do not show and cards of deleted boards are left out;
 // - the folded text of an item is kept per row object, so typing does not fold every item again.
 // +++===+++ 2026-11-25 09:45 +04 — Hasan Alizada — HAAL-114 (D-123). And the comments of cards, ranked last.
+// +++===+++ 2026-12-03 — Hasan Alizada — HAAL-222 (D-142). On request deleted items too (`deletedOf`): marked, ranked
+// after the live ones of the same score; a note only of its owner (only the owner restores a note, HAAL-145); never
+// those of a hidden or deleted calendar or board, nor a card of a deleted column (the trash restores those, the container first).
 import { fold, queryWords, wordStart } from "./textMatch";
 type Row = Record<string, unknown>;
 
@@ -20,6 +23,8 @@ export interface SearchHit {
   score: number;
   /** Where the words were found besides the title (the first such field), for the line under the title. */
   field: OtherField | null;
+  /** The item is in the trash (only when deleted items were asked for). */
+  deleted: boolean;
 }
 
 export interface SearchInput {
@@ -30,6 +35,10 @@ export interface SearchInput {
   boards: readonly Row[];
   /** The calendar is shown in the views (neither archived nor hidden). */
   calendarShown: (id: unknown) => boolean;
+  /** Deleted items too, of this user (the id: a note only of its owner). */
+  deletedOf?: string | undefined;
+  /** Board columns, so that a card deleted with its column is left out (none given: not checked). */
+  columns?: readonly Row[];
 }
 
 export type SearchResults = Record<SearchModule, SearchHit[]>;
@@ -170,20 +179,28 @@ export function searchItems(input: SearchInput, query: string, limit = 20, filte
   const lists = textsByItem(input.checklistItems, "text");
   const comments = textsByItem(input.comments ?? [], "body");
   const deletedBoards = new Set(input.boards.filter((board) => board.deleted_at).map((board) => String(board.id)));
+  const deletedColumns = new Set(
+    (input.columns ?? []).filter((column) => column.deleted_at).map((column) => String(column.id)),
+  );
+  const restorable = (row: Row): boolean => {
+    if (row.kind === "note") return String(row.owner_id) === input.deletedOf;
+    return row.kind !== "card" || !deletedColumns.has(String(row.column_id));
+  };
   for (const row of input.items) {
     const module = MODULE_OF[text(row.kind)];
-    if (!module || row.deleted_at) continue;
+    const deleted = Boolean(row.deleted_at);
+    if (!module || (deleted && (input.deletedOf === undefined || !restorable(row)))) continue;
     if (module === "calendar" && !input.calendarShown(row.container_id)) continue;
     if (module === "kanban" && deletedBoards.has(String(row.container_id))) continue;
     if (filter && (!filter.modules.has(module) || !filter.keep(row, module))) continue;
     if (byFilterOnly) {
-      results[module].push({ row, module, score: 0, field: null });
+      results[module].push({ row, module, score: 0, field: null, deleted });
       continue;
     }
     const folded = foldedOf(row, lists.get(String(row.id)) ?? "", comments.get(String(row.id)) ?? "");
     if (!words.every((word) => folded.all.includes(word))) continue;
     const found = scoreOf(folded, words);
-    if (found) results[module].push({ row, module, score: found.score, field: found.field });
+    if (found) results[module].push({ row, module, score: found.score, field: found.field, deleted });
   }
   const dayOf = filter?.dayOf;
   const byDay = (a: SearchHit, b: SearchHit) => {
@@ -193,7 +210,13 @@ export function searchItems(input: SearchInput, query: string, limit = 20, filte
   };
   for (const module of Object.keys(results) as SearchModule[]) {
     results[module] = results[module]
-      .sort((a, b) => b.score - a.score || byDay(a, b) || text(a.row.title).localeCompare(text(b.row.title)))
+      .sort(
+        (a, b) =>
+          b.score - a.score ||
+          Number(a.deleted) - Number(b.deleted) ||
+          byDay(a, b) ||
+          text(a.row.title).localeCompare(text(b.row.title)),
+      )
       .slice(0, limit);
   }
   return results;

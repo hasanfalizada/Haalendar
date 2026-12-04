@@ -158,4 +158,19 @@ describe("trash page", () => {
       expect(calls.some((c) => c.path.startsWith("/trash?") && c.path.includes("module=calendar"))).toBe(true);
     });
   });
+
+  // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-222 (D-142). The search field asks the server with the words, a
+  // moment after the typing; nothing found says what was searched for.
+  it("searches the trash by the words of the title", async () => {
+    const calls = stubApi({
+      "GET /me": () => json(ADA),
+      "GET /trash": (call) => json({ data: call.path.includes("q=") ? [] : [entry(1)], next_cursor: null }),
+    });
+    renderApp("/trash");
+    await screen.findByText("Calendar 1");
+    await userEvent.setup().type(screen.getByRole("searchbox", { name: "Search the trash" }), "dentist visit");
+    expect(await screen.findByText("Nothing in the trash matches “dentist visit”.")).toBeInTheDocument();
+    const asked = calls.filter((c) => c.path.startsWith("/trash?") && c.path.includes("q="));
+    expect(asked.map((c) => new URLSearchParams(c.path.split("?")[1]).get("q"))).toEqual(["dentist visit"]);
+  });
 });

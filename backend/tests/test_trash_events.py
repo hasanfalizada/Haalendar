@@ -116,3 +116,36 @@ def test_event_with_its_calendar(people: People) -> None:
 def test_other_item_kinds_do_not_pass_as_events(people: People) -> None:
     ada = people.as_("ada")
     assert _restore(people, ada, "event", str(uuid.uuid7()))["failed"][0]["code"] == "not_found"
+
+
+# +++===+++ 2026-12-03 — Hasan Alizada — HAAL-222 (D-142). A search in the trash: every word in the title, any order,
+# case aside; % and _ are plain characters; with the module and the pages as before.
+def test_the_trash_is_searched_by_the_words_of_the_title(people: People) -> None:
+    ada = people.as_("ada")
+    titles = ("Dentist appointment", "Team lunch", "Lunch with the dentist", "100% done_ok")
+    for title in titles:
+        event = _event(people, ada, title)
+        assert _push(people.api, ada, _m("item", event, "delete"))[0]["status"] == "applied"
+
+    def found(q: str, **params: Any) -> list[str]:
+        response = people.api.get("/api/v1/trash", params={"q": q, **params})
+        assert response.status_code == 200, response.text
+        return sorted(e["title"] for e in response.json()["data"])
+
+    assert found("dentist") == ["Dentist appointment", "Lunch with the dentist"]
+    assert found("LUNCH dent") == ["Lunch with the dentist"]
+    assert found("   ") == sorted(titles)
+    assert found("%") == ["100% done_ok"]
+    assert found("e_d") == []  # unescaped, _ would take the space of "the dentist"
+    assert found("e_o") == ["100% done_ok"]
+    assert found("lunch", module="note") == []
+    first = people.api.get("/api/v1/trash", params={"q": "lunch", "limit": 1}).json()
+    second = people.api.get(
+        "/api/v1/trash", params={"q": "lunch", "limit": 1, "cursor": first["next_cursor"]}
+    ).json()
+    assert sorted(e["title"] for e in first["data"] + second["data"]) == [
+        "Lunch with the dentist",
+        "Team lunch",
+    ]
+    assert second["next_cursor"] is None
+    assert people.api.get("/api/v1/trash", params={"q": "x" * 201}).status_code == 422

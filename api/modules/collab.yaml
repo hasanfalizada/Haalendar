@@ -129,6 +129,11 @@ paths:
       summary: Soft-deleted items and containers the user may restore, newest deletion first; kept forever (FR-X-04)
       parameters:
         - { name: module, in: query, schema: { type: string, enum: [event, note, card, calendar, board, column, attachment] } }
+        # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-222 (D-142). A search in the trash.
+        - name: q
+          in: query
+          description: Words the entry's title (an item's title, a container's name, a file's name) contains, each of them, in any order; case does not matter
+          schema: { type: string, maxLength: 200 }
         - $ref: '../components/common.yaml#/components/parameters/Cursor'
         - $ref: '../components/common.yaml#/components/parameters/Limit'
       responses:
@@ -145,6 +150,7 @@ paths:
                       data: { type: array, items: { $ref: '#/components/schemas/TrashEntry' } }
         '401': { $ref: '../components/common.yaml#/components/responses/Unauthorized' }
         '400': { $ref: '../components/common.yaml#/components/responses/BadRequest' }
+        '422': { $ref: '../components/common.yaml#/components/responses/ValidationFailed' }
   trash_restore:
     post:
       tags: [trash]
