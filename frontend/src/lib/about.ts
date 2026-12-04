@@ -13,6 +13,8 @@ export const LICENSE_URL = `${REPOSITORY_URL}/blob/master/LICENSE`;
 // that the page exists.
 export const DOCS_URL = `${REPOSITORY_URL}/blob/master/docs/guide/user/README.md`;
 export const ISSUES_URL = `${REPOSITORY_URL}/issues`;
+// +++===+++ 2026-12-04 12:00 +04 — Hasan Alizada — HAAL-227. How an operator upgrades (the update notice links it).
+export const UPGRADE_GUIDE_URL = `${REPOSITORY_URL}/blob/master/docs/guide/admin/install.md#3-upgrade`;
 // +++===+++ 2026-11-17 19:52 +04 — Hasan Alizada — HAAL-183. What the public demo keeps about a visitor and its terms,
 // linked from the demo banner; the demo runs a release, so the guide on master matches it.
 export const DEMO_TERMS_URL = `${REPOSITORY_URL}/blob/master/docs/operations/demo.md#privacy`;

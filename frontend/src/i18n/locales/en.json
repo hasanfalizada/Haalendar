@@ -1261,7 +1261,9 @@
     "generic": "You have a new notification.",
     "assigned": "{{by}} assigned you: {{title}} · {{board}}",
     "reminderLate": "Reminder: {{title}} — {{when}} (sent late)",
-    "comment": "{{by}} commented on {{title}} · {{board}}"
+    "comment": "{{by}} commented on {{title}} · {{board}}",
+    "update": "Haalendar {{version}} is available.",
+    "updateSecurity": "Haalendar {{version}} is available, with security fixes."
   },
   "pwa": {
     "updateReady": "A new version of Haalendar is available.",
@@ -1996,5 +1998,24 @@
     },
     "saveFirst": "Save the changes first.",
     "syncing": "It can be converted once it has reached the server."
+  },
+  "update": {
+    "title": "Updates",
+    "running": "This installation runs Haalendar {{current}}.",
+    "available": "Haalendar {{latest}} is available.",
+    "availableSecurity": "Haalendar {{latest}} is available, with security fixes: upgrade soon.",
+    "upToDate": "It is the latest release.",
+    "notYet": "No check has finished yet.",
+    "off": "The update check is turned off (HAALENDAR_UPDATE_CHECK).",
+    "checkedAt": "Checked {{when}}",
+    "error": "The last check failed: {{reason}}",
+    "checkNow": "Check now",
+    "checking": "Checking…",
+    "banner": "Haalendar {{latest}} is available — this installation runs {{current}}.",
+    "bannerSecurity": "Haalendar {{latest}} is available with security fixes — this installation runs {{current}}. Upgrade soon.",
+    "whatChanged": "What changed",
+    "howTo": "How to upgrade",
+    "close": "Close the notice of this version",
+    "closed": "The notice of Haalendar {{latest}} is closed until the next version."
   }
 }

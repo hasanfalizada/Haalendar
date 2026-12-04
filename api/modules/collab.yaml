@@ -457,11 +457,13 @@ components:
       # board_name, by_name.
       # +++===+++ 2026-11-24 17:41 +04 — Hasan Alizada — HAAL-114 (D-123). comment: comment_id, item_id, title, board_id,
       # board_name, by_name (no text of the comment).
+      # +++===+++ 2026-12-04 12:00 +04 — Hasan Alizada — HAAL-227 (D-144). update: version, current, security — for
+      # administrators, once per new release.
       type: object
       required: [id, kind, created_at, payload]
       properties:
         id: { $ref: '../components/common.yaml#/components/schemas/Uuid' }
-        kind: { type: string, enum: [reminder, share_received, share_revoked, sync_error, assigned, comment, export_ready] }
+        kind: { type: string, enum: [reminder, share_received, share_revoked, sync_error, assigned, comment, export_ready, update] }
         item_id: { oneOf: [{ $ref: '../components/common.yaml#/components/schemas/Uuid' }, { type: 'null' }] }
         payload: { type: object }
         created_at: { $ref: '../components/common.yaml#/components/schemas/Timestamp' }

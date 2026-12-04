@@ -59,6 +59,7 @@ docker run -d --name "$DB" -e POSTGRES_USER=haalendar -e POSTGRES_PASSWORD=haale
   -p 127.0.0.1:55434:5432 postgres:18 >/dev/null || { echo "docker run failed"; exit 1; }
 for _ in $(seq 1 60); do docker exec "$DB" pg_isready -U haalendar -q && break; sleep 1; done
 
+CALLER_UPDATE_CHECK=${HAALENDAR_UPDATE_CHECK:-}
 set -a; source .env.example; set +a
 export HAALENDAR_DATABASE_URL=postgresql+psycopg://haalendar_app:haalendar_app@localhost:55434/haalendar
 export HAALENDAR_MIGRATION_DATABASE_URL=postgresql+psycopg://haalendar:haalendar@localhost:55434/haalendar
@@ -66,6 +67,9 @@ export HAALENDAR_STORAGE_DIR="$DEV_DIR/storage" HAALENDAR_MAIL_DIR="$DEV_DIR/mai
 export HAALENDAR_BIND_HOST=127.0.0.1 HAALENDAR_PORT="$API_PORT" HAALENDAR_PUBLIC_URL="$URL"
 # The production build on 4173 sends unsafe requests from its own origin (CSRF Origin check).
 export HAALENDAR_EXTRA_ALLOWED_ORIGINS=http://localhost:4173,http://127.0.0.1:4173
+# HAAL-227: a development stack asks no release server (a newer release would put its banner over every test's page)
+# unless the caller sets HAALENDAR_UPDATE_CHECK=true, with HAALENDAR_UPDATE_CHECK_URL pointing to a local server.
+export HAALENDAR_UPDATE_CHECK="${CALLER_UPDATE_CHECK:-false}"
 if [ "$SCAN" = 1 ] || [ "$E2E" = 1 ]; then
   export HAALENDAR_RATE_LIMIT_PER_MINUTE=100000 HAALENDAR_RATE_LIMIT_BURST=10000
   export HAALENDAR_AUTH_RATE_LIMIT_PER_MINUTE=1000 HAALENDAR_AUTH_RATE_LIMIT_BURST=500

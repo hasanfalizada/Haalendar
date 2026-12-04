@@ -131,10 +131,11 @@ the owner's (finding F7).
 +++===+++ 2026-12-03 — Hasan Alizada — HAAL-222. v2.30: decision D-142 (deleted items in the search, a search in the trash) — approved by owner.
 +++===+++ 2026-12-04 — Hasan Alizada — HAAL-223. v2.31: decision D-143 (the update notice only for a new version) — approved by owner.
 +++===+++ 2026-12-04 — Hasan Alizada — HAAL-226. v2.32: decision D-128 extended (a lighter sign-in page: the shell in its own chunk, app-preload.js) — approved by owner (option A).
++++===+++ 2026-12-04 — Hasan Alizada — HAAL-227. v2.33: decision D-144 (each installation checks for a new release), FR-OPS-05; the constraint on external calls names this one exception — approved by owner.
 
 | Field | Value |
 |---|---|
-| Version | 2.32 |
+| Version | 2.33 |
 | Status | Approved by owner (2026-10-14) |
 | Owner | Hasan Alizada |
 | Baseline | `requirements/legacy-feature-inventory.md` (F-01..F-34) |
@@ -241,7 +242,7 @@ Standalone product; replaces the legacy Haalendar (Angular + PHP + SQLite, singl
 - Only open-source dependencies with licences compatible with the project licence Apache-2.0.
 - No physical deletion of business data (FR-X-01).
 - English UI and documentation for v1.0; code must be i18n-ready.
-- No telemetry or external calls without operator opt-in.
+- No telemetry or external calls without operator opt-in, except the update check (D-144): on by default, one request a day for the project's latest release, which sends nothing but the request itself; one setting turns it off.
 
 ### 2.6 Assumptions and Dependencies
 - Operator provides SMTP for e-mail features; without SMTP, admin can create users and reset passwords manually.
@@ -394,6 +395,7 @@ Rule format: each requirement is testable. "Source" links to legacy features (F-
 | FR-OPS-02 | **Dropped (D-100).** After import, every legacy event appears on exactly the same dates as in the legacy app (verified by automated comparison). | HAAL-130, HAAL-141 |
 | FR-OPS-03 | Demo mode: seeded demo accounts and data; full reset to seed every 30 minutes; visible banner with time until next reset; stricter upload limits. | HAAL-154 |
 | FR-OPS-04 | Backup and restore of database and attachments by documented commands. | HAAL-155 |
+| FR-OPS-05 | Update check (D-144): the installation asks the project's latest release once a day; when it is newer than the running version, its administrators see a banner (what changed, how to upgrade) and get one notification per version. Security releases are marked and their banner cannot be closed. Off with one setting and in demo mode. | HAAL-227 |
 
 ---
 
@@ -424,7 +426,7 @@ Rule format: each requirement is testable. "Source" links to legacy features (F-
 ### 4.4 Compliance and privacy
 - Audit log of all mutations (FR-X-03).
 - Data portability: user JSON export (FR-X-14).
-- No external telemetry by default.
+- No external telemetry by default. The update check (D-144) is not telemetry: it asks for the latest release and sends nothing about the installation but its version in the User-Agent.
 - **Open issue:** "never delete" (FR-X-01) conflicts with the GDPR right to erasure for operators in the EU. Resolution deferred to the later "trash cleanup" decision (owner, 2026-10-14). Accepted by owner as a known open issue for v1.0 (section 9).
 
 ### 4.5 Availability and reliability
@@ -716,6 +718,7 @@ Defined by ADRs and contracts produced in later tasks: stack (HAAL-010), deploym
 | D-141 | A far date without paging (FR-CAL-02, F-01, HAAL-221) | The owner (2026-12-03, board card, item 4): a concrete date must be choosable everywhere, on a desktop and on a phone; the small month only paged month by month. Option A: wherever the small month is (desktop sidebar, tablet overlay, phone date sheet) its month's name is a button that opens the months of a year — ‹ › by year, the shown month marked, a month picked shows it (the selected day stays, as with ‹ ›), Escape closes and gives the focus back. Below it "Go to date": a date field (typed, or the device's own date picker on a phone), Go opens the date and closes the sheet as a picked day does. G puts the focus in that field, opening the sidebar, the overlay or the date sheet first; listed in "?" | FR-CAL-02 |
 | D-142 | Deleted items in the search, a search in the trash (FR-X-04, FR-X-19, HAAL-222) | The owner (2026-12-03, board card, item 5): deleted events should be findable, in the search and in the trash. **Search:** a toggle "Including deleted" at the end of the filters, off by default and not a filter by itself (without words or another filter nothing is listed), cleared by Reset. On, the deleted events, notes and cards that match are listed too (the device keeps them, so offline as well), after the live ones of the same score, the title struck through and marked "Deleted"; left out: a note of someone else (only its owner restores it), anything in a hidden or deleted calendar, of a deleted board or of a deleted column (the trash restores those, the container first). Choosing one restores it as Undo does (the `restore` change through the outbox, with what was deleted with it) and opens it, with "Restored: …". **Trash:** a search field; `GET /trash?q=` (≤ 200 characters) keeps the entries whose title — an item's title, a calendar's, board's or column's name, a file's name — contains every word, in any order, case aside (`%` and `_` are plain characters); with the module and the pages as before; asked a moment after the typing; nothing found says what was searched for | FR-X-04, FR-X-19 |
 | D-143 | The update notice only for a new version (FR-OFF-06, HAAL-223) | The owner (2026-12-03): on his iPhone "A new version of Haalendar is available." came at almost every start, with nothing changed on the server; Reload removed it until the next start, and About showed 1.2.1 before and after — a waiting service worker of the very version running. Not reproduced on an iPhone here (UNVERIFIED which iOS behaviour leaves it waiting), so the fix does not depend on it: the build writes `sw-version.js` (its version, the same as About's), imported by the service worker beside `push-sw.js`, which answers `GET_VERSION` on the port of a message. When a worker waits, the app asks it (3 s at most): the same version as the app's takes over at once without a notice and without a reload (logged `app_update_same_version`); another version, or no answer (a worker built before), is offered with "Reload" as before (logged `app_update_waiting` with both versions). Checked in a browser on the production build: a changed worker of the same version took over quietly, one of another version waited with the notice | FR-OFF-06 |
+| D-144 | Update check (FR-OPS-05, HAAL-227) | The owner (2026-12-04): an installation should tell that a new release is out and that it is time to upgrade. Chosen: **option A** — the server checks, not each browser: the worker asks `HAALENDAR_UPDATE_CHECK_URL` (GitHub's "latest release" of the project; a mirror answering the same format may be named) once a day and when it starts; one GET with the User-Agent `Haalendar/<version> (update check)`, nothing else is sent. **On by default** (`HAALENDAR_UPDATE_CHECK=true`), off in demo mode — the one exception to "no external calls without opt-in" (section 2.5). **Administrators only:** a banner above the page (the new and the running version, "What changed" = the release page, "How to upgrade" = install.md §3) and one notification of kind `update` per new version for each active administrator. The banner is **closed per account** (stored on the server, so on every device) until the next version. A release whose notes have a **Security** section is marked and its banner **cannot be closed** until the upgrade. The admin page shows the running and the latest version, when it was checked, why the last check failed, and **Check now** (at most one request a minute). A failed check changes nothing for users; the last answer is kept. Data: one service row `release_check` (no RLS, never deleted) and `user_settings.update_dismissed`. Users who are not administrators see nothing. |
 
 ### 9.2 Open issues
 | # | Issue | Status |

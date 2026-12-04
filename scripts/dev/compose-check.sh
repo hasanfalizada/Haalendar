@@ -75,6 +75,8 @@ HAALENDAR_RATE_LIMIT_PER_MINUTE=100000
 HAALENDAR_RATE_LIMIT_BURST=10000
 HAALENDAR_AUTH_RATE_LIMIT_PER_MINUTE=1000
 HAALENDAR_AUTH_RATE_LIMIT_BURST=500
+# HAAL-227: the test asks no release server.
+HAALENDAR_UPDATE_CHECK=false
 EOF
 chmod 600 "$DIR/.env"
 # Caddy on loopback only (compose.yaml publishes it on every interface for a real installation).

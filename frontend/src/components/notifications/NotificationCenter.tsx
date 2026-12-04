@@ -13,6 +13,7 @@ import { useNavigate } from "@tanstack/react-router";
 import {
   AlertTriangle,
   Bell,
+  ArrowUpCircle,
   BellRing,
   Download,
   MessageSquare,
@@ -42,6 +43,7 @@ const ICONS: Record<string, LucideIcon> = {
   reminder: BellRing,
   assigned: UserCheck,
   comment: MessageSquare,
+  update: ArrowUpCircle,
 };
 
 function useText() {
@@ -92,6 +94,11 @@ function useText() {
           by,
           title: text("title") || t("notifications.unnamed"),
           board: text("board_name") || t("notifications.unnamed"),
+        });
+      // +++===+++ 2026-12-04 12:00 +04 — Hasan Alizada — HAAL-227. A new release, for administrators (D-144).
+      case "update":
+        return t(p.security === true ? "notifications.updateSecurity" : "notifications.update", {
+          version: text("version"),
         });
       default:
         return t("notifications.generic");
@@ -150,6 +157,12 @@ function NotificationPanel({ onNavigate, showTitle = true }: { onNavigate: () =>
         : item.kind === "sync_error"
           ? "sync"
           : null;
+    // +++===+++ 2026-12-04 12:00 +04 — Hasan Alizada — HAAL-227. A new release opens the admin page.
+    if (item.kind === "update") {
+      onNavigate();
+      void navigate({ to: "/admin" });
+      return;
+    }
     if (hash) {
       onNavigate();
       void navigate({ to: "/settings", hash });

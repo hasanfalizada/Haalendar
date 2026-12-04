@@ -92,6 +92,9 @@ AUDIT_EXEMPT_TABLES = frozenset(
         # push subscriptions (device data, like sessions; structured logs record subscribe / revoke).
         "push_key",
         "push_subscription",
+        # +++===+++ 2026-12-04 — Hasan Alizada — HAAL-227. The last answer of the update check (worker bookkeeping,
+        # D-144); the structured logs record each check.
+        "release_check",
     }
 )
 # +++===+++ 2026-10-21 — Hasan Alizada — HAAL-053. sync_xid (writing transaction) is bookkeeping too; the function is

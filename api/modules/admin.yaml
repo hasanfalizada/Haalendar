@@ -193,6 +193,58 @@ paths:
         '412': { $ref: '../components/common.yaml#/components/responses/PreconditionFailed' }
         '422': { $ref: '../components/common.yaml#/components/responses/ValidationFailed' }
         '428': { $ref: '../components/common.yaml#/components/responses/PreconditionRequired' }
+  # +++===+++ 2026-12-04 12:00 +04 — Hasan Alizada — HAAL-227 (D-144). Each installation checks for a new release.
+  admin_update:
+    get:
+      tags: [admin]
+      operationId: adminGetUpdate
+      summary: The update check — the running and the latest version
+      description: >-
+        The worker asks the project's latest release once a day and when it starts (HAALENDAR_UPDATE_CHECK, on by default;
+        off in demo mode). `available` when the latest is newer than the running version; `security` when its notes have a
+        Security section; `dismissed` when this administrator closed the notice of that version (never for a security
+        release).
+      responses:
+        '200': { description: The stored result, content: { application/json: { schema: { $ref: '#/components/schemas/UpdateStatus' } } } }
+        '401': { $ref: '../components/common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '../components/common.yaml#/components/responses/Forbidden' }
+  admin_update_check:
+    post:
+      tags: [admin]
+      operationId: adminCheckUpdate
+      summary: Check for a new release now
+      description: >-
+        Asks the release server at once, unless the last check is under a minute old (then the stored result). A failed
+        request is not an error of this call: `error` says what went wrong. 409 when the check is turned off.
+      responses:
+        '200': { description: The result, content: { application/json: { schema: { $ref: '#/components/schemas/UpdateStatus' } } } }
+        '401': { $ref: '../components/common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '../components/common.yaml#/components/responses/Forbidden' }
+        '409': { $ref: '../components/common.yaml#/components/responses/Conflict' }
+  admin_update_dismissed:
+    put:
+      tags: [admin]
+      operationId: adminDismissUpdate
+      summary: Close the notice of a version
+      description: >-
+        For this administrator, on every device, until a newer version comes. 409 when the version is not the one on
+        offer, or when the release has security fixes (its notice stays until the upgrade).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [version]
+              properties:
+                version: { type: string, pattern: '^\d{1,4}\.\d{1,4}\.\d{1,4}$', minLength: 5, maxLength: 32 }
+      responses:
+        '204': { $ref: '../components/common.yaml#/components/responses/NoContent' }
+        '401': { $ref: '../components/common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '../components/common.yaml#/components/responses/Forbidden' }
+        '409': { $ref: '../components/common.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components/common.yaml#/components/responses/ValidationFailed' }
   # +++===+++ 2026-10-30 — Hasan Alizada — HAAL-140. The legacy import operations are gone: no importer is built (SRS D-100).
 
   demo_status:
@@ -264,6 +316,19 @@ components:
         last_login_at: { oneOf: [{ $ref: '../components/common.yaml#/components/schemas/Timestamp' }, { type: 'null' }] }
         created_at: { $ref: '../components/common.yaml#/components/schemas/Timestamp' }
         version: { type: integer }
+    UpdateStatus:
+      type: object
+      required: [enabled, current, latest, available, security, release_url, checked_at, error, dismissed]
+      properties:
+        enabled: { type: boolean, description: 'HAALENDAR_UPDATE_CHECK, and not demo mode' }
+        current: { type: string, description: 'The running version' }
+        latest: { type: [string, 'null'], description: 'The latest release found, null before the first answer' }
+        available: { type: boolean }
+        security: { type: boolean }
+        release_url: { type: [string, 'null'], description: 'The page of the latest release' }
+        checked_at: { oneOf: [{ $ref: '../components/common.yaml#/components/schemas/Timestamp' }, { type: 'null' }] }
+        error: { type: [string, 'null'], description: 'Why the last check failed; null when it succeeded' }
+        dismissed: { type: boolean }
     InstanceSettings:
       type: object
       required: [registration_mode, require_admin_2fa, demo_mode, smtp_configured, version]
