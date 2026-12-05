@@ -155,6 +155,23 @@ describe("week view", { timeout: 15_000 }, () => {
     expect(workshop).not.toHaveClass("ring-inset");
   });
 
+  // +++===+++ 2026-12-05 17:30 +04 — Hasan Alizada — HAAL-237. Another period chosen while a card is open (the mini
+  // month, Today) takes the card away with its event: nothing stays dimmed, and the card does not come back.
+  it("closes the card and undims everything when its event leaves the screen", async () => {
+    const { router, user } = await open(`/calendar?date=${DAY}&view=week`);
+    await user.click(await screen.findByRole("button", { name: "Details of Workshop" }));
+    await screen.findByRole("dialog", { name: "Event details" });
+    expect(document.querySelectorAll(".ev-dimmed").length).toBeGreaterThan(0);
+    await router.navigate({ to: "/calendar", search: { date: "2026-11-04", view: "week" } });
+    await screen.findByRole("button", { name: "Details of Next week" });
+    expect(screen.queryByRole("dialog", { name: "Event details" })).not.toBeInTheDocument();
+    expect(document.querySelectorAll(".ev-dimmed")).toHaveLength(0);
+    await router.navigate({ to: "/calendar", search: { date: DAY, view: "week" } });
+    await screen.findByRole("button", { name: "Details of Workshop" });
+    expect(screen.queryByRole("dialog", { name: "Event details" })).not.toBeInTheDocument();
+    expect(document.querySelectorAll(".ev-dimmed")).toHaveLength(0);
+  });
+
   it("draws the current-time line only in today's column", async () => {
     const today = todayIn(me().time_zone);
     await open(`/calendar?date=${today}&view=week`);

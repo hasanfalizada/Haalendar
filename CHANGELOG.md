@@ -38,6 +38,8 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ### Fixed
 
+- The calendar no longer stays dimmed when another day or period is chosen (the mini month, Today) while the
+  details of an event are open: the card closes with its event.
 - The trash works without a connection: it lists what the device keeps and restores it at once; the server gets the
   restore once the connection is back. Attachments and converting an item (event, note, card) still need a
   connection, and now say so instead of failing.
