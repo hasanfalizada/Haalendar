@@ -366,7 +366,8 @@ what the three numbers mean is at the top of the [changelog](CHANGELOG.md).
 2. On it, set the version in `backend/pyproject.toml` (then `uv lock`), `backend/src/haalendar/__init__.py`,
    `frontend/package.json` and `api/openapi.yaml`; `backend/tests/test_health.py` fails while they differ. Add the
    section of the release to `CHANGELOG.md`, and its number to the quick start of the `README.md` and to the
-   installation guide.
+   installation guide. Bring the README's **Roadmap** up to date: the released items leave "Next release", the
+   next one is named, and "Being considered" follows the backlog's *Nice to have*.
 3. Run `scripts/dev/check-all.sh --e2e` and `scripts/dev/compose-check.sh`.
 4. Open a pull request from `release/X.Y.Z` into `master`; when CI is green, merge it with a merge commit.
 5. Tag the merge commit and push the tag: `git tag -a vX.Y.Z -m "Haalendar X.Y.Z" && git push origin vX.Y.Z`. CI

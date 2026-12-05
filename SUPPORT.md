@@ -6,6 +6,8 @@ issue is opened); the same as "Getting help" in the README. -->
 - **Something does not work:** open a [bug report](https://github.com/hasanfalizada/Haalendar/issues/new?template=bug_report.yml)
   with the version (shown under **About Haalendar** in the app), how you run it and the steps that lead to the problem.
   Please leave personal data out of logs and screenshots.
+- **A question:** ask it as a [question](https://github.com/hasanfalizada/Haalendar/issues/new?template=question.yml);
+  the [user guide](docs/guide/user/README.md) and the [admin guide](docs/guide/admin/README.md) may already answer it.
 - **An idea:** open a [feature request](https://github.com/hasanfalizada/Haalendar/issues/new?template=feature_request.yml).
 - **A security problem:** never in a public issue — report it privately as the [security policy](SECURITY.md) says.
 - **Installing and running it:** the [admin guide](docs/guide/admin/README.md) covers reverse proxies, settings,
