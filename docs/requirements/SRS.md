@@ -139,10 +139,11 @@ the owner's (finding F7).
 +++===+++ 2026-12-05 — Hasan Alizada — HAAL-233. v2.38: decision D-149 (the Russian interface: «вы», Календарь / Задачи / Канбан) — approved by owner.
 +++===+++ 2026-12-05 — Hasan Alizada — HAAL-234. v2.39: decision D-150 (the Azerbaijani interface: «siz», Təqvim / Tapşırıqlar / Kanban) — approved by owner.
 +++===+++ 2026-12-05 — Hasan Alizada — HAAL-235. v2.40: decision D-151 (the Turkish interface: «siz», Takvim / Görevler / Kanban) — approved by owner.
++++===+++ 2026-12-05 — Hasan Alizada — v2.41: decision D-152 (no store apps for phones: the installed web app and an ICS subscription link; GitHub Discussions stay off) — approved by owner.
 
 | Field | Value |
 |---|---|
-| Version | 2.40 |
+| Version | 2.41 |
 | Status | Approved by owner (2026-10-14) |
 | Owner | Hasan Alizada |
 | Baseline | `requirements/legacy-feature-inventory.md` (F-01..F-34) |
@@ -171,7 +172,7 @@ In scope for v1.0:
 - On-premises deployment with Docker Compose; public demo instance with periodic reset.
 
 Out of scope for v1.0 (may be added later):
-- Native mobile apps (iOS/Android store apps).
+- Native mobile apps (iOS/Android store apps); confirmed by D-152: phones use the installed web app and an ICS subscription link.
 - Hosted SaaS operated by the project.
 - Physical purge of data (trash keeps everything forever, owner decision 2026-10-14).
 - Gap-analysis items marked v1.1, Later or Reject in `requirements/gap-analysis.md` (approved by owner 2026-10-14).
@@ -734,6 +735,7 @@ Defined by ADRs and contracts produced in later tasks: stack (HAAL-010), deploym
 | D-149 | The Russian interface (D-147, HAAL-233) | The owner (2026-12-05, chat): the user is addressed with «вы»; the modules are named Календарь / Задачи / Канбан. Decided: the interface (`locales/ru.json`, all keys with the four Russian plural forms) and the server's e-mails and reminder pushes (`texts/ru.json`) in Russian, translated by the agent with one glossary (событие, заметка, чек-лист, доска, колонка, карточка, метка, исполнитель, срок, корзина, общий доступ, учётная запись, сеанс, «нет связи»); names (Haalendar, Markdown, ICS…) and keyboard keys stay. Where Russian needs the gender of a person the app does not know (the past tense after a name), the lines are worded without it: activity «Имя — создание карточки», «Владелец: {{name}}». Russian puts 21, 31… in the plural form "one", so a text for exactly one has a key of its own where English showed no number (the repeat rules «Каждый день» / «Каждый 21 день», an agenda of one day). |
 | D-150 | The Azerbaijani interface (D-147, HAAL-234) | The owner (2026-12-05, chat): the user is addressed with «siz». Decided: the interface (`locales/az.json`, Latin script, the two plural forms one / other) and the server's e-mails and reminder pushes (`texts/az.json`) in Azerbaijani, translated by the agent with one glossary (Təqvim / Tapşırıqlar / Kanban; tədbir, qeyd, yoxlama siyahısı, lövhə, sütun, kart, etiket, icraçı, son tarix, zibil qutusu, paylaşım, hesab, sessiya). A placeholder never takes a suffix, as its vowel harmony is unknown: the case ending goes on a fixed word («{{column}} sütununa») or the value follows a colon («Silindi: {{name}}»). Chrome and Edge lack the Azerbaijani date data (they write "2026 M12", "Mon"), so where the browser does not know it the FormatJS Intl implementations (MIT; DateTimeFormat, ListFormat, RelativeTimeFormat) with the Azerbaijani data are loaded with the language and serve it alone (owner, 2026-12-05). |
 | D-151 | The Turkish interface (D-147, HAAL-235) | The owner (2026-12-05, chat): the user is addressed with «siz». Decided: the interface (`locales/tr.json`, plural forms one / other) and the server's e-mails and reminder pushes (`texts/tr.json`) in Turkish, translated by the agent with one glossary (Takvim / Görevler / Kanban; etkinlik, not, kontrol listesi, pano, sütun, kart, etiket, atanan kişi, son tarih, çöp kutusu, paylaşım, hesap, oturum; activity = «işlem geçmişi», as «etkinlik» is the event). As in Azerbaijani (D-150), a placeholder never takes a suffix or an apostrophe. Browsers know the Turkish dates themselves, so no FormatJS data is needed. |
+| D-152 | Phones and questions (2026-12-05) | The owner (2026-12-05, chat and popups). **Phones:** no native store apps — every installation has its own server, so a store app would need a server picker, a second user interface and its offline sync to maintain beside the web app, and the stores' fees and reviews; phones get what makes the installed web app feel native instead: a read-only ICS subscription link to a calendar for the phone's own calendar, widgets and watch (HAAL-240), and app shortcuts, the share target and the icon badge (HAAL-241), both Should, after 1.4.0. **Questions:** GitHub Discussions stay off; questions go to Issues through the "Question" form (HAAL-238, label `question`); Discussions are turned on when questions start to get in the way of bug reports. |
 
 ### 9.2 Open issues
 | # | Issue | Status |
