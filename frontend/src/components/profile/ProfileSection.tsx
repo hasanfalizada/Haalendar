@@ -13,6 +13,7 @@ import { type SubmitEvent, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { removeAvatar, updateProfile } from "@/api/generated/sdk.gen";
+import { isLanguage, LANGUAGES } from "@/i18n/languages";
 import type { Me } from "@/api/generated/types.gen";
 import { avatarProblem, uploadAvatarFile } from "@/api/profile";
 import { meQuery, meQueryKey, rememberSession } from "@/api/session";
@@ -43,17 +44,23 @@ function ProfileForm({ me }: { me: Me }) {
 
   const [name, setName] = useState(me.display_name);
   const [timeZone, setTimeZone] = useState(me.time_zone);
+  // A string, not the narrow `Language`: the comparisons below stay meaningful whatever the list holds.
+  const [locale, setLocale] = useState<string>(me.locale);
   const [nameError, setNameError] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
   const { requestSignOut, signOutDialog } = useSignOut();
   const signingOut = useSigningOut(); // +++===+++ 2026-12-04 — Hasan Alizada — HAAL-228
-  const dirty = name.trim() !== me.display_name || timeZone !== me.time_zone;
+  const dirty = name.trim() !== me.display_name || timeZone !== me.time_zone || locale !== me.locale;
 
   const baseline = useMemo(
-    () => ({ display_name: me.display_name, time_zone: me.time_zone }),
-    [me.display_name, me.time_zone],
+    () => ({ display_name: me.display_name, time_zone: me.time_zone, locale: me.locale }),
+    [me.display_name, me.time_zone, me.locale],
   );
-  const draft = useDraft({ scope: "profile", values: { display_name: name, time_zone: timeZone }, baseline });
+  const draft = useDraft({
+    scope: "profile",
+    values: { display_name: name, time_zone: timeZone, locale },
+    baseline,
+  });
   const guard = useUnsavedGuard({
     dirty,
     hasDraft: true,
@@ -62,6 +69,7 @@ function ProfileForm({ me }: { me: Me }) {
       await draft.discard();
       setName(me.display_name);
       setTimeZone(me.time_zone);
+      setLocale(me.locale);
     },
     scope: form,
     onSave: () => {
@@ -90,6 +98,7 @@ function ProfileForm({ me }: { me: Me }) {
           body: {
             ...(name.trim() !== me.display_name ? { display_name: name.trim() } : {}),
             ...(timeZone !== me.time_zone ? { time_zone: timeZone } : {}),
+            ...(locale !== me.locale && isLanguage(locale) ? { locale } : {}),
           },
         }),
       success: t("profile.saved"),
@@ -162,6 +171,7 @@ function ProfileForm({ me }: { me: Me }) {
           const fields = draft.restore();
           if (fields?.display_name !== undefined) setName(fields.display_name);
           if (fields?.time_zone !== undefined) setTimeZone(fields.time_zone);
+          if (isLanguage(fields?.locale)) setLocale(fields.locale);
         }}
         onDiscard={() => void draft.discard()}
       />
@@ -208,8 +218,19 @@ function ProfileForm({ me }: { me: Me }) {
         <TimeZoneSelect id="profile-tz" label={t("auth.timeZone")} value={timeZone} onChange={setTimeZone} />
         <Field id="profile-locale" label={t("profile.language")} hint={t("profile.languageHint")}>
           {(aria) => (
-            <Select {...aria} value="en" disabled>
-              <option value="en">English</option>
+            <Select
+              {...aria}
+              value={locale}
+              disabled={LANGUAGES.length < 2}
+              onChange={(e) => {
+                if (isLanguage(e.target.value)) setLocale(e.target.value);
+              }}
+            >
+              {LANGUAGES.map((language) => (
+                <option key={language.code} value={language.code} lang={language.code}>
+                  {language.name}
+                </option>
+              ))}
             </Select>
           )}
         </Field>

@@ -28,6 +28,7 @@ from sqlalchemy import func, or_, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from haalendar import texts
 from haalendar.accounts import crypto
 from haalendar.accounts.avatar import process_avatar
 from haalendar.accounts.mailer import Mailer
@@ -153,6 +154,7 @@ async def register(
     display_name: str,
     time_zone: str,
     invite_token: str | None,
+    locale: str | None = None,
 ) -> None:
     """Register an account. Returns nothing on purpose: the HTTP layer always answers 202."""
     email = email.strip()
@@ -183,9 +185,8 @@ async def register(
         log.info("register_existing_email", user_id=str(existing.id))
         await mailer.send(
             existing.email,
-            "Haalendar: registration attempt",
-            "Someone tried to create a Haalendar account with your e-mail address.\n"
-            "If this was you, sign in instead or reset your password. Otherwise you can ignore this message.\n",
+            texts.text(existing.locale, "mail.registration_attempt.subject"),
+            texts.text(existing.locale, "mail.registration_attempt.body"),
         )
         return
 
@@ -195,6 +196,7 @@ async def register(
         password_hash=crypto.hash_password(password),
         display_name=display_name.strip(),
         time_zone=time_zone,
+        locale=texts.language_of(locale),
         role=invite.role if invite is not None and invite.role else "user",
         email_verified_at=now if invite is not None else None,
     )
@@ -238,10 +240,13 @@ async def _send_verification(db: AsyncSession, mailer: Mailer, settings: Setting
     await db.flush()
     await mailer.send(
         user.email,
-        "Haalendar: confirm your e-mail address",
-        f"Hello {user.display_name},\n\nconfirm your e-mail address to finish creating your Haalendar account:\n"
-        f"{settings.public_url.rstrip('/')}/verify-email?token={verify_token}\n\n"
-        "The link is valid for 24 hours. If you did not create an account, ignore this message.\n",
+        texts.text(user.locale, "mail.verify_email.subject"),
+        texts.text(
+            user.locale,
+            "mail.verify_email.body",
+            name=user.display_name,
+            link=f"{settings.public_url.rstrip('/')}/verify-email?token={verify_token}",
+        ),
     )
 
 
@@ -426,11 +431,13 @@ async def _issue_reset_link(
     await db.flush()
     return await mailer.send(
         user.email,
-        "Haalendar: reset your password",
-        f"Hello {user.display_name},\n\nuse this link to set a new password:\n"
-        f"{settings.public_url.rstrip('/')}/reset-password?token={token}\n\n"
-        "The link can be used once and is valid for 1 hour. If you did not request it, ignore this message;\n"
-        "your password stays unchanged.\n",
+        texts.text(user.locale, "mail.password_reset.subject"),
+        texts.text(
+            user.locale,
+            "mail.password_reset.body",
+            name=user.display_name,
+            link=f"{settings.public_url.rstrip('/')}/reset-password?token={token}",
+        ),
     )
 
 
@@ -514,9 +521,8 @@ async def confirm_password_reset(db: AsyncSession, mailer: Mailer, token: str, n
     log.info("password_reset_completed", user_id=str(user.id))
     await mailer.send(
         user.email,
-        "Haalendar: your password was changed",
-        "The password of your Haalendar account was changed and all sessions were signed out.\n"
-        "If this was not you, reset your password immediately and contact your administrator.\n",
+        texts.text(user.locale, "mail.password_reset_done.subject"),
+        texts.text(user.locale, "mail.password_reset_done.body"),
     )
 
 
@@ -544,9 +550,8 @@ async def change_password(
     log.info("password_changed", user_id=str(user.id))
     await mailer.send(
         user.email,
-        "Haalendar: your password was changed",
-        "The password of your Haalendar account was changed; other sessions were signed out.\n"
-        "If this was not you, reset your password immediately and contact your administrator.\n",
+        texts.text(user.locale, "mail.password_changed.subject"),
+        texts.text(user.locale, "mail.password_changed.body"),
     )
 
 
@@ -745,9 +750,8 @@ async def totp_enable(
     log.info("totp_enabled", user_id=str(user.id))
     await mailer.send(
         user.email,
-        "Haalendar: two-factor authentication enabled",
-        "Two-factor authentication was enabled for your Haalendar account.\n"
-        "If this was not you, reset your password immediately and contact your administrator.\n",
+        texts.text(user.locale, "mail.totp_enabled.subject"),
+        texts.text(user.locale, "mail.totp_enabled.body"),
     )
     return codes
 
@@ -785,9 +789,8 @@ async def totp_disable(
     log.info("totp_disabled", user_id=str(user.id))
     await mailer.send(
         user.email,
-        "Haalendar: two-factor authentication disabled",
-        "Two-factor authentication was disabled for your Haalendar account.\n"
-        "If this was not you, reset your password immediately and contact your administrator.\n",
+        texts.text(user.locale, "mail.totp_disabled.subject"),
+        texts.text(user.locale, "mail.totp_disabled.body"),
     )
 
 
@@ -839,6 +842,7 @@ async def create_first_admin(
     setup_token: str | None,
     user_agent: str | None,
     client_ip: str | None,
+    locale: str | None = None,
 ) -> LoginResult:
     if setup_token_required(settings):
         expected = settings.setup_token.get_secret_value() if settings.setup_token else None
@@ -873,6 +877,7 @@ async def create_first_admin(
         password_hash=crypto.hash_password(password),
         display_name=display_name.strip(),
         time_zone=time_zone,
+        locale=texts.language_of(locale),
         role="admin",
         email_verified_at=utcnow(),
     )
@@ -1132,6 +1137,7 @@ async def admin_invite(
             password_hash=crypto.hash_password(one_time),
             display_name=(display_name or email.split("@", 1)[0]).strip()[:80] or "User",
             time_zone=admin.time_zone,
+            locale=admin.locale,
             role=role,
             email_verified_at=now,
             must_change_password=True,
@@ -1176,11 +1182,14 @@ async def admin_invite(
     )
     await mailer.send(
         email,
-        "Haalendar: you are invited",
-        f"Hello,\n\n{admin.display_name} invited you to Haalendar"
-        f"{' as an administrator' if role == 'admin' else ''}.\n"
-        f"Create your account here:\n{settings.public_url.rstrip('/')}/invite?token={token}\n\n"
-        "The link is valid for 7 days and can be used once. If you did not expect this, ignore this message.\n",
+        # The invited person has no profile yet: the invitation speaks the inviting administrator's language.
+        texts.text(admin.locale, "mail.invite.subject"),
+        texts.text(
+            admin.locale,
+            "mail.invite_admin.body" if role == "admin" else "mail.invite.body",
+            admin=admin.display_name,
+            link=f"{settings.public_url.rstrip('/')}/invite?token={token}",
+        ),
     )
     return InviteResult(delivery="email", invite=record)
 
@@ -1225,7 +1234,7 @@ def to_me(user: UserAccount, csrf_token: str | None = None) -> MeOut:
         avatar_url=avatar_url(user),
         role="admin" if user.role == "admin" else "user",
         time_zone=user.time_zone,
-        locale="en",
+        locale=texts.language_of(user.locale),
         totp_enabled=user.totp_enabled_at is not None,
         must_change_password=user.must_change_password,
         csrf_token=csrf_token,
@@ -1240,6 +1249,7 @@ async def update_profile(
     expected_version: int,
     display_name: str | None,
     time_zone: str | None,
+    locale: str | None = None,
 ) -> UserAccount:
     if user.version != expected_version:
         raise ProblemError(
@@ -1271,6 +1281,9 @@ async def update_profile(
             )
         user.time_zone = time_zone
         changed.append("time_zone")
+    if locale is not None and locale != user.locale:
+        user.locale = texts.language_of(locale)
+        changed.append("locale")
     if changed:
         user.version += 1
         log.info("profile_updated", user_id=str(user.id), fields=changed)

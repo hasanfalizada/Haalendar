@@ -13,6 +13,7 @@ from typing import Literal
 from pydantic import BaseModel, EmailStr, Field
 
 from haalendar.security.schemas import ApiModel
+from haalendar.texts import Language
 
 
 class RegistrationIn(ApiModel):
@@ -21,6 +22,9 @@ class RegistrationIn(ApiModel):
     display_name: str = Field(min_length=1, max_length=80)
     time_zone: str = Field(min_length=1, max_length=64)
     invite_token: str | None = Field(default=None, max_length=128)
+    # +++===+++ 2026-12-05 12:00 +04 — Hasan Alizada — HAAL-232 (D-147). The interface language the person signed up
+    # in (the web app sends its current one); absent → English.
+    locale: Language | None = None
 
 
 class TokenIn(ApiModel):
@@ -41,7 +45,7 @@ class MeOut(BaseModel):
     avatar_url: str | None = None
     role: Literal["admin", "user"]
     time_zone: str
-    locale: Literal["en"]
+    locale: Language
     totp_enabled: bool
     must_change_password: bool
     csrf_token: str | None = None
@@ -111,6 +115,7 @@ class SetupAdminIn(ApiModel):
     display_name: str = Field(min_length=1, max_length=80)
     time_zone: str = Field(min_length=1, max_length=64)
     setup_token: str | None = Field(default=None, max_length=256)
+    locale: Language | None = None  # HAAL-232, as in RegistrationIn
 
 
 # +++===+++ 2026-10-15 — Hasan Alizada — HAAL-164. Admin panel: users, invitations, role and status changes.
@@ -189,7 +194,7 @@ class PasswordResetInfoOut(BaseModel):
 class ProfilePatchIn(ApiModel):
     display_name: str | None = Field(default=None, min_length=1, max_length=80)
     time_zone: str | None = Field(default=None, min_length=1, max_length=64)
-    locale: Literal["en"] | None = None
+    locale: Language | None = None
 
 
 # +++===+++ 2026-10-15 — Hasan Alizada — HAAL-171. Verification resend, sessions, recovery codes, instance settings.

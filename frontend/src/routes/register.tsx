@@ -7,6 +7,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { type SubmitEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { currentLanguage } from "@/i18n";
 import { register } from "@/api/generated/sdk.gen";
 import { fieldErrorsOf, isProblem, problemCode } from "@/api/problem";
 import { setupStatusQuery } from "@/api/setup";
@@ -76,7 +77,13 @@ function RegisterPage() {
     setBusy(true);
     try {
       const { error } = await register({
-        body: { email: email.trim(), password, display_name: displayName.trim(), time_zone: timeZone },
+        body: {
+          email: email.trim(),
+          password,
+          display_name: displayName.trim(),
+          time_zone: timeZone,
+          locale: currentLanguage(),
+        },
       });
       if (error !== undefined) {
         log.warn("register_failed", { code: problemCode(error) });

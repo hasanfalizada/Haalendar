@@ -37,6 +37,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from haalendar import texts
 from haalendar.accounts.models import UserAccount
 from haalendar.atoms.time.local_to_utc import local_to_utc
 from haalendar.config import Settings
@@ -320,21 +321,20 @@ def _card_payload(
     }
 
 
-def _clock(value: time, twelve_hours: bool) -> str:
-    if not twelve_hours:
-        return value.strftime("%H:%M")
-    return f"{value.hour % 12 or 12}:{value.minute:02d} {'AM' if value.hour < 12 else 'PM'}"
-
-
 def push_message(
-    payload: dict[str, Any], notification_id: uuid.UUID, owner_tz: str, twelve_hours: bool, now: datetime
+    payload: dict[str, Any],
+    notification_id: uuid.UUID,
+    owner_tz: str,
+    twelve_hours: bool,
+    now: datetime,
+    language: str | None = None,
 ) -> dict[str, Any]:
-    """The system notification of a fired reminder, in the owner's zone (English, like the server's e-mails)."""
+    """The system notification of a fired reminder, in the owner's zone and language (D-147)."""
     zone = ZoneInfo(owner_tz)
     if payload.get("kind") == "note":
-        return _note_push(payload, notification_id, zone, twelve_hours, now)
+        return _note_push(payload, notification_id, zone, twelve_hours, now, language)
     if payload.get("kind") == "card":
-        return _card_push(payload, notification_id, zone, twelve_hours, now)
+        return _card_push(payload, notification_id, zone, twelve_hours, now, language)
     occurrence = date.fromisoformat(str(payload["occurrence_date"]))
     times = ""
     day = occurrence
@@ -345,23 +345,16 @@ def push_message(
         end = start + timedelta(minutes=int(payload["length_minutes"]))
         local_start, local_end = start.astimezone(zone), end.astimezone(zone)
         day = local_start.date()
-        times = _clock(local_start.time(), twelve_hours)
+        times = texts.clock(language, local_start.time(), twelve_hours)
         if end > start:
-            times += "\u2013" + _clock(local_end.time(), twelve_hours)  # en dash
-    today = now.astimezone(zone).date()
-    when = (
-        "Today"
-        if day == today
-        else "Tomorrow"
-        if day == today + timedelta(days=1)
-        else day.strftime("%a, %b %-d")
-    )
+            times += "\u2013" + texts.clock(language, local_end.time(), twelve_hours)  # en dash
+    when = _when(day, now.astimezone(zone).date(), language)
     body = ", ".join(part for part in (when, times) if part)
     if payload.get("location"):
         body += f" · {payload['location']}"
     return {
         "type": "reminder",
-        "title": f"Reminder: {payload['title'] or '(No title)'}",
+        "title": _title(payload, language, "push.untitled"),
         "body": body,
         "url": f"/calendar?date={day.isoformat()}&view=day&event={payload['item_id']}",
         "tag": f"reminder:{payload['reminder_id']}:{payload['occurrence_date']}",
@@ -369,25 +362,34 @@ def push_message(
     }
 
 
-def _when(day: date, today: date) -> str:
-    return (
-        "Today"
-        if day == today
-        else "Tomorrow"
-        if day == today + timedelta(days=1)
-        else day.strftime("%a, %b %-d")
+def _title(payload: dict[str, Any], language: str | None, untitled: str) -> str:
+    return texts.text(
+        language, "push.reminder.title", title=payload["title"] or texts.text(language, untitled)
     )
 
 
+def _when(day: date, today: date, language: str | None) -> str:
+    if day == today:
+        return texts.text(language, "push.today")
+    if day == today + timedelta(days=1):
+        return texts.text(language, "push.tomorrow")
+    return texts.short_day(language, day)
+
+
 def _note_push(
-    payload: dict[str, Any], notification_id: uuid.UUID, zone: ZoneInfo, twelve_hours: bool, now: datetime
+    payload: dict[str, Any],
+    notification_id: uuid.UUID,
+    zone: ZoneInfo,
+    twelve_hours: bool,
+    now: datetime,
+    language: str | None,
 ) -> dict[str, Any]:
     fire_at = datetime.fromisoformat(str(payload["fire_at"])).astimezone(zone)
-    body = f"{_when(fire_at.date(), now.astimezone(zone).date())}, {_clock(fire_at.time(), twelve_hours)}"
+    when = _when(fire_at.date(), now.astimezone(zone).date(), language)
     return {
         "type": "reminder",
-        "title": f"Reminder: {payload['title'] or 'Untitled note'}",
-        "body": body,
+        "title": _title(payload, language, "push.untitled_note"),
+        "body": f"{when}, {texts.clock(language, fire_at.time(), twelve_hours)}",
         "url": f"/todo?note={payload['item_id']}",
         "tag": f"reminder:{payload['reminder_id']}:{payload['fire_at']}",
         "notification_id": str(notification_id),
@@ -395,7 +397,12 @@ def _note_push(
 
 
 def _card_push(
-    payload: dict[str, Any], notification_id: uuid.UUID, zone: ZoneInfo, twelve_hours: bool, now: datetime
+    payload: dict[str, Any],
+    notification_id: uuid.UUID,
+    zone: ZoneInfo,
+    twelve_hours: bool,
+    now: datetime,
+    language: str | None,
 ) -> dict[str, Any]:
     """ "Reminder: Plan release" / "Tomorrow, 09:30 · Revamp" — the due date (and time) in the owner's zone."""
     day = date.fromisoformat(str(payload["due_date"]))
@@ -403,11 +410,11 @@ def _card_push(
     if payload.get("due_time"):
         due = local_to_utc(day, time.fromisoformat(str(payload["due_time"])), str(payload["tzid"])).utc
         local = due.astimezone(zone)
-        day, clock = local.date(), _clock(local.time(), twelve_hours)
-    when = ", ".join(part for part in (_when(day, now.astimezone(zone).date()), clock) if part)
+        day, clock = local.date(), texts.clock(language, local.time(), twelve_hours)
+    when = ", ".join(part for part in (_when(day, now.astimezone(zone).date(), language), clock) if part)
     return {
         "type": "reminder",
-        "title": f"Reminder: {payload['title'] or '(No title)'}",
+        "title": _title(payload, language, "push.untitled"),
         "body": f"{when} · {payload['board_name']}",
         "url": f"/kanban/{payload['board_id']}?card={payload['item_id']}",
         "tag": f"reminder:{payload['reminder_id']}:{payload['due_date']}",
@@ -477,7 +484,7 @@ async def _handle_card(
         if not late:
             prefs = await db.get(UserSettings, reminder.owner_id)
             twelve = prefs is not None and prefs.time_format == "12h"
-            message = push_message(payload, note.id, owner.time_zone, twelve, now)
+            message = push_message(payload, note.id, owner.time_zone, twelve, now, owner.locale)
         schedule.last_occurrence, schedule.last_fired_at = card.due_date, now
         schedule.next_fire_at, schedule.next_occurrence = None, None
         outcome = "fired_late" if late else "fired"
@@ -514,7 +521,7 @@ async def _handle_note(
         if not late:
             prefs = await db.get(UserSettings, reminder.owner_id)
             twelve = prefs is not None and prefs.time_format == "12h"
-            message = push_message(payload, note.id, owner.time_zone, twelve, now)
+            message = push_message(payload, note.id, owner.time_zone, twelve, now, owner.locale)
         schedule.last_fired_at = now
         outcome = "fired_late" if late else "fired"
         schedule.next_fire_at = None
@@ -582,7 +589,7 @@ async def handle_with_push(
         if not late:
             prefs = await db.get(UserSettings, reminder.owner_id)
             twelve = prefs is not None and prefs.time_format == "12h"
-            message = push_message(payload, note.id, owner.time_zone, twelve, now)
+            message = push_message(payload, note.id, owner.time_zone, twelve, now, owner.locale)
         schedule.last_occurrence, schedule.last_fired_at = occurrence, now
         outcome = "fired_late" if late else "fired"
         following = next_fire(

@@ -2,6 +2,8 @@
 // pages (outside the app shell).
 import type { ReactNode, SubmitEvent } from "react";
 
+import { LanguageSwitch } from "./LanguageSwitch";
+
 interface AuthCardProps {
   title: string;
   intro?: ReactNode;
@@ -30,7 +32,7 @@ export function AuthCard({ title, intro, error, onSubmit, children }: AuthCardPr
   );
   const cardClass = "flex w-full max-w-md flex-col gap-4 rounded-md border border-line bg-bg p-6 shadow-sm";
   return (
-    <main className="grid min-h-dvh place-items-center bg-surface p-4">
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-surface p-4">
       {onSubmit ? (
         <form onSubmit={onSubmit} noValidate className={cardClass} aria-labelledby="auth-title">
           {body}
@@ -40,6 +42,7 @@ export function AuthCard({ title, intro, error, onSubmit, children }: AuthCardPr
           {body}
         </section>
       )}
+      <LanguageSwitch />
     </main>
   );
 }

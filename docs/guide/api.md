@@ -91,6 +91,7 @@ Create the first admin (only while setup is required) and sign in — FR-ACC-05
 | `password` | [NewPassword](#schema-newpassword) | yes |  |
 | `display_name` | string | yes | min length `1`, max length `80` |
 | `time_zone` | [TimeZone](#schema-timezone) | yes |  |
+| `locale` | [Locale](#schema-locale) |  | The interface language at sign-up; English when absent (HAAL-232) |
 | `setup_token` | string |  | Required when setup_token_required; max length `256` |
 
 **Responses**
@@ -179,6 +180,7 @@ Register with an invite token (invite mode) or freely (open mode); sends verific
 | `password` | [NewPassword](#schema-newpassword) | yes |  |
 | `display_name` | string | yes | min length `1`, max length `80` |
 | `time_zone` | [TimeZone](#schema-timezone) | yes |  |
+| `locale` | [Locale](#schema-locale) |  | The interface language at sign-up; English when absent (HAAL-232) |
 | `invite_token` | string |  | max length `128` |
 
 **Responses**
@@ -3938,6 +3940,14 @@ Wall-clock time HH:MM.
 
 Type: string; pattern `^([01]\d|2[0-3]):[0-5]\d$`
 
+### Locale
+
+<a id="schema-locale"></a>
+
+Interface language of the account (ISO 639-1); the server's e-mails and reminder pushes use it too.
+
+Type: string: `en`
+
 ### LoginResult
 
 <a id="schema-loginresult"></a>
@@ -3967,7 +3977,7 @@ Type: string; max length `100000`
 | `avatar_url` | string (uri-reference) or null |  | Versioned URL of the avatar image, null without avatar |
 | `role` | string: `admin`, `user` | yes |  |
 | `time_zone` | [TimeZone](#schema-timezone) | yes |  |
-| `locale` | string: `en` | yes |  |
+| `locale` | [Locale](#schema-locale) | yes |  |
 | `totp_enabled` | boolean | yes |  |
 | `must_change_password` | boolean |  |  |
 | `csrf_token` | string or null |  | Set on GET /me and the account writes that return the user; null in the login answer, which carries it beside the user |
@@ -4174,7 +4184,7 @@ RFC 9457 Problem Details. `type` is a relative URI resolved against the instance
 |---|---|---|---|
 | `display_name` | string |  | min length `1`, max length `80` |
 | `time_zone` | [TimeZone](#schema-timezone) |  |  |
-| `locale` | string: `en` |  |  |
+| `locale` | [Locale](#schema-locale) |  |  |
 
 ### RecurrenceException
 
@@ -4197,6 +4207,7 @@ RFC 9457 Problem Details. `type` is a relative URI resolved against the instance
 | `password` | [NewPassword](#schema-newpassword) | yes |  |
 | `display_name` | string | yes | min length `1`, max length `80` |
 | `time_zone` | [TimeZone](#schema-timezone) | yes |  |
+| `locale` | [Locale](#schema-locale) |  | The interface language at sign-up; English when absent (HAAL-232) |
 
 ### Reminder
 
