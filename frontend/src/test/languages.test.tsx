@@ -65,6 +65,15 @@ describe("interface language", { timeout: 15_000 }, () => {
     expect(document.documentElement.lang).toBe("az");
   });
 
+  it("speaks Turkish, loaded on demand (HAAL-235)", async () => {
+    stubApi({ "GET /me": () => problem(401, "session_expired") });
+    renderApp("/login");
+    await userEvent.setup().selectOptions(await screen.findByRole("combobox", { name: "Language" }), "tr");
+    expect(await screen.findByRole("heading", { name: "Haalendar'da oturum açın" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Dil" })).toHaveValue("tr");
+    expect(document.documentElement.lang).toBe("tr");
+  });
+
   it("follows the profile's language once signed in", async () => {
     stubApi({ "GET /me": () => json(me({ locale: XX })) });
     renderApp("/settings");

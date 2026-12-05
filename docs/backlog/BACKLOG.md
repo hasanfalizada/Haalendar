@@ -25,7 +25,6 @@ before the numbered releases: release 1.1.0 (HAAL-194) shipped without these tas
 
 | ID | Epic | Task | Priority | Depends on | Refs | Status | Owner | Source |
 |---|---|---|---|---|---|---|---|---|
-| HAAL-235 | E02 Cross-cutting | Languages: Turkish — the interface and the e-mails | Should | HAAL-232 | SRS 4.10 | To do | agent | owner, 2026-12-05 (chat: languages Russian, Azerbaijani, Turkish and the mechanism; the browser before sign-in, the profile after; the interface and e-mails, guides stay English; completeness checked in CI; the agent translates) |
 
 ## Nice to have
 
@@ -44,6 +43,7 @@ ideas kept for the future; none is taken until the owner moves it to the open ta
 | # | Found | What | Evidence |
 |---|---|---|---|
 | P30 | agent, 2026-12-05, during HAAL-236 | The component test "two quick clicks end on the last state" (calendar list) sometimes fails under a high machine load: it waits for the second settings save with the default `waitFor` limit of 1 s; alone it passes 5 of 5 | `frontend/src/test/calendars.test.tsx:204`; full check of HAAL-236 (load average about 15): "expected [ Array(1) ] to have a length of 2 but got 1"; the rerun of the frontend step passed |
+| P31 | agent, 2026-12-05, during HAAL-237 and HAAL-235 | The e2e performance test "the calendar opened again on the slow network" fails its INP limit of 200 ms under load on the development server (264 ms and 272 ms in two full runs, while the other e2e tests ran or the network changed) and passes in quiet runs (88–96 ms); a flaky limit hides real regressions. Options: measure INP as the median of several interactions, or run the performance project alone after the other tests. Evidence: check-all logs of 2026-12-05. |
 | P1 | 2026-11-12, HAAL-174 | The end-to-end job in CI sometimes fails on a cold start: the first page does not open within the 120 s of `e2e/global-setup.ts` (`FIRST_PAGE_MS`); a re-run passes | run 43070372863 attempt 1, run 43484572880 attempt 1, both failed at about 2 min 40 s; run 43745949853 attempt 1 (PR #56), the compose check on arm64 failed at "signing in after the restore", attempt 2 passed; run 44109054249 attempt 1 (PR #60), the same step failed on amd64, while the compose check of the same commit passed on a development server; run 44150549789 attempt 1 (development after PR #62), the same step failed on arm64 — the fourth case; owner, 2026-11-13: later |
 | P2 | 2026-11-12, HAAL-174 | The end-to-end job could name its failure in an annotation, so the cause is seen without the job log | the job log is readable only when signed in; the failures of P1 had no annotation |
 | P3 | 2026-11-12, HAAL-177 | `SECURITY.md` has no safe harbour statement for good-faith research (legal text: requires verification by a licensed professional) | `SECURITY.md` |
@@ -266,4 +266,5 @@ Evidence is the commit that names the task (the latest one when several do). Tas
 | HAAL-236 | 2026-12-05 | d0b015b | feat(web): pasting lines into a checklist makes one item per line — D-148 (owner, 2026-12-05, chat, Must: as in Trello and Google Keep); notes and cards; list marks left out, `[x]` checked; at most 200 items |
 | HAAL-233 | 2026-12-05 | 235d720 | feat: the Russian interface, e-mails and reminders — D-149 (owner, 2026-12-05, chat: «вы»; Календарь / Задачи / Канбан); an interval of 1 and an agenda of one day get keys of their own |
 | HAAL-237 | 2026-12-05 | ecbb5e6 | fix: a details card closes when its event leaves the screen (another day or period, a hidden calendar, an event deleted elsewhere), so nothing stays dimmed — owner's bug of 2026-12-05, Must; option «закрывать, если событие не видно» (owner, 2026-12-05) |
-| HAAL-234 | 2026-12-05 | — | feat: the Azerbaijani interface, e-mails and reminders — D-150 (owner, 2026-12-05: «siz»; FormatJS dates where Chrome and Edge lack them) |
+| HAAL-234 | 2026-12-05 | ccda0bd | feat: the Azerbaijani interface, e-mails and reminders — D-150 (owner, 2026-12-05: «siz»; FormatJS dates where Chrome and Edge lack them) |
+| HAAL-235 | 2026-12-05 | — | feat: the Turkish interface, e-mails and reminders — D-151 (owner, 2026-12-05: «siz»); the browsers know Turkish dates |
