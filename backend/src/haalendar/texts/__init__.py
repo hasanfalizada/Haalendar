@@ -16,7 +16,7 @@ from functools import cache
 from pathlib import Path
 from typing import Literal, get_args
 
-Language = Literal["en"]
+Language = Literal["en", "ru"]
 LANGUAGES: tuple[str, ...] = get_args(Language)
 DEFAULT: Language = "en"
 CATALOGS = Path(__file__).parent

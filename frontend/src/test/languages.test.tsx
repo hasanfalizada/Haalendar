@@ -47,6 +47,15 @@ describe("interface language", { timeout: 15_000 }, () => {
     expect(localStorage.getItem("haalendar.language")).toBe("xx");
   });
 
+  it("speaks Russian, loaded on demand (HAAL-233)", async () => {
+    stubApi({ "GET /me": () => problem(401, "session_expired") });
+    renderApp("/login");
+    await userEvent.setup().selectOptions(await screen.findByRole("combobox", { name: "Language" }), "ru");
+    expect(await screen.findByRole("heading", { name: "Вход в Haalendar" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Язык" })).toHaveValue("ru");
+    expect(document.documentElement.lang).toBe("ru");
+  });
+
   it("follows the profile's language once signed in", async () => {
     stubApi({ "GET /me": () => json(me({ locale: XX })) });
     renderApp("/settings");
