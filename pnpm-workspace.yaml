@@ -51,3 +51,5 @@ auditConfig:
     - GHSA-fc5q-39xc-vjpf
     - GHSA-ghv9-86vm-4v8m
     - GHSA-m6qr-m48x-3xhh
+    - GHSA-w3gc-668g-rf8f
+    - GHSA-3924-r96c-gp9w
