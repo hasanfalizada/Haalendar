@@ -267,4 +267,5 @@ Evidence is the commit that names the task (the latest one when several do). Tas
 | HAAL-233 | 2026-12-05 | 235d720 | feat: the Russian interface, e-mails and reminders — D-149 (owner, 2026-12-05, chat: «вы»; Календарь / Задачи / Канбан); an interval of 1 and an agenda of one day get keys of their own |
 | HAAL-237 | 2026-12-05 | ecbb5e6 | fix: a details card closes when its event leaves the screen (another day or period, a hidden calendar, an event deleted elsewhere), so nothing stays dimmed — owner's bug of 2026-12-05, Must; option «закрывать, если событие не видно» (owner, 2026-12-05) |
 | HAAL-234 | 2026-12-05 | ccda0bd | feat: the Azerbaijani interface, e-mails and reminders — D-150 (owner, 2026-12-05: «siz»; FormatJS dates where Chrome and Edge lack them) |
-| HAAL-235 | 2026-12-05 | — | feat: the Turkish interface, e-mails and reminders — D-151 (owner, 2026-12-05: «siz»); the browsers know Turkish dates |
+| HAAL-235 | 2026-12-05 | 34e32ee | feat: the Turkish interface, e-mails and reminders — D-151 (owner, 2026-12-05: «siz»); the browsers know Turkish dates |
+| HAAL-238 | 2026-12-05 | — | docs: a "Question" issue form and its line in the README's "Getting help" and `SUPPORT.md` — owner, 2026-12-05 (chat, popup «Шаблон «Вопрос»»), after asking whether the Support section exists (it does since HAAL-178) |
