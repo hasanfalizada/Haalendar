@@ -20,6 +20,8 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ### Added
 
+- Pasting several lines into a checklist item makes one item per line, in notes and in cards, as in Trello and
+  Google Keep; list marks are left out, and `[x]` lines come in checked.
 - The interface can speak several languages: before sign-in the browser's (or the one chosen under the sign-in
   card), after sign-in the language of your profile (Settings → Profile), which the e-mails and reminders use too.
   English for now; Russian, Azerbaijani and Turkish follow. The API accepts `locale` at sign-up.

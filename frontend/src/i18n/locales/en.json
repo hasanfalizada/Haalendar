@@ -1550,7 +1550,9 @@
       "moreChecked_other": "+ {{count}} checked items",
       "progress": "{{checked}} of {{total}} done",
       "moveKeys": "Move the checklist item in the focused field",
-      "moved": "“{{item}}” moved to place {{position}} of {{total}}"
+      "moved": "“{{item}}” moved to place {{position}} of {{total}}",
+      "pasteFull_one": "{{count}} line was not added: a checklist holds at most {{max}} items.",
+      "pasteFull_other": "{{count}} lines were not added: a checklist holds at most {{max}} items."
     },
     "reminders": {
       "title": "Reminders",
