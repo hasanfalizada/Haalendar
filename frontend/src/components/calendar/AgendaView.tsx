@@ -75,7 +75,11 @@ export function AgendaList({ user, days, rows, duesOn, viewerTz, today, anchor, 
           <div className="grid size-12 place-items-center rounded-md bg-primary-tint text-primary">
             <CalendarDays className="size-6" aria-hidden />
           </div>
-          <h2 className="text-[15px] font-semibold">{t("calendar.agenda.emptyTitle", { count: days.length })}</h2>
+          <h2 className="text-[15px] font-semibold">
+            {days.length === 1
+              ? t("calendar.agenda.emptyTitleDay")
+              : t("calendar.agenda.emptyTitle", { count: days.length })}
+          </h2>
           <p className="text-muted">{t("calendar.agenda.emptyBody")}</p>
         </div>
       </div>

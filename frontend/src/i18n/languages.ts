@@ -8,15 +8,20 @@ import type en from "./locales/en.json";
 export type Resources = typeof en;
 
 /** The codes of the interface languages (the contract's `Locale`). */
-export type Language = "en";
+export type Language = "en" | "ru";
 
 /** Each language named in itself, as a language switch lists it. */
-export const LANGUAGES: readonly { code: Language; name: string }[] = [{ code: "en", name: "English" }];
+export const LANGUAGES: readonly { code: Language; name: string }[] = [
+  { code: "en", name: "English" },
+  { code: "ru", name: "Русский" },
+];
 
 export const DEFAULT_LANGUAGE: Language = "en";
 
 /** The languages outside the main bundle. */
-export const LOADERS: Partial<Record<Language, () => Promise<{ default: unknown }>>> = {};
+export const LOADERS: Partial<Record<Language, () => Promise<{ default: unknown }>>> = {
+  ru: () => import("./locales/ru.json"),
+};
 
 const DEVICE_KEY = "haalendar.language";
 

@@ -180,11 +180,13 @@ export function weekdayLabel(index: number, locale: string, width: "long" | "sho
 }
 
 /** "Every 2 weeks on Mon and Wed, until Dec 31, 2026", "Every month on the last Friday", "Every year on October 28". */
+// +++===+++ 2026-12-05 16:00 +04 — Hasan Alizada — HAAL-233. An interval of 1 has keys of its own ("Every day"): the
+// plural forms serve only intervals of 2 and more, as Russian puts 21 and 31 in the "one" form ("каждый 21 день").
 export function describeSpec(spec: RepeatSpec, start: string, locale: string = i18n.language): string {
   const t = i18n.t.bind(i18n);
   const count = spec.interval;
   let rule: string;
-  if (spec.freq === "daily") rule = t("repeat.daily", { count });
+  if (spec.freq === "daily") rule = count === 1 ? t("repeat.dailyEach") : t("repeat.daily", { count });
   else if (spec.freq === "weekly") {
     const days = weekdaysOf(spec, start);
     const names =
@@ -193,22 +195,31 @@ export function describeSpec(spec: RepeatSpec, start: string, locale: string = i
         : new Intl.ListFormat(locale, { type: "conjunction" }).format(
             days.map((d) => weekdayLabel(d, locale, "short")),
           );
-    rule = t("repeat.weeklyOn", { count, days: names });
+    rule = count === 1 ? t("repeat.weeklyOnEach", { days: names }) : t("repeat.weeklyOn", { count, days: names });
   } else if (spec.freq === "monthly") {
     const weekday = weekdayLabel(weekdayIndex(start), locale);
     if (spec.monthly === "weekday") {
-      rule = t("repeat.monthlyWeekday", {
-        count,
-        nth: t(`repeat.nth.${NTH[weekOfMonth(start) - 1] ?? "fourth"}`),
-        weekday,
-      });
+      const nth = t(`repeat.nth.${NTH[weekOfMonth(start) - 1] ?? "fourth"}`);
+      rule =
+        count === 1
+          ? t("repeat.monthlyWeekdayEach", { nth, weekday })
+          : t("repeat.monthlyWeekday", { count, nth, weekday });
     } else if (spec.monthly === "lastWeekday") {
-      rule = t("repeat.monthlyWeekday", { count, nth: t("repeat.nth.last"), weekday });
-    } else if (spec.monthly === "lastDay") rule = t("repeat.monthlyLastDay", { count });
-    else rule = t("repeat.monthlyDay", { count, day: day(start) });
+      const nth = t("repeat.nth.last");
+      rule =
+        count === 1
+          ? t("repeat.monthlyWeekdayEach", { nth, weekday })
+          : t("repeat.monthlyWeekday", { count, nth, weekday });
+    } else if (spec.monthly === "lastDay")
+      rule = count === 1 ? t("repeat.monthlyLastDayEach") : t("repeat.monthlyLastDay", { count });
+    else
+      rule =
+        count === 1
+          ? t("repeat.monthlyDayEach", { day: day(start) })
+          : t("repeat.monthlyDay", { count, day: day(start) });
   } else {
     const date = new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", timeZone: "UTC" }).format(utc(start));
-    rule = t("repeat.yearly", { count, date });
+    rule = count === 1 ? t("repeat.yearlyEach", { date }) : t("repeat.yearly", { count, date });
   }
   if (spec.end === "until" && spec.until) {
     const until = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(utc(spec.until));

@@ -24,7 +24,7 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
   Google Keep; list marks are left out, and `[x]` lines come in checked.
 - The interface can speak several languages: before sign-in the browser's (or the one chosen under the sign-in
   card), after sign-in the language of your profile (Settings → Profile), which the e-mails and reminders use too.
-  English for now; Russian, Azerbaijani and Turkish follow. The API accepts `locale` at sign-up.
+  English and Russian; Azerbaijani and Turkish follow. The API accepts `locale` at sign-up.
 - Each installation checks once a day for a new release and tells its administrators: a banner names the new version,
   links to what changed and to the upgrade steps, and can be closed until the next version; the admin page shows the
   running and the latest version and has **Check now**. A release with security fixes is marked, and its banner stays

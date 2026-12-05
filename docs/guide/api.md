@@ -3946,7 +3946,7 @@ Type: string; pattern `^([01]\d|2[0-3]):[0-5]\d$`
 
 Interface language of the account (ISO 639-1); the server's e-mails and reminder pushes use it too.
 
-Type: string: `en`
+Type: string: `en`, `ru`
 
 ### LoginResult
 
