@@ -116,6 +116,12 @@ components:
       type: string
       description: IANA time zone, e.g. Europe/Berlin.
       maxLength: 64
+    # +++===+++ 2026-12-05 12:00 +04 — Hasan Alizada — HAAL-232 (D-147). The languages of the interface and of the
+    # server's e-mails and reminder pushes; a language joins this list with its translations.
+    Locale:
+      type: string
+      enum: [en]
+      description: Interface language of the account (ISO 639-1); the server's e-mails and reminder pushes use it too.
     Color:
       type: string
       enum: [red, orange, yellow, green, blue, purple, brown, black]

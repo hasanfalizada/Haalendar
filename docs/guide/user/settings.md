@@ -22,7 +22,8 @@ menu; they follow you to every device.
 ## Profile
 
 Your name, your picture (PNG, JPEG or WebP up to 2 MB; it is cut to a square and its location data removed), the
-language (English for now) and your **time zone**, in which all times are shown.
+**language** of the app, of its e-mails and of your reminders, and your **time zone**, in which all times are shown.
+Before you sign in, the app speaks your browser's language (or the one chosen under the sign-in card).
 
 ## Security
 

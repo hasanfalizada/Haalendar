@@ -106,6 +106,7 @@ async def register(body: RegistrationIn, db: DbSession, mailer: AppMailer, setti
         display_name=body.display_name,
         time_zone=body.time_zone,
         invite_token=body.invite_token,
+        locale=body.locale,
     )
 
 
@@ -229,6 +230,7 @@ async def setup_admin(
         display_name=body.display_name,
         time_zone=body.time_zone,
         setup_token=body.setup_token,
+        locale=body.locale,
         user_agent=request.headers.get("user-agent"),
         client_ip=request.client.host if request.client else None,
     )
@@ -357,6 +359,7 @@ async def update_profile(
         expected_version=expected_version(if_match),
         display_name=body.display_name,
         time_zone=body.time_zone,
+        locale=body.locale,
     )
     response.headers["ETag"] = f'"{user.version}"'
     return to_me(user, csrf_token=auth.session.csrf_secret)

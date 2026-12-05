@@ -6,6 +6,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { type SubmitEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { currentLanguage } from "@/i18n";
 import { getInviteInfo, login, register } from "@/api/generated/sdk.gen";
 import { ApiError, fieldErrorsOf, isProblem, problemCode } from "@/api/problem";
 import { rememberSession } from "@/api/session";
@@ -92,7 +93,14 @@ function InviteForm({ token, email }: { token: string; email: string }) {
     setBusy(true);
     try {
       const created = await register({
-        body: { email, password, display_name: displayName.trim(), time_zone: timeZone, invite_token: token },
+        body: {
+          email,
+          password,
+          display_name: displayName.trim(),
+          time_zone: timeZone,
+          invite_token: token,
+          locale: currentLanguage(),
+        },
       });
       if (created.error) {
         log.warn("invite_register_failed", { code: problemCode(created.error) });

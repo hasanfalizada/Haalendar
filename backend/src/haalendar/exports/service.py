@@ -19,6 +19,7 @@ from typing import cast
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from haalendar import texts
 from haalendar.accounts.mailer import create_mailer
 from haalendar.accounts.models import UserAccount
 from haalendar.config import Settings
@@ -241,9 +242,13 @@ async def _notify(factory: Factory, settings: Settings, export_id: uuid.UUID, ow
         return
     sent = await create_mailer(settings).send(
         user.email,
-        "Haalendar: your data export is ready",
-        f"Hello {user.display_name},\n\nyour Haalendar export is ready. Download it in Settings → Your data:\n"
-        f"{settings.public_url.rstrip('/')}/settings#export\n\n"
-        f"The archive can be downloaded until {row.expires_at:%Y-%m-%d %H:%M} UTC.\n",
+        texts.text(user.locale, "mail.export_ready.subject"),
+        texts.text(
+            user.locale,
+            "mail.export_ready.body",
+            name=user.display_name,
+            link=f"{settings.public_url.rstrip('/')}/settings#export",
+            until=f"{row.expires_at:%Y-%m-%d %H:%M}",
+        ),
     )
     log.info("export_ready_mail", export_id=str(export_id), sent=sent)

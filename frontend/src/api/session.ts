@@ -14,6 +14,7 @@ import { setCsrfToken } from "./client";
 import { getSession, logout } from "./generated/sdk.gen";
 import { ApiError } from "./problem";
 import type { Me } from "./generated/types.gen";
+import { followProfile } from "@/i18n";
 import { wipeDrafts } from "@/lib/drafts";
 import { cachedProfile, forgetProfile, rememberProfile } from "@/lib/profileCache";
 import { wipeLocalNotifications } from "@/lib/localNotifications";
@@ -64,6 +65,7 @@ export const meQuery = queryOptions({
     }
     setCsrfToken(me.csrf_token ?? null);
     void rememberProfile(me);
+    followProfile(me.locale); // HAAL-232: the interface speaks the profile's language
     return me;
   },
   staleTime: (query) => (isDeviceProfile(query.state.data) ? 0 : 5 * 60_000),
@@ -92,6 +94,7 @@ export async function sessionAtStart(queryClient: QueryClient): Promise<Me | nul
     log.info("profile_from_device", { reason: "start" });
     // Stored as stale (updatedAt 0): the check below and every later look at the session ask the server again.
     queryClient.setQueryData(meQueryKey, stored, { updatedAt: 0 });
+    followProfile(stored.locale);
     void queryClient.query(meQuery).catch(() => undefined);
     return stored;
   }
@@ -103,6 +106,7 @@ export function rememberSession(queryClient: QueryClient, me: Me, csrfToken: str
   setCsrfToken(csrfToken);
   queryClient.setQueryData(meQueryKey, { ...me, csrf_token: csrfToken });
   void rememberProfile(me);
+  followProfile(me.locale);
 }
 
 /** Sign out: revoke the server session, forget the CSRF token and wipe all cached data on this device (ADR-0005). */

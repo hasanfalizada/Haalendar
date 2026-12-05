@@ -443,7 +443,8 @@
       "doneBody": "Sign in with your new password.",
       "invalid": "This reset link is invalid, was already used or has expired.",
       "newLink": "Request a new link"
-    }
+    },
+    "language": "Language"
   },
   "admin": {
     "title": "Users",
@@ -559,7 +560,7 @@
     "title": "Profile",
     "name": "Display name",
     "language": "Language",
-    "languageHint": "More languages will follow.",
+    "languageHint": "The language of the app, of e-mails and of reminders.",
     "save": "Save profile",
     "saved": "Profile saved.",
     "conflict": "Your profile was changed elsewhere. The latest version is shown; your changes are kept and can be restored.",

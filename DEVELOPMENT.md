@@ -408,6 +408,18 @@ The session cookie is `__Host-` prefixed and `Secure`: browsers accept it on `ht
 
 Set `HAALENDAR_SMTP_HOST`, `HAALENDAR_SMTP_PORT`, `HAALENDAR_SMTP_SECURITY` (`starttls` on 587 or `ssl` on 465), `HAALENDAR_SMTP_USERNAME`, `HAALENDAR_SMTP_PASSWORD` (or `HAALENDAR_SMTP_PASSWORD_FILE`) and `HAALENDAR_MAIL_FROM`. Credentials over an unencrypted connection are refused at startup. The active mode is logged at startup as `mail_mode` (`SmtpMailer`, `FileMailer` or `DisabledMailer`). Without SMTP in production, an admin resets passwords manually: the user receives a one-time password and must set a new one at the next login.
 
+### Languages
+
+Every text of the web app is a key in `frontend/src/i18n/locales/en.json` (English is the source); the server's own
+texts — e-mails and reminder pushes — are in `backend/src/haalendar/texts/en.json` (`texts.text(user.locale, key, …)`).
+A new English text needs its translation in every other language file in the same change: the tests
+`frontend/src/i18n/completeness.test.ts` and `backend/tests/test_texts.py` fail on a missing key, a missing plural form
+of the language's rules (Russian has `_one`, `_few`, `_many`, `_other`) or a changed placeholder.
+
+To add a language: its JSON in both folders, a row in `LANGUAGES` and a loader in `LOADERS`
+(`frontend/src/i18n/languages.ts`), the code in `Language` (`backend/src/haalendar/texts/__init__.py`) and in the
+contract's `Locale` (`api/components/common.yaml`). Only English is in the main bundle; the others load when chosen.
+
 ### Soft delete (critical rule)
 
 Haalendar never removes rows physically — users rely on years of data and on the trash. Four layers enforce it:
