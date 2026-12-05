@@ -205,6 +205,15 @@ importers:
       '@fontsource-variable/inter':
         specifier: 5.3.0
         version: 5.3.0
+      '@formatjs/intl-datetimeformat':
+        specifier: 8.2.2
+        version: 8.2.2
+      '@formatjs/intl-listformat':
+        specifier: 9.1.2
+        version: 9.1.2
+      '@formatjs/intl-relativetimeformat':
+        specifier: 13.0.5
+        version: 13.0.5
       '@tanstack/react-query':
         specifier: 5.104.1
         version: 5.104.1(react@19.3.0)
@@ -1011,6 +1020,21 @@ packages:
 
   '@fontsource-variable/inter@5.3.0':
     resolution: {integrity: sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA==}
+
+  '@formatjs/fast-memoize@3.1.8':
+    resolution: {integrity: sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA==}
+
+  '@formatjs/intl-datetimeformat@8.2.2':
+    resolution: {integrity: sha512-J1NBeAs3GJRfZRXyLDxK43OMBk+5UDUa7bgwoUNLvr1lUfXACfl+K6DvdQ/mpPaPHimfPOBzGGIX6oDfRlVZNQ==}
+
+  '@formatjs/intl-listformat@9.1.2':
+    resolution: {integrity: sha512-9FDt0zvn3IzULi4RrPwU9W5EQ0shaJLIRdet+w85IDwJ6teK729KqCUlEtqfhLfztim0fJ7pt3jD2mDBdZXIrw==}
+
+  '@formatjs/intl-localematcher@0.10.3':
+    resolution: {integrity: sha512-qHGNMjYbewa1uteT7VFPot2+q9glcBMVRQhmQNXgNYia35Arzln7vJ4Zyj6ktm6POzRc3SW/CTAhhSnMQSFvJg==}
+
+  '@formatjs/intl-relativetimeformat@13.0.5':
+    resolution: {integrity: sha512-mqtN0lrWIUkSZu4bluWqCWZ7v5umpWN2JFMv2M3PkqTNqz7h57m3o9lHcAd1yK6gjF+Zs2+RQWaxKQqJ8EN1Mg==}
 
   '@hey-api/codegen-core@0.9.1':
     resolution: {integrity: sha512-s97jL1dgTMuiMHv2BZ1X4Tgd99Mf9GOvGdNqNcGwIMmnR+PgYNoraj4Zvp134MKsNCap/m7k0r0vKKnl56pj4w==}
@@ -5436,6 +5460,24 @@ snapshots:
   '@floating-ui/utils@0.2.12': {}
 
   '@fontsource-variable/inter@5.3.0': {}
+
+  '@formatjs/fast-memoize@3.1.8': {}
+
+  '@formatjs/intl-datetimeformat@8.2.2':
+    dependencies:
+      '@formatjs/intl-localematcher': 0.10.3
+
+  '@formatjs/intl-listformat@9.1.2':
+    dependencies:
+      '@formatjs/intl-localematcher': 0.10.3
+
+  '@formatjs/intl-localematcher@0.10.3':
+    dependencies:
+      '@formatjs/fast-memoize': 3.1.8
+
+  '@formatjs/intl-relativetimeformat@13.0.5':
+    dependencies:
+      '@formatjs/intl-localematcher': 0.10.3
 
   '@hey-api/codegen-core@0.9.1(magicast@0.5.5)':
     dependencies:

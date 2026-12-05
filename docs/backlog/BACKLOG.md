@@ -25,7 +25,6 @@ before the numbered releases: release 1.1.0 (HAAL-194) shipped without these tas
 
 | ID | Epic | Task | Priority | Depends on | Refs | Status | Owner | Source |
 |---|---|---|---|---|---|---|---|---|
-| HAAL-234 | E02 Cross-cutting | Languages: Azerbaijani — the interface and the e-mails | Should | HAAL-232 | SRS 4.10 | To do | agent | owner, 2026-12-05 (chat: languages Russian, Azerbaijani, Turkish and the mechanism; the browser before sign-in, the profile after; the interface and e-mails, guides stay English; completeness checked in CI; the agent translates) |
 | HAAL-235 | E02 Cross-cutting | Languages: Turkish — the interface and the e-mails | Should | HAAL-232 | SRS 4.10 | To do | agent | owner, 2026-12-05 (chat: languages Russian, Azerbaijani, Turkish and the mechanism; the browser before sign-in, the profile after; the interface and e-mails, guides stay English; completeness checked in CI; the agent translates) |
 
 ## Nice to have
@@ -266,4 +265,5 @@ Evidence is the commit that names the task (the latest one when several do). Tas
 | HAAL-232 | 2026-12-05 | 1b9edbd | feat: interface languages, the mechanism — D-147 (owner, 2026-12-05, chat: languages Russian, Azerbaijani, Turkish; the browser before sign-in, the profile after; interface and e-mails; completeness in CI). The language list and per-language chunks, the sign-in switch, the profile's language, `locale` at sign-up, the server's catalog for e-mails and reminder pushes, completeness tests; English only until HAAL-233…235 |
 | HAAL-236 | 2026-12-05 | d0b015b | feat(web): pasting lines into a checklist makes one item per line — D-148 (owner, 2026-12-05, chat, Must: as in Trello and Google Keep); notes and cards; list marks left out, `[x]` checked; at most 200 items |
 | HAAL-233 | 2026-12-05 | 235d720 | feat: the Russian interface, e-mails and reminders — D-149 (owner, 2026-12-05, chat: «вы»; Календарь / Задачи / Канбан); an interval of 1 and an agenda of one day get keys of their own |
-| HAAL-237 | 2026-12-05 | — | fix: a details card closes when its event leaves the screen (another day or period, a hidden calendar, an event deleted elsewhere), so nothing stays dimmed — owner's bug of 2026-12-05, Must; option «закрывать, если событие не видно» (owner, 2026-12-05) |
+| HAAL-237 | 2026-12-05 | ecbb5e6 | fix: a details card closes when its event leaves the screen (another day or period, a hidden calendar, an event deleted elsewhere), so nothing stays dimmed — owner's bug of 2026-12-05, Must; option «закрывать, если событие не видно» (owner, 2026-12-05) |
+| HAAL-234 | 2026-12-05 | — | feat: the Azerbaijani interface, e-mails and reminders — D-150 (owner, 2026-12-05: «siz»; FormatJS dates where Chrome and Edge lack them) |
