@@ -25,6 +25,8 @@ before the numbered releases: release 1.1.0 (HAAL-194) shipped without these tas
 
 | ID | Epic | Task | Priority | Depends on | Refs | Status | Owner | Source |
 |---|---|---|---|---|---|---|---|---|
+| HAAL-240 | E05 Calendar new | A subscription link to a calendar (ICS feed, read only), so the phone's own calendar, its widgets and the watch show Haalendar's events: a secret link per calendar that can be revoked; options at analysis | Should | — | SRS 1.2, D-152 | To do | agent | owner, 2026-12-05 (chat: «Что думаешь насчет нормального мобильного приложения?»; popups «ICS-подписка + доработка PWA», «Обе Should»); after release 1.4.0 |
+| HAAL-241 | E02 Cross-cutting | The installed app on phones: shortcuts on the icon (New event, New note), "Share to Haalendar" from other apps (Android), the overdue count on the icon; what is awkward on an iPhone; options at analysis | Should | — | SRS 1.2, D-152 | To do | agent | owner, 2026-12-05 (chat: «Что думаешь насчет нормального мобильного приложения?»; popups «ICS-подписка + доработка PWA», «Обе Should»); after release 1.4.0 |
 
 ## Nice to have
 
@@ -267,5 +269,5 @@ Evidence is the commit that names the task (the latest one when several do). Tas
 | HAAL-237 | 2026-12-05 | ecbb5e6 | fix: a details card closes when its event leaves the screen (another day or period, a hidden calendar, an event deleted elsewhere), so nothing stays dimmed — owner's bug of 2026-12-05, Must; option «закрывать, если событие не видно» (owner, 2026-12-05) |
 | HAAL-234 | 2026-12-05 | ccda0bd | feat: the Azerbaijani interface, e-mails and reminders — D-150 (owner, 2026-12-05: «siz»; FormatJS dates where Chrome and Edge lack them) |
 | HAAL-235 | 2026-12-05 | 34e32ee | feat: the Turkish interface, e-mails and reminders — D-151 (owner, 2026-12-05: «siz»); the browsers know Turkish dates |
-| HAAL-238 | 2026-12-05 | — | docs: a "Question" issue form and its line in the README's "Getting help" and `SUPPORT.md` — owner, 2026-12-05 (chat, popup «Шаблон «Вопрос»»), after asking whether the Support section exists (it does since HAAL-178) |
-| HAAL-239 | 2026-12-05 | — | docs: a Roadmap section in the README (next release 1.4.0; S3 storage, OpenTelemetry, OIDC "being considered"; no dates; link to the backlog), kept up to date at each release (DEVELOPMENT.md, Releases) — owner, 2026-12-05 (chat, popup «В тот же PR #139»); was P7 |
+| HAAL-238 | 2026-12-05 | 52e6a79 | docs: a "Question" issue form and its line in the README's "Getting help" and `SUPPORT.md` — owner, 2026-12-05 (chat, popup «Шаблон «Вопрос»»), after asking whether the Support section exists (it does since HAAL-178) |
+| HAAL-239 | 2026-12-05 | 52e6a79 | docs: a Roadmap section in the README (next release 1.4.0; S3 storage, OpenTelemetry, OIDC "being considered"; no dates; link to the backlog), kept up to date at each release (DEVELOPMENT.md, Releases) — owner, 2026-12-05 (chat, popup «В тот же PR #139»); was P7 |
