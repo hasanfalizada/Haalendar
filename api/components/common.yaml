@@ -120,7 +120,7 @@ components:
     # server's e-mails and reminder pushes; a language joins this list with its translations.
     Locale:
       type: string
-      enum: [en, ru]
+      enum: [en, ru, az]
       description: Interface language of the account (ISO 639-1); the server's e-mails and reminder pushes use it too.
     Color:
       type: string

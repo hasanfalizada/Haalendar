@@ -8,12 +8,13 @@ import type en from "./locales/en.json";
 export type Resources = typeof en;
 
 /** The codes of the interface languages (the contract's `Locale`). */
-export type Language = "en" | "ru";
+export type Language = "en" | "ru" | "az";
 
 /** Each language named in itself, as a language switch lists it. */
 export const LANGUAGES: readonly { code: Language; name: string }[] = [
   { code: "en", name: "English" },
   { code: "ru", name: "Русский" },
+  { code: "az", name: "Azərbaycan dili" },
 ];
 
 export const DEFAULT_LANGUAGE: Language = "en";
@@ -21,6 +22,14 @@ export const DEFAULT_LANGUAGE: Language = "en";
 /** The languages outside the main bundle. */
 export const LOADERS: Partial<Record<Language, () => Promise<{ default: unknown }>>> = {
   ru: () => import("./locales/ru.json"),
+  // Azerbaijani brings the dates Chrome and Edge lack (HAAL-234).
+  az: async () => {
+    const [messages] = await Promise.all([
+      import("./locales/az.json"),
+      import("./intlFallback").then((m) => m.ensureAzerbaijaniDates()),
+    ]);
+    return messages;
+  },
 };
 
 const DEVICE_KEY = "haalendar.language";

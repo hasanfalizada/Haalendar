@@ -56,6 +56,15 @@ describe("interface language", { timeout: 15_000 }, () => {
     expect(document.documentElement.lang).toBe("ru");
   });
 
+  it("speaks Azerbaijani, loaded on demand (HAAL-234)", async () => {
+    stubApi({ "GET /me": () => problem(401, "session_expired") });
+    renderApp("/login");
+    await userEvent.setup().selectOptions(await screen.findByRole("combobox", { name: "Language" }), "az");
+    expect(await screen.findByRole("heading", { name: "Haalendar-a daxil olun" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Dil" })).toHaveValue("az");
+    expect(document.documentElement.lang).toBe("az");
+  });
+
   it("follows the profile's language once signed in", async () => {
     stubApi({ "GET /me": () => json(me({ locale: XX })) });
     renderApp("/settings");

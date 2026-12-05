@@ -419,6 +419,9 @@ of the language's rules (Russian has `_one`, `_few`, `_many`, `_other`) or a cha
 To add a language: its JSON in both folders, a row in `LANGUAGES` and a loader in `LOADERS`
 (`frontend/src/i18n/languages.ts`), the code in `Language` (`backend/src/haalendar/texts/__init__.py`) and in the
 contract's `Locale` (`api/components/common.yaml`). Only English is in the main bundle; the others load when chosen.
+Check the new language's dates in Chromium (`new Intl.DateTimeFormat(code, {month: "long"})`): Chrome keeps date data
+only for its own interface languages. Where it lacks them (Azerbaijani), the language's loader also loads its data into
+the FormatJS Intl implementations (`frontend/src/i18n/intlFallback.ts`), which then serve that language alone.
 
 ### Soft delete (critical rule)
 
