@@ -20,6 +20,8 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ### Added
 
+- A Roadmap section in the README: the next release and what is being considered, without dates, with a link to
+  the public backlog.
 - A "Question" issue form: questions on installing, setting up or using Haalendar have a place of their own
   (before, only a bug report or a feature request), named in the README's "Getting help" and in `SUPPORT.md`.
 - Pasting several lines into a checklist item makes one item per line, in notes and in cards, as in Trello and

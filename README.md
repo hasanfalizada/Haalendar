@@ -157,6 +157,17 @@ automatic import: version 1.0 starts empty and events are moved by hand. The old
 - [Development documentation](docs/README.md): requirements, architecture decisions, design, security
 - [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md)
 
+<!-- +++===+++ 2026-12-05 21:30 +04 — Hasan Alizada — HAAL-239. What comes next, without dates: updated with each
+release in the same pull request as the changelog (DEVELOPMENT.md, Releases). -->
+## Roadmap
+
+- **Next release, 1.4.0:** the interface, e-mails and reminders in Russian, Azerbaijani and Turkish; pasting several
+  lines into a checklist makes one item per line; fixes. It is ready on the `development` branch.
+- **Being considered**, not promised: attachments in S3-compatible storage, OpenTelemetry tracing, sign-in through
+  OIDC / SSO.
+- Everything else, with its state, is in the public [backlog](docs/backlog/BACKLOG.md). There are no dates: Haalendar is
+  a personal project and moves as time allows.
+
 <!-- +++===+++ 2026-11-13 22:20 +04 — Hasan Alizada — HAAL-178. Where to turn for help; the same in SUPPORT.md. -->
 ## Getting help
 
