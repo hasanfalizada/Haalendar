@@ -18,10 +18,12 @@ interface TodoSearch {
   // +++===+++ 2026-11-25 22:47 +04 — Hasan Alizada — HAAL-123 (D-126). The command palette asks for a new note or list, with its title.
   new?: "note" | "list";
   title?: string;
+  // +++===+++ 2026-12-06 10:40 +04 — Hasan Alizada — HAAL-241 (D-153). The body of a new note: what was shared (/share).
+  body?: string;
 }
 
 function Todo() {
-  const { tab, priority, labels, note, new: create, title } = Route.useSearch();
+  const { tab, priority, labels, note, new: create, title, body } = Route.useSearch();
   const notesTab: NotesTab = tab === "archive" ? "archive" : "notes";
   const priorities: Priority[] = parsePriorityParam(priority);
   return (
@@ -30,7 +32,7 @@ function Todo() {
       priorities={priorities}
       labelFilter={parseLabelsParam(labels)}
       {...(note ? { focusNote: note } : {})}
-      {...(create ? { createNote: { list: create === "list", title: title ?? "" } } : {})}
+      {...(create ? { createNote: { list: create === "list", title: title ?? "", body: body ?? "" } } : {})}
     />
   );
 }
@@ -44,6 +46,7 @@ export const Route = createFileRoute("/_app/todo")({
     note: typeof search.note === "string" && /^[0-9a-f-]{36}$/i.test(search.note) ? search.note : undefined,
     new: search.new === "note" || search.new === "list" ? search.new : undefined,
     title: typeof search.title === "string" ? search.title.slice(0, 500) : undefined,
+    body: typeof search.body === "string" ? search.body.slice(0, 100_000) : undefined,
   }),
   component: Todo,
 });

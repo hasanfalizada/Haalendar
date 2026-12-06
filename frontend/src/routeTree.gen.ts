@@ -22,6 +22,7 @@ import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AppAdminRouteImport } from './routes/_app/admin'
 import { Route as AppCalendarRouteImport } from './routes/_app/calendar'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as AppShareRouteImport } from './routes/_app/share'
 import { Route as AppTodoRouteImport } from './routes/_app/todo'
 import { Route as AppTrashRouteImport } from './routes/_app/trash'
 import { Route as AppKanbanIndexRouteImport } from './routes/_app/kanban.index'
@@ -91,6 +92,11 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
+const AppShareRoute = AppShareRouteImport.update({
+  id: '/share',
+  path: '/share',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppTodoRoute = AppTodoRouteImport.update({
   id: '/todo',
   path: '/todo',
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AppAdminRoute
   '/calendar': typeof AppCalendarRoute
   '/settings': typeof AppSettingsRoute
+  '/share': typeof AppShareRoute
   '/todo': typeof AppTodoRoute
   '/trash': typeof AppTrashRoute
   '/kanban/$boardId': typeof AppKanbanBoardIdRoute
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AppAdminRoute
   '/calendar': typeof AppCalendarRoute
   '/settings': typeof AppSettingsRoute
+  '/share': typeof AppShareRoute
   '/todo': typeof AppTodoRoute
   '/trash': typeof AppTrashRoute
   '/kanban/$boardId': typeof AppKanbanBoardIdRoute
@@ -163,6 +171,7 @@ export interface FileRoutesById {
   '/_app/admin': typeof AppAdminRoute
   '/_app/calendar': typeof AppCalendarRoute
   '/_app/settings': typeof AppSettingsRoute
+  '/_app/share': typeof AppShareRoute
   '/_app/todo': typeof AppTodoRoute
   '/_app/trash': typeof AppTrashRoute
   '/_app/kanban/$boardId': typeof AppKanbanBoardIdRoute
@@ -183,6 +192,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/calendar'
     | '/settings'
+    | '/share'
     | '/todo'
     | '/trash'
     | '/kanban/$boardId'
@@ -201,6 +211,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/calendar'
     | '/settings'
+    | '/share'
     | '/todo'
     | '/trash'
     | '/kanban/$boardId'
@@ -220,6 +231,7 @@ export interface FileRouteTypes {
     | '/_app/admin'
     | '/_app/calendar'
     | '/_app/settings'
+    | '/_app/share'
     | '/_app/todo'
     | '/_app/trash'
     | '/_app/kanban/$boardId'
@@ -332,6 +344,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/share': {
+      id: '/_app/share'
+      path: '/share'
+      fullPath: '/share'
+      preLoaderRoute: typeof AppShareRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/todo': {
       id: '/_app/todo'
       path: '/todo'
@@ -367,6 +386,7 @@ interface AppRouteChildren {
   AppAdminRoute: typeof AppAdminRoute
   AppCalendarRoute: typeof AppCalendarRoute
   AppSettingsRoute: typeof AppSettingsRoute
+  AppShareRoute: typeof AppShareRoute
   AppTodoRoute: typeof AppTodoRoute
   AppTrashRoute: typeof AppTrashRoute
   AppKanbanBoardIdRoute: typeof AppKanbanBoardIdRoute
@@ -377,6 +397,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAdminRoute: AppAdminRoute,
   AppCalendarRoute: AppCalendarRoute,
   AppSettingsRoute: AppSettingsRoute,
+  AppShareRoute: AppShareRoute,
   AppTodoRoute: AppTodoRoute,
   AppTrashRoute: AppTrashRoute,
   AppKanbanBoardIdRoute: AppKanbanBoardIdRoute,

@@ -16,7 +16,7 @@ menu; they follow you to every device.
 | Events of a day | The order of a day's events: by time or by colour |
 | Time scale of the hours | How much time a row of the hour grid stands for in the week and the day on the hours: 1 hour (the most compact), 30 minutes (as before), 15 minutes, or Fit the day without scrolling; also beside the views of the calendar |
 | Reminder sound | On by default: a short sound when a reminder comes while Haalendar is open. A browser plays it only after you have touched or clicked the page once; notifications of the system keep the sound of your device |
-| Show the number of overdue events | Off by default. When on, the calendar shows under the small month how many events of past days there are (for those who delete what is done) |
+| Show the number of overdue events | Off by default. When on, the calendar shows under the small month how many events of past days there are (for those who delete what is done); the installed app shows the number on its icon too, where the system allows it ([the app on your device](getting-started.md#the-app-on-your-device)) |
 | Week A/B | A label that alternates every week (for example for shifts or school weeks), counted from a week you choose |
 
 ## Profile

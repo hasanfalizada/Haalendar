@@ -40,6 +40,16 @@ Haalendar can be installed like an app: **Install app** in the account menu (Chr
 or on an iPhone or iPad Safari's Share → **Add to Home Screen**. It then opens in its own window, and from the start
 screen.
 
+What the installed app adds, and where:
+
+| | Android (Chrome) | iPhone, iPad | Computer (Chrome, Edge) |
+|---|---|---|---|
+| **Shortcuts** — a long press on the icon (a right click on a computer): New event, New note, To-Do, Kanban | Yes | No | Yes |
+| **Share to Haalendar** — in another app's Share menu: what you share opens as a new note to save | Yes | No | No |
+| **The number of overdue events on the icon**, while the overdue counter is on in Settings → Preferences | No | Yes, with notifications allowed | Yes |
+
+The number is set while the app is open. On an iPhone it also needs notifications allowed for Haalendar.
+
 After the first sign-in the app works **without a connection**: your calendars, notes and boards are kept on the
 device, and what you change is sent as soon as the connection is back. Settings, sharing and images need the
 connection. More in [Sync and conflicts](sync.md).
