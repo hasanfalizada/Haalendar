@@ -69,7 +69,7 @@ points to it with ports 80 and 443 open. The bundled Caddy then obtains the HTTP
 DOMAIN=calendar.example.org   # your domain
 
 mkdir haalendar && cd haalendar
-BASE=https://raw.githubusercontent.com/hasanfalizada/Haalendar/v1.5.0
+BASE=https://raw.githubusercontent.com/hasanfalizada/Haalendar/v1.6.0
 curl -fsSLO "$BASE/compose.yaml"
 curl -fsSLO "$BASE/Caddyfile"
 curl -fsSLO "$BASE/scripts/backup.sh"
@@ -79,7 +79,7 @@ chmod 600 .env
 chmod +x backup.sh restore.sh
 
 sed -i \
-  -e "s|^HAALENDAR_IMAGE=.*|HAALENDAR_IMAGE=ghcr.io/hasanfalizada/haalendar:1.5.0|" \
+  -e "s|^HAALENDAR_IMAGE=.*|HAALENDAR_IMAGE=ghcr.io/hasanfalizada/haalendar:1.6.0|" \
   -e "s|^HAALENDAR_PUBLIC_URL=.*|HAALENDAR_PUBLIC_URL=https://$DOMAIN|" \
   -e "s|^HAALENDAR_DOMAIN=.*|HAALENDAR_DOMAIN=$DOMAIN|" \
   -e "s|^HAALENDAR_SECRET_KEY=.*|HAALENDAR_SECRET_KEY=$(openssl rand -hex 32)|" \
@@ -161,8 +161,7 @@ automatic import: version 1.0 starts empty and events are moved by hand. The old
 release in the same pull request as the changelog (DEVELOPMENT.md, Releases). -->
 ## Roadmap
 
-- **Next:** undo that cannot surprise — a History panel of the last steps, where each one can be undone or redone —
-  and fixes. It goes into the next release when ready.
+- **Next:** fixes and dependency updates; new features as the backlog gets them.
 - **Being considered**, not promised: attachments in S3-compatible storage, OpenTelemetry tracing, sign-in through
   OIDC / SSO.
 - Everything else, with its state, is in the public [backlog](docs/backlog/BACKLOG.md). There are no dates: Haalendar is
