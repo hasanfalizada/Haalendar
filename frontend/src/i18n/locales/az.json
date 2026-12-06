@@ -894,6 +894,11 @@
     "hint": "Geri almaq üçün: {{keys}}",
     "undone": "Geri alındı: {{label}}.",
     "redone": "Təkrarlandı: {{label}}.",
+    "redoAction": "Təkrarlayın",
+    "undoneSteps_one": "Ləğv edildi: {{count}} addım.",
+    "undoneSteps_other": "Ləğv edildi: {{count}} addım.",
+    "redoneSteps_one": "Təkrarlandı: {{count}} addım.",
+    "redoneSteps_other": "Təkrarlandı: {{count}} addım.",
     "cannotUndo": "Geri almaq mümkün deyil: {{label}} — bu arada dəyişdirilib.",
     "cannotRedo": "Təkrarlamaq mümkün deyil: {{label}} — bu arada dəyişdirilib.",
     "nothingToUndo": "Geri alınacaq heç nə yoxdur.",
@@ -944,6 +949,18 @@
       "commentEdited": "şərhdəki dəyişiklik",
       "commentDeleted": "şərhin silinməsi",
       "itemConverted": "{{title}} elementinin çevrilməsi: {{kind}}"
+    },
+    "history": {
+      "title": "Tarixçə",
+      "intro": "Ən yenilər yuxarıdadır. Klik seçilənə qədər bütün addımları ləğv edir və ya ona qədər bütün boz addımları təkrarlayır.",
+      "here": "Siz buradasınız",
+      "undoTo": "Bura qədər ləğv edin: {{label}}",
+      "redoTo": "Bura qədər təkrarlayın: {{label}}",
+      "ask": "Son addım — {{label}} — başqa səhifədə və ya xeyli əvvəl edilib ({{when}}). Ləğv edilsin?",
+      "undoIt": "Ləğv edin",
+      "empty": "Hələ ləğv ediləcək heç nə yoxdur.",
+      "earlier": "əvvəl",
+      "kept": "Bu tab son {{count}} addımı saxlayır; bağlandıqda onlar silinir."
     }
   },
   "links": {
@@ -1052,7 +1069,8 @@
     "miniMonthOpen": "Mini təqvim: günü aç",
     "searchMove": "Əvvəlki / növbəti nəticə",
     "searchEnds": "İlk / son nəticə",
-    "searchOpen": "Nəticəni aç"
+    "searchOpen": "Nəticəni aç",
+    "undoHistory": "Dəyişikliklərin tarixçəsini göstərin"
   },
   "unsaved": {
     "title": "Yadda saxlanılmamış dəyişikliklər",
@@ -1141,7 +1159,8 @@
     "help": "Kömək",
     "about": "Haalendar haqqında",
     "signOut": "Çıxış",
-    "install": "Tətbiqi quraşdır"
+    "install": "Tətbiqi quraşdır",
+    "history": "Tarixçə"
   },
   "help": {
     "title": "Kömək",

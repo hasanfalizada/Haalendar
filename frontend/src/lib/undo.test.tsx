@@ -17,9 +17,16 @@ import {
   record,
   redo,
   registerUndo,
+  RECENT_MS,
+  redoTo,
+  subscribeUndoHistoryOpen,
   undo,
   UNDO_LIMIT,
+  undoesAtOnce,
+  undoFromKeyboard,
+  undoHistory,
   undoState,
+  undoTo,
 } from "./undo";
 
 interface Counter {
@@ -173,5 +180,70 @@ describe("undo history", () => {
     await userEvent.setup().click(screen.getByRole("button", { name: "Undo" }));
     expect(await screen.findByText("Undone: removing access for x.")).toBeInTheDocument();
     expect(onUndo).toHaveBeenCalledOnce();
+  });
+});
+
+// +++===+++ 2026-12-06 17:30 +04 — Hasan Alizada — HAAL-243 (D-155). When and where, the walk of the History panel,
+// Ctrl/Cmd+Z asking about an old step or one of another page.
+describe("undo that cannot surprise", () => {
+  beforeEach(() => {
+    bindUndoUser("user-ada");
+    clearUndo();
+    server.log = [];
+    server.next = [];
+    window.history.replaceState(null, "", "/kanban");
+  });
+
+  it("stamps each step with its time and page; only a recent step of this page is undone at once", () => {
+    record(step("a"));
+    const recorded = undoHistory().done[0];
+    expect(recorded?.area).toBe("kanban");
+    expect(recorded && undoesAtOnce(recorded)).toBe(true);
+    expect(recorded && undoesAtOnce(recorded, (recorded.at ?? 0) + RECENT_MS + 1)).toBe(false);
+    window.history.replaceState(null, "", "/calendar");
+    expect(recorded && undoesAtOnce(recorded)).toBe(false);
+    // A step kept from before HAAL-243 has no time: it is asked about.
+    expect(undoesAtOnce(step("old"))).toBe(false);
+  });
+
+  it("Ctrl+Z opens the History panel at a step of another page instead of undoing it", async () => {
+    const opened: (string | null)[] = [];
+    const stop = subscribeUndoHistoryOpen((id) => opened.push(id));
+    record(step("a"));
+    window.history.replaceState(null, "", "/calendar");
+    await undoFromKeyboard();
+    expect(server.log).toEqual([]);
+    expect(opened).toEqual([undoHistory().done[0]?.id]);
+    window.history.replaceState(null, "", "/kanban");
+    await undoFromKeyboard();
+    expect(server.log).toEqual(["undo a v1"]);
+    stop();
+  });
+
+  it("undoes and redoes up to the chosen step, one after another, with one notice", async () => {
+    renderWithProviders(<div />);
+    record(step("a"));
+    record(step("b"));
+    record(step("c"));
+    const first = undoHistory().done[0]?.id ?? "";
+    await undoTo(undoHistory().done[1]?.id ?? "");
+    expect(server.log).toEqual(["undo c v1", "undo b v1"]);
+    expect(await screen.findByText("Undone: 2 steps.")).toBeInTheDocument();
+    await redoTo(undoHistory().undone[0]?.id ?? "");
+    expect(server.log.slice(2)).toEqual(["redo b v2", "redo c v2"]);
+    // A failing step stops the walk: what is before it stays done.
+    server.next = [conflict()];
+    await undoTo(first);
+    expect(server.log.slice(4)).toEqual(["undo c v3"]);
+    expect(undoState().depth).toBe(2);
+  });
+
+  it("the notice of an undo offers Redo", async () => {
+    renderWithProviders(<div />);
+    record(step("a"));
+    await undo();
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Redo" }));
+    expect(await screen.findByText("Redone: removing access for a.")).toBeInTheDocument();
+    expect(server.log).toEqual(["undo a v1", "redo a v2"]);
   });
 });

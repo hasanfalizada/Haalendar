@@ -894,6 +894,11 @@
     "hint": "{{keys}} to undo",
     "undone": "Undone: {{label}}.",
     "redone": "Redone: {{label}}.",
+    "redoAction": "Redo",
+    "undoneSteps_one": "Undone: {{count}} step.",
+    "undoneSteps_other": "Undone: {{count}} steps.",
+    "redoneSteps_one": "Redone: {{count}} step.",
+    "redoneSteps_other": "Redone: {{count}} steps.",
     "cannotUndo": "Cannot undo {{label}} — it was changed in the meantime.",
     "cannotRedo": "Cannot redo {{label}} — it was changed in the meantime.",
     "nothingToUndo": "Nothing to undo.",
@@ -944,6 +949,18 @@
       "commentEdited": "the change to the comment",
       "commentDeleted": "deleting the comment",
       "itemConverted": "converting {{title}} to {{kind}}"
+    },
+    "history": {
+      "title": "History",
+      "intro": "The newest at the top. A click undoes every step down to the one chosen, or redoes every greyed step up to it.",
+      "here": "You are here",
+      "undoTo": "Undo up to: {{label}}",
+      "redoTo": "Redo up to: {{label}}",
+      "ask": "The latest step — {{label}} — was made elsewhere or a while ago ({{when}}). Undo it?",
+      "undoIt": "Undo it",
+      "empty": "Nothing to undo yet.",
+      "earlier": "earlier",
+      "kept": "This tab keeps the last {{count}} steps; closing it clears them."
     }
   },
   "links": {
@@ -1052,7 +1069,8 @@
     "miniMonthOpen": "Mini calendar: open the day",
     "searchMove": "Previous / next result",
     "searchEnds": "First / last result",
-    "searchOpen": "Open the result"
+    "searchOpen": "Open the result",
+    "undoHistory": "Show the history of changes"
   },
   "unsaved": {
     "title": "Unsaved changes",
@@ -1141,7 +1159,8 @@
     "help": "Help",
     "about": "About Haalendar",
     "signOut": "Sign out",
-    "install": "Install app"
+    "install": "Install app",
+    "history": "History"
   },
   "help": {
     "title": "Help",

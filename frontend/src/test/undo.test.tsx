@@ -141,3 +141,61 @@ describe("undo in the app", () => {
     expect(patches[1]?.headers.get("If-Match")).toBe('"2"');
   });
 });
+
+// +++===+++ 2026-12-06 17:30 +04 — Hasan Alizada — HAAL-243 (D-155). The History panel in the app.
+describe("the History panel", () => {
+  beforeEach(() => {
+    clearUndo();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("Ctrl+Z asks about a step made more than 10 minutes ago; Undo it, then Redo from the notice", async () => {
+    const calls = sharingServer();
+    renderApp("/settings");
+    const user = userEvent.setup();
+    await removeBob(user);
+    const later = Date.now() + 11 * 60_000;
+    vi.spyOn(Date, "now").mockReturnValue(later);
+
+    fireEvent.keyDown(document.body, { code: "KeyZ", key: "z", ctrlKey: true });
+    const panel = await screen.findByRole("dialog", { name: "History" });
+    expect(within(panel).getByRole("alert")).toHaveTextContent(
+      "The latest step — removing access for Bob Builder — was made elsewhere or a while ago (11 minutes ago). Undo it?",
+    );
+    expect(calls.filter((c) => c.method === "POST")).toHaveLength(0);
+
+    await user.click(within(panel).getByRole("button", { name: "Undo it" }));
+    expect(await screen.findByText("Undone: removing access for Bob Builder.")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "History" })).not.toBeInTheDocument();
+    });
+    await user.click(screen.getByRole("button", { name: "Redo" }));
+    expect(await screen.findByText("Redone: removing access for Bob Builder.")).toBeInTheDocument();
+  });
+
+  it("Alt+H lists the steps around You are here; a click undoes or redoes up to a step", async () => {
+    sharingServer();
+    renderApp("/settings");
+    const user = userEvent.setup();
+    await removeBob(user);
+
+    fireEvent.keyDown(document.body, { code: "KeyH", key: "h", altKey: true });
+    const panel = await screen.findByRole("dialog", { name: "History" });
+    const list = within(panel).getByRole("list", { name: "History" });
+    expect(
+      within(list)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual(["You are here", "removing access for Bob Builderthis minute"]); // no page: the tests' router keeps no address
+    await user.click(within(panel).getByRole("button", { name: "Undo up to: removing access for Bob Builder" }));
+    expect(await screen.findByText("Undone: 1 step.")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(within(list).getAllByRole("listitem")[1]).toHaveTextContent("You are here");
+    });
+    await user.click(within(panel).getByRole("button", { name: "Redo up to: removing access for Bob Builder" }));
+    expect(await screen.findByText("Redone: 1 step.")).toBeInTheDocument();
+  });
+});
