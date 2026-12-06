@@ -18,6 +18,12 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-07
+
+A fix: a view switch made right after opening the page is no longer lost. Nothing changes for an installation: no
+migration, `.env`, `compose.yaml` and the backup format stay as they are, so an upgrade and a roll-back are the image
+tag alone ([usual steps](docs/guide/admin/install.md#3-upgrade)).
+
 ### Fixed
 
 - A view switch (the time scale, the day's list or hours, the notes' grid or list, a hidden calendar) made right after
@@ -377,7 +383,8 @@ which stays available under the tag [`legacy`](https://github.com/hasanfalizada/
 - The minor findings of the acceptance test are open; they are listed in
   [the acceptance record](docs/requirements/uat.md#6-findings).
 
-[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.6.0...development
+[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.6.1...development
+[1.6.1]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.6.1
 [1.6.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.6.0
 [1.5.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.5.0
 [1.4.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.4.0
