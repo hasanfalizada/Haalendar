@@ -18,6 +18,14 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-06
+
+New: **History** of changes, as in an image editor — the changes of the tab with their page and time, undone or redone
+up to the one chosen — and `Ctrl+Z` that no longer undoes unseen a change made long ago or on another page. Nothing
+changes for an installation: no migration, `.env`, `compose.yaml` and the backup format stay as they are, so an upgrade
+is the image tag alone ([usual steps](docs/guide/admin/install.md#3-upgrade)). Going back to 1.5.0 is the previous
+image tag.
+
 ### Added
 
 - **History** of changes (account menu, `Alt+H`), as in an image editor: the changes of the tab, newest at the top, each
@@ -363,7 +371,8 @@ which stays available under the tag [`legacy`](https://github.com/hasanfalizada/
 - The minor findings of the acceptance test are open; they are listed in
   [the acceptance record](docs/requirements/uat.md#6-findings).
 
-[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.5.0...development
+[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.6.0...development
+[1.6.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.6.0
 [1.5.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.5.0
 [1.4.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.4.0
 [1.3.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.3.0
