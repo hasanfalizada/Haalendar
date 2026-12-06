@@ -894,6 +894,11 @@
     "hint": "Geri almak için {{keys}}",
     "undone": "Geri alındı: {{label}}.",
     "redone": "Yinelendi: {{label}}.",
+    "redoAction": "Yinele",
+    "undoneSteps_one": "Geri alındı: {{count}} adım.",
+    "undoneSteps_other": "Geri alındı: {{count}} adım.",
+    "redoneSteps_one": "Yinelendi: {{count}} adım.",
+    "redoneSteps_other": "Yinelendi: {{count}} adım.",
     "cannotUndo": "Geri alınamıyor: {{label}} — bu arada değiştirildi.",
     "cannotRedo": "Yinelenemiyor: {{label}} — bu arada değiştirildi.",
     "nothingToUndo": "Geri alınacak bir şey yok.",
@@ -944,6 +949,18 @@
       "commentEdited": "yorumdaki değişiklik",
       "commentDeleted": "yorumu silme",
       "itemConverted": "{{title}} öğesini {{kind}} türüne dönüştürme"
+    },
+    "history": {
+      "title": "Geçmiş",
+      "intro": "En yeniler üstte. Tıklama, seçilene kadar tüm adımları geri alır ya da ona kadar tüm gri adımları yineler.",
+      "here": "Buradasınız",
+      "undoTo": "Buraya kadar geri alın: {{label}}",
+      "redoTo": "Buraya kadar yineleyin: {{label}}",
+      "ask": "Son adım — {{label}} — başka bir sayfada ya da bir süre önce yapıldı ({{when}}). Geri alınsın mı?",
+      "undoIt": "Geri alın",
+      "empty": "Henüz geri alınacak bir şey yok.",
+      "earlier": "daha önce",
+      "kept": "Bu sekme son {{count}} adımı tutar; kapatıldığında silinirler."
     }
   },
   "links": {
@@ -1052,7 +1069,8 @@
     "miniMonthOpen": "Mini takvim: günü aç",
     "searchMove": "Önceki / sonraki sonuç",
     "searchEnds": "İlk / son sonuç",
-    "searchOpen": "Sonucu aç"
+    "searchOpen": "Sonucu aç",
+    "undoHistory": "Değişikliklerin geçmişini gösterin"
   },
   "unsaved": {
     "title": "Kaydedilmemiş değişiklikler",
@@ -1141,7 +1159,8 @@
     "help": "Yardım",
     "about": "Haalendar hakkında",
     "signOut": "Oturumu kapat",
-    "install": "Uygulamayı yükle"
+    "install": "Uygulamayı yükle",
+    "history": "Geçmiş"
   },
   "help": {
     "title": "Yardım",

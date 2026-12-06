@@ -44,6 +44,7 @@ import { DemoBanner } from "./DemoBanner";
 import { OfflineBanner } from "./OfflineBanner";
 import { ShortcutsOverlay } from "./ShortcutsOverlay";
 import { TimeZoneMismatch } from "./TimeZoneMismatch";
+import { UndoHistoryDialog } from "./UndoHistoryDialog";
 import { UserMenuButton, UserMenuList } from "./UserMenu";
 import { MODULE_ITEMS, SECONDARY_ITEMS, type NavItem } from "./nav-items";
 import { useAppBadge } from "./useAppBadge";
@@ -282,6 +283,8 @@ export function AppShell() {
       {userMenu.dialogs}
       <NotificationsDialog open={notificationsOpen} onOpenChange={setNotificationsOpen} />
       <SearchDialog />
+      {/* +++===+++ 2026-12-06 17:00 +04 — Hasan Alizada — HAAL-243 (D-155). The History panel of undo. */}
+      <UndoHistoryDialog />
     </div>
   );
 }

@@ -18,6 +18,17 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+### Added
+
+- **History** of changes (account menu, `Alt+H`), as in an image editor: the changes of the tab, newest at the top, each
+  with its page and time; a click undoes every change down to the chosen one, or redoes the undone ones up to it. The
+  message of an undo has **Redo**.
+
+### Changed
+
+- `Ctrl+Z` no longer undoes unseen a change made more than 10 minutes ago or on another page: History opens at it and
+  asks first.
+
 ## [1.5.0] - 2026-12-06
 
 New: a subscription link for each calendar, so the calendar of a phone, its widgets and a watch show Haalendar's

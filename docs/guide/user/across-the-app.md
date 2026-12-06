@@ -57,7 +57,15 @@ If one of them was changed elsewhere meanwhile, nothing is changed and the list 
 ## Undo and the trash
 
 Most changes show a message with **Undo**; `Ctrl+Z` undoes the last ones and `Ctrl+Shift+Z` or `Ctrl+Y` redoes them,
-as long as nobody changed the same thing meanwhile.
+as long as nobody changed the same thing meanwhile. The message of an undo has **Redo**.
+
+`Ctrl+Z` undoes at once only a change made on the page you are on in the last 10 minutes. An older change, or one made
+on another page, is not undone unseen: **History** opens at it and asks first.
+
+**History** (in the account menu, or `Alt+H`) lists the changes of this tab, the newest at the top: below **You are
+here** what can be undone, above it in grey what was undone and can be redone, each with its page and how long ago. A
+click undoes every change down to the one chosen, or redoes every grey one up to it. The tab keeps the last 50 changes;
+closing it clears them.
 
 Nothing is deleted for good. **Trash** keeps whatever was deleted — events, notes, cards, calendars, boards, columns,
 images, comments — and **Restore** brings it back, with what was deleted together with it. An item whose calendar or
