@@ -88,6 +88,8 @@ paths:
   /calendars/{id}: { $ref: './modules/calendar.yaml#/paths/calendar' }
   /calendars/{id}/import-ics: { $ref: './modules/calendar.yaml#/paths/calendar_ics_import' }
   /calendars/{id}/export.ics: { $ref: './modules/calendar.yaml#/paths/calendar_ics_export' }
+  /calendars/{id}/feed: { $ref: './modules/calendar.yaml#/paths/calendar_feed' }
+  /feeds/{token}.ics: { $ref: './modules/calendar.yaml#/paths/feed_ics' }
   /events: { $ref: './modules/calendar.yaml#/paths/events' }
   /events/title-check: { $ref: './modules/calendar.yaml#/paths/event_title_check' }
   /events/{id}: { $ref: './modules/calendar.yaml#/paths/event' }

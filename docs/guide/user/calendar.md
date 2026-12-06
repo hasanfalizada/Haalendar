@@ -80,8 +80,8 @@ it off ([Settings](settings.md#preferences)).
 
 Everyone starts with **My calendar**; **New calendar** in the sidebar adds more. Each calendar's menu (`…`) has **Edit
 name and color…**, **Share…**, **Make default** (new events go there), **Archive** (it is kept, read-only, under
-**Archived**), **Delete…** (with its events, to the trash; the default calendar cannot be deleted), **Import .ics…** and
-**Export .ics**. The check box shows or hides a calendar.
+**Archived**), **Delete…** (with its events, to the trash; the default calendar cannot be deleted), **Import .ics…**,
+**Export .ics** and **Subscription link…**. The check box shows or hides a calendar.
 
 **Shared with me** lists calendars others shared with you, read-only or editable; **Leave** removes one from your list.
 Sharing: [Across the app](across-the-app.md#sharing).
@@ -89,6 +89,21 @@ Sharing: [Across the app](across-the-app.md#sharing).
 **Import .ics…** adds the events of an iCalendar file (from Google Calendar, Outlook, Apple Calendar and others, up to
 5 MB) to the calendar; importing the same file again skips the events already there, and what cannot be imported is
 listed with the reason. The whole import can be undone. **Export .ics** downloads the calendar for another app.
+
+### On your phone: the subscription link
+
+**Subscription link…** gives a calendar a read-only address, so that the calendar of your phone, its widgets and your
+watch show its events next to the others. Every calendar has its own link (a shared one too, for you alone), and you
+can copy it again at any time.
+
+- **iPhone, iPad, Mac, Outlook:** **Subscribe** in the dialog, or add the address as a calendar subscription.
+- **Android:** open Google Calendar on a computer, **Other calendars → From URL**, and paste the address; the calendar
+  then appears in Google Calendar on the phone.
+
+The events there can be read, not changed: changes are made in Haalendar. The link holds the events of the last year and
+every repeating series; calendar apps read it again on their own schedule, from an hour to about a day
+(Google). Anyone who has the address sees the events: give it to nobody. **New link** replaces it (the previous address
+stops at once), **Turn off** stops it; a link also stops when the calendar is deleted or no longer shared with you.
 
 ## Notes and cards in the calendar
 

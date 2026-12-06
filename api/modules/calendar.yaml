@@ -129,6 +129,61 @@ paths:
         '200': { description: iCalendar file, content: { text/calendar: { schema: { type: string } } } }
         '401': { $ref: '../components/common.yaml#/components/responses/Unauthorized' }
         '404': { $ref: '../components/common.yaml#/components/responses/NotFound' }
+  # +++===+++ 2026-12-06 14:30 +04 — Hasan Alizada — HAAL-240 (D-154). A read-only subscription link per calendar and
+  # user, for the phone's own calendar, its widgets and the watch; the feed itself is public behind its secret.
+  calendar_feed:
+    get:
+      tags: [calendar]
+      operationId: getCalendarFeed
+      summary: The caller's subscription link of the calendar, if one is on — FR-CAL-37
+      description: Needs read access. The link can be shown again at any time while it is on.
+      parameters:
+        - $ref: '../components/common.yaml#/components/parameters/Id'
+      responses:
+        '200': { description: The link or none, content: { application/json: { schema: { $ref: '#/components/schemas/CalendarFeed' } } } }
+        '401': { $ref: '../components/common.yaml#/components/responses/Unauthorized' }
+        '404': { $ref: '../components/common.yaml#/components/responses/NotFound' }
+    post:
+      tags: [calendar]
+      operationId: createCalendarFeed
+      summary: Turn the subscription link on, or replace it with a new one (the previous link stops at once)
+      description: Needs read access. One link per calendar and user.
+      parameters:
+        - $ref: '../components/common.yaml#/components/parameters/Id'
+      responses:
+        '200': { description: The new link, content: { application/json: { schema: { $ref: '#/components/schemas/CalendarFeed' } } } }
+        '401': { $ref: '../components/common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '../components/common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '../components/common.yaml#/components/responses/NotFound' }
+    delete:
+      tags: [calendar]
+      operationId: deleteCalendarFeed
+      x-soft-delete: 'Sets revoked_at on the link; the row is kept.'
+      summary: Turn the subscription link off; it stops at once
+      parameters:
+        - $ref: '../components/common.yaml#/components/parameters/Id'
+      responses:
+        '204': { description: The link is off }
+        '401': { $ref: '../components/common.yaml#/components/responses/Unauthorized' }
+        '403': { $ref: '../components/common.yaml#/components/responses/Forbidden' }
+        '404': { $ref: '../components/common.yaml#/components/responses/NotFound' }
+  feed_ics:
+    get:
+      tags: [calendar]
+      operationId: getFeedIcs
+      security: []
+      summary: The calendar behind a subscription link as .ics (public; the secret in the address is the access)
+      description: >-
+        Events that ended at most a year ago, every repeating series, as the owner of the link sees the calendar;
+        404 once the link is off or replaced, or the owner of the link can no longer read the calendar.
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+      responses:
+        '200': { description: iCalendar feed, content: { text/calendar: { schema: { type: string } } } }
+        '404': { $ref: '../components/common.yaml#/components/responses/NotFound' }
 
   events:
     post:
@@ -297,6 +352,16 @@ components:
       in: query
       schema: { type: string, enum: [this, following, all], default: all }
   schemas:
+    # +++===+++ 2026-12-06 14:30 +04 — Hasan Alizada — HAAL-240 (D-154). A subscription link: `url` is the https address,
+    # `webcal_url` the same for calendar apps that open webcal: links (an iPhone subscribes from it).
+    CalendarFeed:
+      type: object
+      required: [active]
+      properties:
+        active: { type: boolean }
+        url: { type: string, format: uri }
+        webcal_url: { type: string }
+        created_at: { $ref: '../components/common.yaml#/components/schemas/Timestamp' }
     Calendar:
       allOf:
         - $ref: '../components/common.yaml#/components/schemas/Meta'

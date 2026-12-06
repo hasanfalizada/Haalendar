@@ -74,6 +74,31 @@ class Calendar(Base):
     sync_seq: Mapped[int | None] = mapped_column(BigInteger)
 
 
+class CalendarFeed(Base):
+    """+++===+++ 2026-12-06 14:40 +04 — Hasan Alizada — HAAL-240 (D-154). A read-only subscription link of one user to
+    one calendar (migration 0046): found by `token_hash`, shown again from `token_enc`; turned off or replaced by
+    setting `revoked_at`, never deleted."""
+
+    __tablename__ = "calendar_feed"
+    __table_args__ = (
+        Index(
+            "uq_calendar_feed_active",
+            "owner_id",
+            "calendar_id",
+            unique=True,
+            postgresql_where=text("revoked_at IS NULL"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=_uuid7)
+    owner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("user_account.id"), index=True)
+    calendar_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("calendar.id"))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    token_enc: Mapped[str | None] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 class Share(Base):
     __tablename__ = "share"
     __table_args__ = (
