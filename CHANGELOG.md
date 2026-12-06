@@ -18,6 +18,53 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-06
+
+New: the interface, e-mails and reminders in Russian, Azerbaijani and Turkish besides English; pasting several lines
+into a checklist; each installation tells its administrators about a new release; a faster sign-in page; and fixes,
+among them a calendar that stayed dimmed and more of the app working offline. The database gets one new migration that
+runs by itself on start. `.env` gets one optional setting, `HAALENDAR_UPDATE_CHECK` (on by default); `compose.yaml` and
+the backup format stay as they are, so an upgrade is the image tag alone
+([usual steps](docs/guide/admin/install.md#3-upgrade)). Going back to 1.3.0 needs the backup made before the upgrade
+together with the previous image ([roll back](docs/guide/admin/install.md#roll-back-an-upgrade)).
+
+### Added
+
+- A Roadmap section in the README: the next release and what is being considered, without dates, with a link to
+  the public backlog.
+- A "Question" issue form: questions on installing, setting up or using Haalendar have a place of their own
+  (before, only a bug report or a feature request), named in the README's "Getting help" and in `SUPPORT.md`.
+- Pasting several lines into a checklist item makes one item per line, in notes and in cards, as in Trello and
+  Google Keep; list marks are left out, and `[x]` lines come in checked.
+- The interface can speak several languages: before sign-in the browser's (or the one chosen under the sign-in
+  card), after sign-in the language of your profile (Settings → Profile), which the e-mails and reminders use too.
+  English, Russian, Azerbaijani and Turkish. The API accepts `locale` at sign-up.
+- Each installation checks once a day for a new release and tells its administrators: a banner names the new version,
+  links to what changed and to the upgrade steps, and can be closed until the next version; the admin page shows the
+  running and the latest version and has **Check now**. A release with security fixes is marked, and its banner stays
+  until the upgrade. The check sends one request and nothing about the installation; `HAALENDAR_UPDATE_CHECK=false`
+  turns it off.
+
+### Changed
+
+- The sign-in page opens faster on a slow connection: it no longer loads the code of the app behind it (about a third
+  less to download, about 0.3 s sooner on a slow mobile network). A page of the app starts loading its code at once.
+
+### Fixed
+
+- The calendar no longer stays dimmed when another day or period is chosen (the mini month, Today) while the
+  details of an event are open: the card closes with its event.
+- The trash works without a connection: it lists what the device keeps and restores it at once; the server gets the
+  restore once the connection is back. Attachments and converting an item (event, note, card) still need a
+  connection, and now say so instead of failing.
+- The app works offline in more cases: on a network that is up but does not answer (a weak signal, Wi-Fi without
+  internet) it no longer stays on a white screen but opens at once from the device; switching the day between list and
+  hours, the time scale, hiding a calendar or a layer and the notes' grid or list now work without a connection — the
+  choice stays on the device and reaches the server when the connection is back, instead of being put back with "Not
+  saved"; and a start without the server keeps the user's settings (week start, hidden calendars and the rest).
+- Pressing **Sign out** again while signing out no longer leaves an empty local database of the account on the
+  device: one sign-out runs at a time and the button says "Signing out…".
+
 ## [1.3.0] - 2026-12-04
 
 New: colour themes, a time scale of the hours, going to a far date, deleted items in the search and a search in the
@@ -277,7 +324,8 @@ which stays available under the tag [`legacy`](https://github.com/hasanfalizada/
 - The minor findings of the acceptance test are open; they are listed in
   [the acceptance record](docs/requirements/uat.md#6-findings).
 
-[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.3.0...development
+[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.4.0...development
+[1.4.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.4.0
 [1.3.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.3.0
 [1.2.1]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.2.1
 [1.2.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.2.0

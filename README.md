@@ -69,7 +69,7 @@ points to it with ports 80 and 443 open. The bundled Caddy then obtains the HTTP
 DOMAIN=calendar.example.org   # your domain
 
 mkdir haalendar && cd haalendar
-BASE=https://raw.githubusercontent.com/hasanfalizada/Haalendar/v1.3.0
+BASE=https://raw.githubusercontent.com/hasanfalizada/Haalendar/v1.4.0
 curl -fsSLO "$BASE/compose.yaml"
 curl -fsSLO "$BASE/Caddyfile"
 curl -fsSLO "$BASE/scripts/backup.sh"
@@ -79,7 +79,7 @@ chmod 600 .env
 chmod +x backup.sh restore.sh
 
 sed -i \
-  -e "s|^HAALENDAR_IMAGE=.*|HAALENDAR_IMAGE=ghcr.io/hasanfalizada/haalendar:1.3.0|" \
+  -e "s|^HAALENDAR_IMAGE=.*|HAALENDAR_IMAGE=ghcr.io/hasanfalizada/haalendar:1.4.0|" \
   -e "s|^HAALENDAR_PUBLIC_URL=.*|HAALENDAR_PUBLIC_URL=https://$DOMAIN|" \
   -e "s|^HAALENDAR_DOMAIN=.*|HAALENDAR_DOMAIN=$DOMAIN|" \
   -e "s|^HAALENDAR_SECRET_KEY=.*|HAALENDAR_SECRET_KEY=$(openssl rand -hex 32)|" \
@@ -157,11 +157,25 @@ automatic import: version 1.0 starts empty and events are moved by hand. The old
 - [Development documentation](docs/README.md): requirements, architecture decisions, design, security
 - [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md)
 
+<!-- +++===+++ 2026-12-05 21:30 +04 — Hasan Alizada — HAAL-239. What comes next, without dates: updated with each
+release in the same pull request as the changelog (DEVELOPMENT.md, Releases). -->
+## Roadmap
+
+- **Next release, 1.5.0:** a read-only subscription link to a calendar (ICS), so the phone's own calendar, its widgets
+  and the watch show Haalendar's events; and the installed app on phones: shortcuts on the icon, sharing into
+  Haalendar from other apps, the overdue count on the icon.
+- **Being considered**, not promised: attachments in S3-compatible storage, OpenTelemetry tracing, sign-in through
+  OIDC / SSO.
+- Everything else, with its state, is in the public [backlog](docs/backlog/BACKLOG.md). There are no dates: Haalendar is
+  a personal project and moves as time allows.
+
 <!-- +++===+++ 2026-11-13 22:20 +04 — Hasan Alizada — HAAL-178. Where to turn for help; the same in SUPPORT.md. -->
 ## Getting help
 
 - **Something does not work:** open a [bug report](https://github.com/hasanfalizada/Haalendar/issues/new?template=bug_report.yml)
   with the version (shown under **About Haalendar** in the app), how you run it and the steps that lead to the problem.
+- **A question:** ask it as a [question](https://github.com/hasanfalizada/Haalendar/issues/new?template=question.yml);
+  the [user guide](docs/guide/user/README.md) and the [admin guide](docs/guide/admin/README.md) may already answer it.
 - **An idea:** open a [feature request](https://github.com/hasanfalizada/Haalendar/issues/new?template=feature_request.yml).
 - **A security problem:** never in a public issue — report it privately as the [security policy](SECURITY.md) says.
 - **Installing and running it:** the [admin guide](docs/guide/admin/README.md) covers reverse proxies, settings,

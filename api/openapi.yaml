@@ -2,7 +2,7 @@
 openapi: 3.1.1
 info:
   title: Haalendar API
-  version: 1.3.0
+  version: 1.4.0
   summary: Calendar, To-Do and Kanban — self-hosted, multi-user, offline-first.
   description: |
     Conventions (see api/README.md):
@@ -77,6 +77,9 @@ paths:
   /admin/invites: { $ref: './modules/admin.yaml#/paths/admin_invites' }
   /admin/invites/{id}: { $ref: './modules/admin.yaml#/paths/admin_invite' }
   /admin/settings: { $ref: './modules/admin.yaml#/paths/admin_settings' }
+  /admin/update: { $ref: './modules/admin.yaml#/paths/admin_update' }
+  /admin/update/check: { $ref: './modules/admin.yaml#/paths/admin_update_check' }
+  /admin/update/dismissed: { $ref: './modules/admin.yaml#/paths/admin_update_dismissed' }
   /demo/status: { $ref: './modules/admin.yaml#/paths/demo_status' }
   /health/live: { $ref: './modules/admin.yaml#/paths/health_live' }
   /health/ready: { $ref: './modules/admin.yaml#/paths/health_ready' }

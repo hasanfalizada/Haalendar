@@ -8,6 +8,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { type SubmitEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { currentLanguage } from "@/i18n";
 import { createFirstAdmin } from "@/api/generated/sdk.gen";
 import type { Problem } from "@/api/generated/types.gen";
 import { fieldErrorsOf } from "@/api/problem";
@@ -82,6 +83,7 @@ function SetupPage() {
           email: email.trim(),
           password,
           time_zone: timeZone,
+          locale: currentLanguage(),
           ...(tokenRequired ? { setup_token: setupToken } : {}),
         },
       });

@@ -29,6 +29,14 @@ export function expectNetworkFailures(watch: Watch): void {
   watch.allow(UNREACHABLE);
 }
 
+// +++===+++ 2026-12-04 22:30 +04 — Hasan Alizada — HAAL-230. Reads without an answer give up after their time limit.
+/** A server that never answers is expected: the reads that give up and the app's warnings. */
+export function expectServerSilent(watch: Watch): void {
+  watch.allow(UNREACHABLE);
+  watch.allow(/\[haalendar\] (me_unreachable|settings_kept_unreachable) /);
+  watch.allow(/TimeoutError|no answer within/);
+}
+
 /** A server answering 503 is expected: the answers, the browser's lines about them and the app's warnings. */
 export function expectServerAway(watch: Watch): void {
   watch.allow(/^503 /);

@@ -80,6 +80,21 @@ describe("notification center", () => {
     expect(items[2]).toContain("Unread: Ada shared the calendar “Family” with you (can edit).");
   });
 
+  // +++===+++ 2026-12-04 12:00 +04 — Hasan Alizada — HAAL-227. A new release, for administrators (D-144).
+  it("names a new release, says when it has security fixes, and opens the admin page", async () => {
+    stubCenter([
+      note(1, "update", { payload: { version: "1.4.0", current: "1.3.0", security: false } }),
+      note(2, "update", { payload: { version: "1.4.1", current: "1.3.0", security: true } }),
+    ]);
+    const { router } = renderApp("/calendar");
+    const { user, list } = await openBell();
+    expect(within(list).getByText("Haalendar 1.4.1 is available, with security fixes.")).toBeInTheDocument();
+    await user.click(within(list).getByRole("button", { name: /Haalendar 1\.4\.0 is available\./ }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/admin");
+    });
+  });
+
   it("marks a notification read and opens its place", async () => {
     const calls = stubCenter([note(1, "share_received")]);
     const { router } = renderApp("/calendar");

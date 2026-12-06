@@ -21,7 +21,7 @@ import { useTranslation } from "react-i18next";
 
 import { log } from "@/lib/log";
 import { useInstallPrompt } from "@/lib/useInstallPrompt";
-import { useSignOut } from "@/lib/useSignOut";
+import { useSignOut, useSigningOut } from "@/lib/useSignOut";
 
 import { FormattingHelpDialog } from "@/components/markdown/FormattingHelpLazy";
 
@@ -51,6 +51,8 @@ export function useUserMenu(): { actions: MenuAction[]; dialogs: ReactNode } {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { requestSignOut, signOutDialog } = useSignOut(focusMenuButton);
+  // +++===+++ 2026-12-04 18:30 +04 — Hasan Alizada — HAAL-228. While signing out the item says so; another press is ignored.
+  const signingOut = useSigningOut();
   const { installable, install } = useInstallPrompt();
   const [helpOpen, setHelpOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -99,7 +101,7 @@ export function useUserMenu(): { actions: MenuAction[]; dialogs: ReactNode } {
       : []),
     {
       id: "sign-out",
-      label: t("userMenu.signOut"),
+      label: signingOut ? t("auth.signingOut") : t("userMenu.signOut"),
       icon: LogOut,
       group: true,
       danger: true,

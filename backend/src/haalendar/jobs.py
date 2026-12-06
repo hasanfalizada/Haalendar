@@ -10,6 +10,8 @@ reminders (haalendar.planning.reminders.check_reminders) on its own queue, one r
 +++===+++ 2026-12-02 — Hasan Alizada — HAAL-204. The worker outlives a lost database: when the database refuses
 connections for a moment (the demo's reset, a restart of PostgreSQL), Procrastinate stops its worker; serve() starts it
 again in the same process after a growing pause, instead of leaving the restart to Docker.
++++===+++ 2026-12-04 12:00 +04 — Hasan Alizada — HAAL-227. The update check (D-144): once a day and when the worker
+starts, on its own queue (haalendar.updates.service.check).
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ from typing import Any
 
 import psycopg
 from procrastinate import App, PsycopgConnector
+from procrastinate.exceptions import AlreadyEnqueued, ConnectorException
 from sqlalchemy.engine import make_url
 
 from haalendar.config import Settings, load_settings
@@ -35,7 +38,9 @@ EXPORT_QUEUE = "exports"
 BUILD_EXPORT = "build_export"
 REMINDER_QUEUE = "reminders"
 CHECK_REMINDERS = "check_reminders"
-WORKER_QUEUES = [EXPORT_QUEUE, REMINDER_QUEUE]
+UPDATE_QUEUE = "updates"
+CHECK_UPDATE = "check_update"
+WORKER_QUEUES = [EXPORT_QUEUE, REMINDER_QUEUE, UPDATE_QUEUE]
 # +++===+++ 2026-11-01 — Hasan Alizada — HAAL-150. A worker updates its heartbeat every 10 s (Procrastinate default).
 HEARTBEAT_MAX_AGE_SECONDS = 60
 # +++===+++ 2026-12-02 — Hasan Alizada — HAAL-204. Pauses before starting a stopped worker again; back to the first
@@ -73,6 +78,17 @@ def make_job_app(settings: Settings, pool_size: int = 4) -> App:
         if not sessions:
             sessions.append(create_session_factory(create_engine(settings)))
         await run(sessions[0], settings=settings)
+
+    # Once a day at a quiet hour (UTC); the worker also queues one check when it starts (serve).
+    @app.periodic(cron="17 4 * * *")
+    @app.task(name=CHECK_UPDATE, queue=UPDATE_QUEUE, queueing_lock=CHECK_UPDATE)
+    async def check_update(timestamp: int = 0) -> None:
+        from haalendar.db import create_engine, create_session_factory
+        from haalendar.updates.service import check
+
+        if not sessions:
+            sessions.append(create_session_factory(create_engine(settings)))
+        await check(sessions[0], settings)
 
     return app
 
@@ -126,6 +142,7 @@ async def serve(
     app = make_job_app(settings)
     async with app.open_async():
         log.info("worker_started", queues=WORKER_QUEUES)
+        await _queue_update_check(app, settings)
         attempt = 0
         while not stop.is_set():
             started = time.monotonic()
@@ -153,6 +170,21 @@ async def serve(
             with contextlib.suppress(TimeoutError):
                 await asyncio.wait_for(stop.wait(), timeout=delay)
     log.info("worker_stopped")
+
+
+async def _queue_update_check(app: App, settings: Settings) -> None:
+    """One update check when the worker starts, so a new installation or an upgrade does not wait for the night."""
+    from haalendar.updates.service import enabled
+
+    if not enabled(settings):
+        return
+    try:
+        await app.configure_task(CHECK_UPDATE, queueing_lock=CHECK_UPDATE).defer_async()
+    except (
+        AlreadyEnqueued,
+        ConnectorException,
+    ) as error:  # queued already, or the database is away: the night run follows
+        log.info("update_check_not_queued", error=type(error).__name__)
 
 
 def run_worker() -> None:

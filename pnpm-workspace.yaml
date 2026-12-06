@@ -42,6 +42,10 @@ overrides:
   "terser@>=5.0.0 <5.51.3": "5.51.4"
   "minimatch@>=10.0.0 <11.0.1": "11.0.9"
   "ejs@>=3.0.0 <7.0.0": "7.0.2"
+  # +++===+++ 2026-12-06 09:15 +04 — Hasan Alizada — HAAL-229. cross-spawn 7.1.2 (GHSA-ghv9-86vm-4v8m,
+  # GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f; Windows only, lint time only via eslint); older than 7 days. 7.1.2 over
+  # 7.1.0: 7.1.1 fixes GHSA-w3gc-668g-rf8f, 7.1.2 the Windows batch regression of 7.1.0 (owner, 2026-12-04).
+  "cross-spawn@>=7.0.0 <7.1.2": "7.1.2"
 
 # +++===+++ 2026-10-25 — Hasan Alizada — Temporary pnpm audit exceptions whose fixes are younger than 7 days. Listed with
 # reason and expiry in backend/audit-ignores.json (npm_ignores); backend/tests/test_audit_ignores.py keeps both in step.
@@ -49,5 +53,4 @@ auditConfig:
   ignoreGhsas:
     - GHSA-gcqx-w48m-w2h4
     - GHSA-fc5q-39xc-vjpf
-    - GHSA-ghv9-86vm-4v8m
-    - GHSA-m6qr-m48x-3xhh
+    - GHSA-3924-r96c-gp9w

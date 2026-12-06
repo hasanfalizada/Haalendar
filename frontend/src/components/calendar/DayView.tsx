@@ -607,9 +607,31 @@ export function DayView({
   // is shown on each); a card closes only itself, so another event's card opens with the same click.
   // The calendar's area below the header: a details card stays inside it (HAAL-189).
   const [area, setArea] = useState<HTMLDivElement | null>(null);
-  const [opened, setOpened] = useState<{ entry: DayEntry; place: string | null } | null>(null);
-  const details = opened?.entry ?? null;
-  const openAt: OpenDetails | null = opened ? { key: opened.entry.key, place: opened.place } : null;
+  const [opened, setOpened] = useState<{ entry: DayEntry; place: string | null; seen?: boolean } | null>(null);
+  // +++===+++ 2026-12-05 17:30 +04 — Hasan Alizada — HAAL-237. A card lives only while its event is on the screen: a
+  // click on another day, a hidden calendar or an event deleted elsewhere took the card away with its event but left
+  // it "open", and every other event stayed dimmed until Esc. Now the card counts as closed once its event is not
+  // among the shown days' events, and the state is cleared so it does not come back with the day. A card opened for an
+  // event on its way to the screen (Show in the duplicate warning moves to its day) waits until the event is shown.
+  const onScreen = useMemo(
+    () => (agenda ? agendaRange : month ? weeks.flat() : week ? days : oneDay),
+    [agenda, agendaRange, month, weeks, week, days, oneDay],
+  );
+  const stillShown = useMemo(
+    () =>
+      opened === null ||
+      onScreen.some(
+        (day) =>
+          (opened.place === null || opened.place === day) &&
+          entriesOn(rows, day, viewerTz).some((entry) => entry.key === opened.entry.key),
+      ),
+    [opened, onScreen, rows, viewerTz],
+  );
+  // Set while rendering, as React advises for state that follows other state (no extra pass through an effect).
+  if (opened && stillShown && !opened.seen) setOpened({ ...opened, seen: true });
+  if (opened?.seen && !stillShown) setOpened(null);
+  const details = stillShown ? (opened?.entry ?? null) : null;
+  const openAt: OpenDetails | null = opened && stillShown ? { key: opened.entry.key, place: opened.place } : null;
   const setDetails = (entry: DayEntry | null, place: string | null = null) => {
     setOpened(entry ? { entry, place } : null);
   };

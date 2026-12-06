@@ -155,7 +155,10 @@ describe("all-day row and the day on the hours", { timeout: 15_000 }, () => {
     );
     const grid = () => screen.getByRole("list", { name: "Wednesday, October 28, 2026" }).parentElement;
     await screen.findByRole("list", { name: "Wednesday, October 28, 2026" });
-    expect(grid()).toHaveStyle({ height: `${String(24 * 96)}px` });
+    // The settings arrive after the first paint (the app no longer waits for the server to start, HAAL-230).
+    await waitFor(() => {
+      expect(grid()).toHaveStyle({ height: `${String(24 * 96)}px` });
+    });
     const scale = screen.getByRole("combobox", { name: "Time scale" });
     expect(scale).toHaveValue("15");
 

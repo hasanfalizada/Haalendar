@@ -14,13 +14,11 @@ import { setCsrfToken } from "./client";
 import { getSession, logout } from "./generated/sdk.gen";
 import { ApiError } from "./problem";
 import type { Me } from "./generated/types.gen";
+import { followProfile } from "@/i18n";
 import { wipeDrafts } from "@/lib/drafts";
 import { cachedProfile, forgetProfile, rememberProfile } from "@/lib/profileCache";
 import { wipeLocalNotifications } from "@/lib/localNotifications";
-import { bindUndoUser } from "@/lib/undo";
-import { disablePush } from "@/lib/push";
 import { describeError, log } from "@/lib/log";
-import { wipeLocalStore } from "@/sync";
 
 export const meQueryKey = ["session", "me"] as const;
 
@@ -67,18 +65,48 @@ export const meQuery = queryOptions({
     }
     setCsrfToken(me.csrf_token ?? null);
     void rememberProfile(me);
+    followProfile(me.locale); // HAAL-232: the interface speaks the profile's language
     return me;
   },
   staleTime: (query) => (isDeviceProfile(query.state.data) ? 0 : 5 * 60_000),
   refetchInterval: (query) => (isDeviceProfile(query.state.data) ? 30_000 : false),
   retry: false,
+  // +++===+++ 2026-12-05 01:00 +04 — Hasan Alizada — HAAL-231. Runs without a connection too: the profile on this
+  // device answers, and TanStack Query pauses ("online" mode) a query started while the browser is offline.
+  networkMode: "always",
 });
+
+// +++===+++ 2026-12-04 21:00 +04 — Hasan Alizada — HAAL-230. The device first (FR-OFF-01, the owner's option A): a
+// network that is up but does not answer (a weak signal, Wi-Fi without internet) left the app on a white screen while
+// the start waited for GET /auth/session. Now the app opens at once from what this device knows (the session already
+// read in this tab, else the profile stored at the last sign-in) and the session is checked in the background; a
+// session that has ended on the server leads to the sign-in page as soon as the server answers (AppShell). Only a
+// device without a stored profile waits for the server, and no longer than the time limit of reads (api/client).
+/** The session to start a page of the app with, without waiting for the server when this device knows the user. */
+export async function sessionAtStart(queryClient: QueryClient): Promise<Me | null | undefined> {
+  const known = queryClient.getQueryState<Me | null>(meQueryKey);
+  if (known?.data !== undefined) {
+    void queryClient.query(meQuery).catch(() => undefined); // asks the server only when the session read is stale
+    return known.data;
+  }
+  const stored = await cachedProfile();
+  if (stored) {
+    log.info("profile_from_device", { reason: "start" });
+    // Stored as stale (updatedAt 0): the check below and every later look at the session ask the server again.
+    queryClient.setQueryData(meQueryKey, stored, { updatedAt: 0 });
+    followProfile(stored.locale);
+    void queryClient.query(meQuery).catch(() => undefined);
+    return stored;
+  }
+  return queryClient.query(meQuery);
+}
 
 /** Store a freshly created session (login, setup, invitation) without another round trip. */
 export function rememberSession(queryClient: QueryClient, me: Me, csrfToken: string): void {
   setCsrfToken(csrfToken);
   queryClient.setQueryData(meQueryKey, { ...me, csrf_token: csrfToken });
   void rememberProfile(me);
+  followProfile(me.locale);
 }
 
 /** Sign out: revoke the server session, forget the CSRF token and wipe all cached data on this device (ADR-0005). */
@@ -86,6 +114,13 @@ export function rememberSession(queryClient: QueryClient, me: Me, csrfToken: str
 // and confirmed first: useSignOut).
 export async function signOut(queryClient: QueryClient): Promise<void> {
   const user = queryClient.getQueryData<Me | null>(meQueryKey)?.id;
+  // +++===+++ 2026-12-04 08:00 +04 — Hasan Alizada — HAAL-226. Push, the local database and undo are loaded when signing
+  // out, not with this module: the sign-in page uses it too and stays light on a slow network.
+  const [{ disablePush }, { wipeLocalStore }, { bindUndoUser }] = await Promise.all([
+    import("@/lib/push"),
+    import("@/sync"),
+    import("@/lib/undo"),
+  ]);
   // +++===+++ 2026-10-28 — Hasan Alizada — HAAL-091. This browser stops receiving the user's reminders (while the
   // session still works); quietly, signing out goes on whatever happens.
   if (user) await disablePush(user, "sign_out").catch(() => undefined);

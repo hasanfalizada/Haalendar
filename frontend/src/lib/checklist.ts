@@ -129,3 +129,31 @@ export function checklistChanges(noteId: string, stored: readonly Row[], entries
   changes.remove = [...before.keys()].filter((id) => !left.has(id));
   return changes;
 }
+
+// +++===+++ 2026-12-05 14:00 +04 — Hasan Alizada — HAAL-236. Pasting several lines into a checklist item makes one item
+// per line (owner, 2026-12-05: as in Trello and Google Keep). Blank lines are skipped; a list marker at the start of a
+// line ("- ", "* ", "• ", "1. ", "[ ] ") goes, and "[x]" makes the item checked.
+const MARKER = /^\s*(?:[-*+•]\s+)?(?:\d{1,3}[.)]\s+)?(?:\[([ xX])\]\s*)?/;
+
+export interface PastedLine {
+  text: string;
+  checked: boolean;
+}
+
+/** The lines of pasted text as checklist items, or null when it is one line (an ordinary paste). */
+export function pastedLines(text: string): PastedLine[] | null {
+  const lines = text
+    .split(/\r\n|[\n\r\u2028\u2029]/)
+    .map((line) => {
+      const marker = MARKER.exec(line);
+      return {
+        text: line
+          .slice(marker?.[0].length ?? 0)
+          .trim()
+          .slice(0, TEXT_MAX),
+        checked: marker?.[1] === "x" || marker?.[1] === "X",
+      };
+    })
+    .filter((line) => line.text !== "");
+  return lines.length > 1 ? lines : null;
+}

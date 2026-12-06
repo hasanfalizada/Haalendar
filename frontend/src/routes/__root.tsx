@@ -6,8 +6,10 @@ import { createRootRouteWithContext, Link, Outlet, redirect } from "@tanstack/re
 import type { QueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
+import { meQueryKey } from "@/api/session";
 import { setupStatusQuery } from "@/api/setup";
 import { describeError, log } from "@/lib/log";
+import { cachedProfile } from "@/lib/profileCache";
 import { STANDALONE_LINK } from "@/components/ui/link-styles";
 
 export interface RouterContext {
@@ -30,6 +32,16 @@ function NotFound() {
 
 export const Route = createRootRouteWithContext<RouterContext>()({
   beforeLoad: async ({ context, location }) => {
+    // +++===+++ 2026-12-04 21:00 +04 — Hasan Alizada — HAAL-230. The device first: a device that keeps a signed-in
+    // profile has seen this installation set up, so the start does not wait for the answer (a network that does not
+    // answer left a white screen); it is read in the background for the pages that use it.
+    const known = context.queryClient.getQueryData(setupStatusQuery.queryKey);
+    // Not after signing out (the session is known to be over): the gate works as before.
+    const signedOut = context.queryClient.getQueryData(meQueryKey) === null;
+    if (known === undefined && !signedOut && location.pathname !== "/setup" && (await cachedProfile())) {
+      void context.queryClient.query(setupStatusQuery).catch(() => undefined);
+      return;
+    }
     const status = await context.queryClient.query(setupStatusQuery).catch((error: unknown) => {
       log.warn("setup_status_unavailable", { error: describeError(error) });
       return null;

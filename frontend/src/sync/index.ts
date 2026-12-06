@@ -19,14 +19,20 @@ import { type NewMutation, enqueue } from "./outbox";
 export type { NewMutation } from "./outbox";
 export type { SyncStatus } from "./engine";
 
-export const localKeys = {
-  all: ["local"] as const,
-  table: (entity: EntityType) => ["local", entity] as const,
-  // +++===+++ 2026-10-22 — Hasan Alizada — HAAL-054. Open conflicts of a user.
-  conflicts: (user: string) => ["local", "conflicts", user] as const,
-};
+import { localKeys } from "./keys";
+
+export { localKeys };
 
 let engine: SyncEngine | null = null;
+
+// +++===+++ 2026-12-04 21:30 +04 — Hasan Alizada — HAAL-230. What the engine sends before the outbox: the view switches
+// kept on this device (api/settingChoice registers it from the shell; that module imports this one).
+type BeforePush = (user: string) => Promise<"ok" | "network" | "auth">;
+let beforePush: BeforePush | null = null;
+
+export function setBeforePush(work: BeforePush | null): void {
+  beforePush = work;
+}
 
 export function startSync(user: string, queryClient: QueryClient): void {
   if (engine?.user === user) {
@@ -61,6 +67,7 @@ export function startSync(user: string, queryClient: QueryClient): void {
       const fresh = queryClient.getQueryData<Session>(["session", "me"]);
       return fresh === null ? "signedOut" : fresh?.csrf_token ? "ready" : "unreachable";
     },
+    () => (beforePush ? beforePush(user) : Promise.resolve("ok")),
   );
   engine.subscribe(notifyStatus);
   engine.start();

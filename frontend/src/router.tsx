@@ -2,7 +2,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter, type RouterHistory } from "@tanstack/react-router";
 
-import { localKeys } from "@/sync";
+import { localKeys } from "@/sync/keys";
 
 import { routeTree } from "./routeTree.gen";
 

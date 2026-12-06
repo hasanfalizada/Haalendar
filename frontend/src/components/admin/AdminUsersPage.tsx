@@ -36,6 +36,7 @@ import { InstanceSettingsCard } from "./InstanceSettingsCard";
 import { InviteDialog } from "./InviteDialog";
 import { type OneTimePassword, OneTimePasswordDialog } from "./OneTimePasswordDialog";
 import { PendingInvites } from "./PendingInvites";
+import { UpdateCard } from "./UpdateCard";
 import type { TFunction } from "i18next";
 
 type Action = "deactivate" | "reactivate" | "unlock" | "reset-password";
@@ -160,6 +161,7 @@ export function AdminUsersPage() {
       </div>
 
       <InstanceSettingsCard />
+      <UpdateCard />
       <PendingInvites formatDate={formatDate} />
 
       <div className="flex flex-col gap-2 px-4 py-3 md:flex-row">

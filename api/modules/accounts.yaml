@@ -574,6 +574,7 @@ components:
         password: { $ref: '#/components/schemas/NewPassword' }
         display_name: { type: string, minLength: 1, maxLength: 80 }
         time_zone: { $ref: '../components/common.yaml#/components/schemas/TimeZone' }
+        locale: { $ref: '../components/common.yaml#/components/schemas/Locale', description: 'The interface language at sign-up; English when absent (HAAL-232).' }
     TokenInput:
       type: object
       required: [token]
@@ -600,7 +601,7 @@ components:
         avatar_url: { oneOf: [{ type: string, format: uri-reference }, { type: 'null' }], description: 'Versioned URL of the avatar image, null without avatar.' }
         role: { type: string, enum: [admin, user] }
         time_zone: { $ref: '../components/common.yaml#/components/schemas/TimeZone' }
-        locale: { type: string, enum: [en] }
+        locale: { $ref: '../components/common.yaml#/components/schemas/Locale' }
         totp_enabled: { type: boolean }
         must_change_password: { type: boolean }
         # +++===+++ 2026-10-30 — Hasan Alizada — HAAL-140. Null as the server sends it (found by the contract check).
@@ -612,7 +613,7 @@ components:
       properties:
         display_name: { type: string, minLength: 1, maxLength: 80 }
         time_zone: { $ref: '../components/common.yaml#/components/schemas/TimeZone' }
-        locale: { type: string, enum: [en] }
+        locale: { $ref: '../components/common.yaml#/components/schemas/Locale' }
     Settings:
       # +++===+++ 2026-10-19 — Hasan Alizada — HAAL-045 (D-50). Created with the defaults on first use; theme is the
       # source of truth for every device (the browser keeps a cached copy for the first paint).

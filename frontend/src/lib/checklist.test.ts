@@ -2,7 +2,7 @@
 // Save writes, where an unchecked item goes back.
 import { describe, expect, it } from "vitest";
 
-import { checklistChanges, checklistOf, entriesOf, reposition, uncheckedIndex } from "./checklist";
+import { checklistChanges, checklistOf, entriesOf, pastedLines, reposition, uncheckedIndex } from "./checklist";
 import { comparePositions } from "./position";
 
 const item = (id: string, text: string, position: string, checked = false, extra: object = {}) => ({
@@ -75,5 +75,40 @@ describe("checklists", () => {
     expect(uncheckedIndex(entries, "U", (id) => positions[id] ?? null)).toBe(1);
     expect(uncheckedIndex(entries, "A", (id) => positions[id] ?? null)).toBe(0);
     expect(uncheckedIndex(entries, null, (id) => positions[id] ?? null)).toBe(2);
+  });
+});
+
+// +++===+++ 2026-12-05 14:00 +04 — Hasan Alizada — HAAL-236. Pasted lines become items.
+describe("pasted lines", () => {
+  it("splits on every kind of line break, skips blank lines and drops list markers", () => {
+    expect(pastedLines("Milk\r\nBread\n\n  Eggs  \rTea")).toEqual([
+      { text: "Milk", checked: false },
+      { text: "Bread", checked: false },
+      { text: "Eggs", checked: false },
+      { text: "Tea", checked: false },
+    ]);
+    expect(pastedLines("- Milk\n* Bread\n• Eggs\n1. Tea\n2) Jam\n- [ ] Rice\n- [x] Salt\n[X] Oil")).toEqual([
+      { text: "Milk", checked: false },
+      { text: "Bread", checked: false },
+      { text: "Eggs", checked: false },
+      { text: "Tea", checked: false },
+      { text: "Jam", checked: false },
+      { text: "Rice", checked: false },
+      { text: "Salt", checked: true },
+      { text: "Oil", checked: true },
+    ]);
+  });
+
+  it("leaves one line, and text that only looks like a marker, as it is", () => {
+    expect(pastedLines("Milk")).toBeNull();
+    expect(pastedLines("Milk\n\n")).toBeNull();
+    expect(pastedLines("-5 degrees\n2026 plan")).toEqual([
+      { text: "-5 degrees", checked: false },
+      { text: "2026 plan", checked: false },
+    ]);
+  });
+
+  it("cuts a line to the item length", () => {
+    expect(pastedLines(`${"a".repeat(600)}\nb`)?.[0]?.text).toHaveLength(500);
   });
 });

@@ -86,6 +86,10 @@ ADMIN_OPERATIONS = {
     ("delete", "/admin/invites/{id}"),
     ("get", "/admin/settings"),
     ("patch", "/admin/settings"),
+    # +++===+++ 2026-12-04 — Hasan Alizada — HAAL-227. The update check (D-144).
+    ("get", "/admin/update"),
+    ("post", "/admin/update/check"),
+    ("put", "/admin/update/dismissed"),
 }
 REFUSED = {403, 404}
 

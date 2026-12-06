@@ -16,11 +16,12 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { ChevronDown, ChevronRight, GripVertical, Plus, X } from "lucide-react";
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type ClipboardEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
-import { type ChecklistEntry, MAX_ITEMS, TEXT_MAX, uncheckedIndex } from "@/lib/checklist";
+import { type ChecklistEntry, MAX_ITEMS, pastedLines, TEXT_MAX, uncheckedIndex } from "@/lib/checklist";
+import { notify } from "@/lib/notify";
 import { useShortcut } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
 import { uuidv7 } from "@/lib/uuid";
@@ -42,10 +43,22 @@ interface RowProps {
   onCheck: (checked: boolean) => void;
   onRemove: () => void;
   onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
+  onPaste: (event: ClipboardEvent<HTMLInputElement>) => void;
   inputRef: (element: HTMLInputElement | null) => void;
 }
 
-function ItemRow({ entry, index, draggable, movable, onText, onCheck, onRemove, onKeyDown, inputRef }: RowProps) {
+function ItemRow({
+  entry,
+  index,
+  draggable,
+  movable,
+  onText,
+  onCheck,
+  onRemove,
+  onKeyDown,
+  onPaste,
+  inputRef,
+}: RowProps) {
   const { t } = useTranslation();
   const name = entry.text.trim() || t("todo.checklist.emptyItem", { number: index + 1 });
   const { setNodeRef: dragRef, listeners, isDragging } = useDraggable({ id: entry.id, disabled: !draggable });
@@ -97,6 +110,7 @@ function ItemRow({ entry, index, draggable, movable, onText, onCheck, onRemove, 
           onText(e.target.value);
         }}
         onKeyDown={onKeyDown}
+        onPaste={onPaste}
       />
       <Button variant="ghost" size="icon" aria-label={t("todo.checklist.remove", { item: name })} onClick={onRemove}>
         <X aria-hidden />
@@ -132,15 +146,18 @@ export function ChecklistEditor({ entries, onChange, positionOf }: ChecklistEdit
     useSensor(TouchSensor, { activationConstraint: { delay: 300, tolerance: 8 } }),
   );
 
-  // The field to focus once React has rendered the changed list.
-  const pendingFocus = useRef<string | null>(null);
+  // The field to focus once React has rendered the changed list (and where its caret goes, if not at the end).
+  const pendingFocus = useRef<{ id: string; caret: number | null } | null>(null);
   useEffect(() => {
     if (pendingFocus.current === null) return;
-    inputs.current.get(pendingFocus.current)?.focus();
+    const { id, caret } = pendingFocus.current;
+    const input = inputs.current.get(id);
+    input?.focus();
+    if (input && caret !== null) input.setSelectionRange(caret, caret);
     pendingFocus.current = null;
   });
-  const focus = (id: string | undefined) => {
-    if (id) pendingFocus.current = id;
+  const focus = (id: string | undefined, caret: number | null = null) => {
+    if (id) pendingFocus.current = { id, caret };
   };
   /** The unchecked list in a new order, the checked ones after it. */
   const withUnchecked = (list: ChecklistEntry[]) => [...list, ...checked];
@@ -202,6 +219,42 @@ export function ChecklistEditor({ entries, onChange, positionOf }: ChecklistEdit
       move(entry.id, event.key === "ArrowUp" ? -1 : 1);
     }
   };
+  // +++===+++ 2026-12-05 14:00 +04 — Hasan Alizada — HAAL-236. Several pasted lines make one item each (Trello, Google
+  // Keep): the first line goes into this item at the caret, the others become new items right after it, and the text
+  // after the caret moves to the end of the last one, as in a text editor. Beyond the 200 items nothing is added, and
+  // the toast says how many lines did not fit. One line pastes as before.
+  const paste = (entry: ChecklistEntry) => (event: ClipboardEvent<HTMLInputElement>) => {
+    if (entry.checked) return;
+    const lines = pastedLines(event.clipboardData.getData("text/plain"));
+    const [first, ...rest] = lines ?? [];
+    if (!first) return;
+    event.preventDefault();
+    const input = event.currentTarget;
+    const start = input.selectionStart ?? entry.text.length;
+    const before = entry.text.slice(0, start);
+    const after = entry.text.slice(input.selectionEnd ?? start);
+    const fitting = rest.slice(0, Math.max(0, MAX_ITEMS - entries.length));
+    const added = fitting.map((line, index) => ({
+      id: uuidv7(),
+      text: index === fitting.length - 1 ? (line.text + after).slice(0, TEXT_MAX) : line.text,
+      checked: line.checked,
+    }));
+    const head = (before + first.text).slice(0, TEXT_MAX);
+    const current = { ...entry, text: added.length > 0 ? head : (head + after).slice(0, TEXT_MAX) };
+    const index = unchecked.findIndex((candidate) => candidate.id === entry.id);
+    const list = [
+      ...unchecked.slice(0, index),
+      current,
+      ...added.filter((item) => !item.checked),
+      ...unchecked.slice(index + 1),
+    ];
+    onChange([...list, ...checked, ...added.filter((item) => item.checked)]);
+    const last = added.filter((item) => !item.checked).at(-1);
+    if (last) focus(last.id, last.text.length - after.length);
+    else focus(entry.id, head.length);
+    const dropped = rest.length - fitting.length;
+    if (dropped > 0) notify.failure(t("todo.checklist.pasteFull", { count: dropped, max: MAX_ITEMS }));
+  };
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     if (!over || active.id === over.id) return;
     const from = unchecked.findIndex((entry) => entry.id === active.id);
@@ -225,6 +278,7 @@ export function ChecklistEditor({ entries, onChange, positionOf }: ChecklistEdit
         remove(entry.id);
       }}
       onKeyDown={keys(entry, list)}
+      onPaste={paste(entry)}
       inputRef={(element) => {
         if (element) inputs.current.set(entry.id, element);
         else inputs.current.delete(entry.id);

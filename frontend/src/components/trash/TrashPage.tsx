@@ -8,13 +8,14 @@
 // Delete does nothing here: the trash keeps everything (no purge, D-38).
 // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-222 (D-142). A search field: the words of the title, searched on the
 // server as typed (a moment after), with the module; an empty result says what was searched for.
-import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Search, Trash2 } from "lucide-react";
 import { useDeferredValue, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { restoreFromTrash } from "@/api/generated/sdk.gen";
 import type { TrashEntry } from "@/api/generated/types.gen";
+import { meQuery } from "@/api/session";
 import { type TrashModule, trashKeys, trashQuery } from "@/api/trash";
 import { runWrite } from "@/api/write";
 import { BulkBar } from "@/components/ui/bulk-bar";
@@ -23,6 +24,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Select } from "@/components/ui/input";
 import { RecordTimestamps } from "@/components/ui/record-timestamps";
 import { useListNavigation } from "@/lib/useListNavigation";
+import { restoreOnDevice } from "./trashWrites";
 import { useSelection } from "@/lib/useSelection";
 import { cn } from "@/lib/utils";
 
@@ -62,8 +64,33 @@ export function TrashPage() {
   } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function restore(targets: { type: string; id: string }[]) {
+  // +++===+++ 2026-12-04 23:30 +04 — Hasan Alizada — HAAL-231. A list from this device (no connection) is restored
+  // through the outbox; the question about a container in the trash is the same.
+  const fromDevice = trash.data?.pages.some((page) => page.fromDevice) ?? false;
+  const { data: me } = useQuery(meQuery);
+
+  async function restoreOnThisDevice(user: string, targets: { type: string; id: string }[], confirmed: boolean) {
+    const outcome = await restoreOnDevice(
+      user,
+      targets,
+      {
+        restored: (count) => t("trash.restored", { count }),
+        needConnection: (count) => t("trash.needsConnection", { count }),
+      },
+      confirmed,
+    );
+    if (outcome.blocked) setPendingParent(outcome.blocked);
+    selection.clear();
+  }
+
+  async function restore(targets: { type: string; id: string }[], confirmed = false) {
     setBusy(true);
+    if (fromDevice && me) {
+      await restoreOnThisDevice(me.id, targets, confirmed);
+      setBusy(false);
+      await queryClient.invalidateQueries({ queryKey: trashKeys.all });
+      return;
+    }
     const result = await runWrite({
       name: "trash_restore",
       run: () =>
@@ -157,6 +184,7 @@ export function TrashPage() {
       ) : (
         <div className="flex flex-col gap-2 px-4 py-3">
           <p className="text-[13px] text-muted">{t("trash.intro")}</p>
+          {fromDevice ? <p className="text-[13px] text-muted">{t("trash.fromDevice")}</p> : null}
           {trash.isError ? (
             <p role="alert" className="text-[13px] text-danger">
               {t("trash.loadFailed")}
@@ -247,7 +275,7 @@ export function TrashPage() {
           if (!pendingParent) return;
           const { parent, entries: blocked } = pendingParent;
           setPendingParent(null);
-          await restore([{ type: parent.type, id: parent.id }, ...blocked]);
+          await restore([{ type: parent.type, id: parent.id }, ...blocked], true);
         }}
         onClose={() => {
           setPendingParent(null);

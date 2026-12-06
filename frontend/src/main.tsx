@@ -6,6 +6,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import "./styles.css";
+import { languageReady } from "@/i18n";
 import { log } from "@/lib/log";
 import { prefetchOnDemandCode } from "@/lib/prefetch";
 import { listenForInstall, registerServiceWorker } from "@/lib/pwa";
@@ -33,10 +34,14 @@ for (const match of router.matchRoutes(window.location.pathname === "/" ? "/cale
 const container = document.getElementById("root");
 if (!container) throw new Error("#root element missing in index.html");
 
-createRoot(container).render(
-  <StrictMode>
-    <App queryClient={queryClient} router={router} />
-  </StrictMode>,
-);
+// +++===+++ 2026-12-05 12:00 +04 — Hasan Alizada — HAAL-232. The first paint waits for the start language (at once for
+// English; another language loads its texts first), so the screen does not flash in English.
+void languageReady.then(() => {
+  createRoot(container).render(
+    <StrictMode>
+      <App queryClient={queryClient} router={router} />
+    </StrictMode>,
+  );
+});
 log.info("app_mounted", { mode: import.meta.env.MODE });
 prefetchOnDemandCode();
