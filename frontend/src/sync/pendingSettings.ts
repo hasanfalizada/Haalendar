@@ -31,18 +31,33 @@ async function store(user: string, list: PendingSetting[]): Promise<void> {
   else await db.meta.put({ key: KEY, value: list });
 }
 
+// +++===+++ 2026-12-06 — Hasan Alizada — HAAL-249 (was P33). The kept list is read and written in one step: a choice made
+// while the sync engine forgot an earlier one it had just sent (right after a reload) was overwritten by the older list
+// and lost (CI run 47686434001). The changes of a tab run one after another (the sync engine and the switches of a tab
+// share it; another tab's change between a read and a write stays possible, as two tabs switching at once).
+let changing: Promise<unknown> = Promise.resolve();
+
+function change(user: string, edit: (list: PendingSetting[]) => PendingSetting[] | null): Promise<void> {
+  const turn = changing.then(async () => {
+    const next = edit(await pendingSettings(user));
+    if (next) await store(user, next);
+  });
+  changing = turn.catch(() => undefined);
+  return turn;
+}
+
 /** Keeps a switch until the server has it; it replaces an earlier choice of the same switch. */
-export async function keepSetting(user: string, change: PendingSetting): Promise<void> {
-  const list = (await pendingSettings(user)).filter((kept) => !sameSwitch(kept, change));
-  await store(user, [...list, change]);
+export function keepSetting(user: string, kept: PendingSetting): Promise<void> {
+  return change(user, (list) => [...list.filter((other) => !sameSwitch(other, kept)), kept]);
 }
 
 /** Forgets the given switches (sent, or refused by the server); a choice made meanwhile stays. */
-export async function forgetSettings(user: string, done: readonly PendingSetting[]): Promise<void> {
-  const sent = new Set(done.map((change) => JSON.stringify(change)));
-  const list = await pendingSettings(user);
-  const left = list.filter((kept) => !sent.has(JSON.stringify(kept)));
-  if (left.length !== list.length) await store(user, left);
+export function forgetSettings(user: string, done: readonly PendingSetting[]): Promise<void> {
+  const sent = new Set(done.map((item) => JSON.stringify(item)));
+  return change(user, (list) => {
+    const left = list.filter((kept) => !sent.has(JSON.stringify(kept)));
+    return left.length !== list.length ? left : null;
+  });
 }
 
 function withHidden(list: readonly string[], id: string, hide: boolean): string[] {
