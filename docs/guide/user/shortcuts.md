@@ -15,8 +15,9 @@ keys do nothing while you type in a field.
 | `Alt+1`, `Alt+2`, `Alt+3` | Go to Calendar, To-Do, Kanban |
 | `/` | Search |
 | `Mod+K` | Commands and search |
-| `Mod+Z` | Undo |
+| `Mod+Z` | Undo (an older change, or one of another page, opens History and asks) |
 | `Mod+Shift+Z` or `Ctrl+Y` | Redo |
+| `Alt+H` | History of changes |
 | `F6` / `Shift+F6` | Next / previous area of the page |
 | `Mod+S` or `Mod+Enter` | Save the open editor |
 | `Esc` | Close a window, clear the selection |

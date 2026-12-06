@@ -5,6 +5,10 @@
 // through runWrite and report themselves; a step whose record was changed meanwhile cannot be undone and is dropped,
 // a step that failed for lack of connection stays for another try. History belongs to one user and is cleared on
 // sign-out.
+// +++===+++ 2026-12-06 17:00 +04 — Hasan Alizada — HAAL-243 (D-155). Undo that cannot surprise: each step keeps when
+// and on which page it was made; Ctrl/Cmd+Z undoes at once only the latest step of the page shown made in the last 10
+// minutes, and otherwise opens the History panel at that step and asks. The panel lists the steps (undoTo / redoTo walk
+// up to the chosen one, one step after another, with one notice); the notice of an undo offers Redo.
 import i18n from "@/i18n";
 import { runWrite, type WriteFailureCode } from "@/api/write";
 
@@ -12,6 +16,8 @@ import { log } from "./log";
 import { notify } from "./notify";
 
 export const UNDO_LIMIT = 50;
+/** A step younger than this, made on the page shown, is undone by Ctrl/Cmd+Z without asking (D-155). */
+export const RECENT_MS = 10 * 60_000;
 const STORAGE_KEY = "haalendar.undo";
 
 export interface UndoLabel {
@@ -24,6 +30,10 @@ export interface UndoStep<P = unknown> {
   kind: string;
   label: UndoLabel;
   payload: P;
+  /** When the step was recorded (ms since the epoch) and on which page ("calendar", "todo", …); absent in steps kept
+   *  from before HAAL-243, which count as old. */
+  at?: number;
+  area?: string;
   /** Batch interrupted half-way: the parts already done in this direction (with their updated payloads). */
   carry?: UndoStep[];
 }
@@ -49,6 +59,7 @@ interface History {
 
 const handlers = new Map<string, UndoHandler<unknown>>();
 const listeners = new Set<() => void>();
+const historyOpeners = new Set<(stepId: string | null) => void>();
 const appliedListeners = new Set<() => void>();
 let history: History = read();
 let queue: Promise<unknown> = Promise.resolve();
@@ -112,10 +123,21 @@ export function batchStep(label: UndoLabel, steps: UndoStep[]): UndoStep<UndoSte
   return newStep("batch", label, steps);
 }
 
+/** The page a step belongs to: the first part of the address ("calendar", "todo", "kanban", "settings", …). */
+export function currentArea(): string {
+  return window.location.pathname.split("/")[1] ?? "";
+}
+
 export function record(step: UndoStep): void {
   if (!handlers.has(step.kind)) throw new Error(`No undo handler for "${step.kind}"`);
-  commit({ ...history, done: [...history.done, step].slice(-UNDO_LIMIT), undone: [] });
+  const stamped: UndoStep = { ...step, at: Date.now(), area: currentArea() };
+  commit({ ...history, done: [...history.done, stamped].slice(-UNDO_LIMIT), undone: [] });
   log.debug("undo_step_recorded", { kind: step.kind, depth: history.done.length });
+}
+
+/** The history as it is now (a new object after every change: usable with useSyncExternalStore). */
+export function undoHistory(): Readonly<{ done: readonly UndoStep[]; undone: readonly UndoStep[] }> {
+  return history;
 }
 
 export function undoState(): { canUndo: boolean; canRedo: boolean; depth: number } {
@@ -193,13 +215,13 @@ async function operate(step: UndoStep, direction: "undo" | "redo"): Promise<Outc
   return { ok: true, stale: false, step: { ...step, payload } };
 }
 
-function run(direction: "undo" | "redo", stepId?: string): Promise<void> {
-  const task = queue.then(async () => {
+function run(direction: "undo" | "redo", stepId?: string, quiet = false): Promise<boolean> {
+  const task = queue.then(async (): Promise<boolean> => {
     const source = direction === "undo" ? history.done : history.undone;
     const step = stepId ? source.find((s) => s.id === stepId) : source[source.length - 1];
     if (!step) {
       if (!stepId) notify.info(i18n.t(direction === "undo" ? "undo.nothingToUndo" : "undo.nothingToRedo"));
-      return;
+      return false;
     }
     const outcome = await perform(step, direction);
     const rest = source.filter((s) => s.id !== step.id);
@@ -213,8 +235,14 @@ function run(direction: "undo" | "redo", stepId?: string): Promise<void> {
       appliedListeners.forEach((listener) => {
         listener();
       });
-      notify.success(i18n.t(direction === "undo" ? "undo.undone" : "undo.redone", { label: labelText(step.label) }));
-      return;
+      if (!quiet) {
+        const text = i18n.t(direction === "undo" ? "undo.undone" : "undo.redone", { label: labelText(step.label) });
+        notify.success(
+          text,
+          direction === "undo" ? { action: { label: i18n.t("undo.redoAction"), run: () => void redo(step.id) } } : {},
+        );
+      }
+      return true;
     }
     if (outcome.stale) {
       commit(direction === "undo" ? { ...history, done: rest } : { ...history, undone: rest });
@@ -222,25 +250,81 @@ function run(direction: "undo" | "redo", stepId?: string): Promise<void> {
       notify.failure(
         i18n.t(direction === "undo" ? "undo.cannotUndo" : "undo.cannotRedo", { label: labelText(step.label) }),
       );
-      return;
+      return false;
     }
     // No connection, no answer, server error: the step stays (what is left of it); Ctrl+Z / Ctrl+Shift+Z tries again.
     const kept = source.map((s) => (s.id === step.id ? outcome.step : s));
     commit(direction === "undo" ? { ...history, done: kept } : { ...history, undone: kept });
     log.warn(`${direction}_failed`, { kind: step.kind });
     notify.failure(outcome.reason ?? i18n.t("write.reasons.generic"));
+    return false;
   });
-  queue = task.catch(() => undefined);
+  queue = task.catch(() => false);
   return task;
 }
 
-/** Undo the latest step, or the given one (Undo button in a notification). */
-export function undo(stepId?: string): Promise<void> {
-  return run("undo", stepId);
+/** Undo the latest step, or the given one (Undo button in a notification, the History panel). */
+export async function undo(stepId?: string): Promise<void> {
+  await run("undo", stepId);
 }
 
-export function redo(): Promise<void> {
-  return run("redo");
+/** Redo the latest undone step, or the given one (Redo button in the notice of an undo). */
+export async function redo(stepId?: string): Promise<void> {
+  await run("redo", stepId);
+}
+
+/**
+ * Undo (or redo) one step after another up to and including the given one, as in the History panel; stops at the
+ * first step that fails (its own notice says why). One notice for the whole walk.
+ */
+async function walk(direction: "undo" | "redo", stepId: string): Promise<void> {
+  const source = () => (direction === "undo" ? history.done : history.undone);
+  let count = 0;
+  while (source().some((step) => step.id === stepId)) {
+    if (!(await run(direction, undefined, true))) break;
+    count += 1;
+  }
+  log.info(`${direction}_walk`, { count });
+  if (count > 0) notify.success(i18n.t(direction === "undo" ? "undo.undoneSteps" : "undo.redoneSteps", { count }));
+}
+
+export function undoTo(stepId: string): Promise<void> {
+  return walk("undo", stepId);
+}
+
+export function redoTo(stepId: string): Promise<void> {
+  return walk("redo", stepId);
+}
+
+/** Open the History panel, at the given step when Ctrl/Cmd+Z asks about it. */
+export function openUndoHistory(stepId: string | null = null): void {
+  historyOpeners.forEach((open) => {
+    open(stepId);
+  });
+}
+
+export function subscribeUndoHistoryOpen(open: (stepId: string | null) => void): () => void {
+  historyOpeners.add(open);
+  return () => {
+    historyOpeners.delete(open);
+  };
+}
+
+/** Whether Ctrl/Cmd+Z may undo the step without asking: made on the page shown in the last 10 minutes (D-155). */
+export function undoesAtOnce(step: UndoStep, now = Date.now()): boolean {
+  return step.at !== undefined && now - step.at <= RECENT_MS && step.area === currentArea();
+}
+
+/** Ctrl/Cmd+Z: the latest step at once when it is recent and of this page, otherwise the History panel asks. */
+export async function undoFromKeyboard(): Promise<void> {
+  await queue;
+  const latest = history.done[history.done.length - 1];
+  if (!latest || undoesAtOnce(latest)) {
+    await undo();
+    return;
+  }
+  log.info("undo_asked", { kind: latest.kind });
+  openUndoHistory(latest.id);
 }
 
 registerUndo<UndoStep[]>("batch", {

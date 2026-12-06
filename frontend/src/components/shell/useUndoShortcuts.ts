@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
 import { useShortcut } from "@/lib/shortcuts";
-import { bindUndoUser, redo, subscribeUndoApplied, undo } from "@/lib/undo";
+import { bindUndoUser, openUndoHistory, redo, subscribeUndoApplied, undoFromKeyboard } from "@/lib/undo";
 
 export function useUndoShortcuts(user: string | null): void {
   const queryClient = useQueryClient();
@@ -23,7 +23,8 @@ export function useUndoShortcuts(user: string | null): void {
     keys: ["Mod+Z"],
     group: "editing",
     label: "shortcuts.undo",
-    handler: () => void undo(),
+    // +++===+++ 2026-12-06 17:00 +04 — Hasan Alizada — HAAL-243 (D-155). An old step or one of another page is asked.
+    handler: () => void undoFromKeyboard(),
   });
   useShortcut({
     id: "redo",
@@ -31,5 +32,15 @@ export function useUndoShortcuts(user: string | null): void {
     group: "editing",
     label: "shortcuts.redo",
     handler: () => void redo(),
+  });
+  // +++===+++ 2026-12-06 17:00 +04 — Hasan Alizada — HAAL-243 (D-155). The History panel (Ctrl+H is the browser's own).
+  useShortcut({
+    id: "undo-history",
+    keys: ["Alt+H"],
+    group: "editing",
+    label: "shortcuts.undoHistory",
+    handler: () => {
+      openUndoHistory();
+    },
   });
 }

@@ -8,6 +8,7 @@ import { useNavigate } from "@tanstack/react-router";
 import {
   CircleHelp,
   Download,
+  History,
   Info,
   LogOut,
   MonitorSmartphone,
@@ -20,6 +21,7 @@ import { type ReactNode, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { log } from "@/lib/log";
+import { openUndoHistory } from "@/lib/undo";
 import { useInstallPrompt } from "@/lib/useInstallPrompt";
 import { useSignOut, useSigningOut } from "@/lib/useSignOut";
 
@@ -28,7 +30,7 @@ import { FormattingHelpDialog } from "@/components/markdown/FormattingHelpLazy";
 import { AboutDialog, HelpDialog } from "./HelpAboutDialogs";
 
 export interface MenuAction {
-  id: "profile" | "settings" | "export" | "sync" | "help" | "about" | "install" | "sign-out";
+  id: "profile" | "settings" | "export" | "sync" | "history" | "help" | "about" | "install" | "sign-out";
   label: string;
   icon: LucideIcon;
   run: () => void;
@@ -67,6 +69,16 @@ export function useUserMenu(): { actions: MenuAction[]; dialogs: ReactNode } {
     { id: "settings", label: t("userMenu.settings"), icon: Settings, run: go("settings") },
     { id: "export", label: t("userMenu.export"), icon: Download, run: go("export", "export"), movesFocus: true },
     { id: "sync", label: t("userMenu.sync"), icon: RefreshCw, run: go("sync", "sync"), movesFocus: true },
+    // +++===+++ 2026-12-06 17:00 +04 — Hasan Alizada — HAAL-243 (D-155). The History panel of undo.
+    {
+      id: "history",
+      label: t("userMenu.history"),
+      icon: History,
+      run: () => {
+        log.info("user_menu", { action: "history" });
+        openUndoHistory();
+      },
+    },
     {
       id: "help",
       label: t("userMenu.help"),
