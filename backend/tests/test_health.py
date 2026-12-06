@@ -65,7 +65,8 @@ def test_migration_head_is_latest() -> None:
     # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-218: a sound when a reminder comes (0043).
     # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-220: the colour theme of the app (0044).
     # +++===+++ 2026-12-04 — Hasan Alizada — HAAL-227: the update check (0045).
-    assert migration_head() == "0045"
+    # +++===+++ 2026-12-06 — Hasan Alizada — HAAL-240: subscription links of calendars (0046).
+    assert migration_head() == "0046"
 
 
 def test_the_version_of_an_image_is_the_version_of_its_release(monkeypatch: pytest.MonkeyPatch) -> None:

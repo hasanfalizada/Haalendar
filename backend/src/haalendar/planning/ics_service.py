@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from haalendar.accounts.models import UserAccount
@@ -145,16 +145,20 @@ async def import_ics(
     return report
 
 
-async def calendar_events(db: AsyncSession, calendar_id: uuid.UUID) -> list[ics.IcsEvent]:
-    """Every live event of the calendar as written to an .ics file (read under the caller's row-level security)."""
-    rows = (
-        await db.execute(
-            select(Item, Event)
-            .join(Event, Event.id == Item.id)
-            .where(Item.container_id == calendar_id, Item.kind == "event", Item.deleted_at.is_(None))
-            .order_by(Event.start_date, Item.created_at, Item.id)
-        )
-    ).all()
+async def calendar_events(
+    db: AsyncSession, calendar_id: uuid.UUID, since: date | None = None
+) -> list[ics.IcsEvent]:
+    """Every live event of the calendar as written to an .ics file (read under the caller's row-level security);
+    with `since` (HAAL-240, a subscription) only events ending on or after that day, and every repeating series."""
+    query = (
+        select(Item, Event)
+        .join(Event, Event.id == Item.id)
+        .where(Item.container_id == calendar_id, Item.kind == "event", Item.deleted_at.is_(None))
+        .order_by(Event.start_date, Item.created_at, Item.id)
+    )
+    if since is not None:
+        query = query.where(or_(Event.rrule.is_not(None), Event.end_date >= since))
+    rows = (await db.execute(query)).all()
     series = [event.id for _, event in rows if event.rrule]
     excluded: dict[uuid.UUID, list[date]] = {}
     if series:

@@ -20,6 +20,11 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ### Added
 
+- A subscription link for each calendar (**Subscription link…** in its menu): the calendar of a phone, its widgets and a
+  watch show the calendar's events, read only — Subscribe on an iPhone, iPad or Mac, From URL in Google Calendar for
+  Android. The link can be copied again, replaced or turned off; it holds the events of the last year and every
+  repeating series. One new migration; nothing to change in `.env`.
+
 - The installed app on a phone: a long press on its icon offers **New event**, **New note**, To-Do and Kanban;
   **Share to Haalendar** in other apps' Share menu on Android opens what was shared as a new note; the icon shows the
   number of overdue events while the overdue counter is on (where the system allows it: iPhone with notifications

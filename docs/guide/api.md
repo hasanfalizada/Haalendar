@@ -4,7 +4,7 @@
 
 Haalendar API 1.4.0: Calendar, To-Do and Kanban — self-hosted, multi-user, offline-first. The contract is [`api/openapi.yaml`](../../api/openapi.yaml) (OpenAPI 3.1); this page is written from it, and a test fails when the two differ. How to call the API from a script: [api-usage.md](api-usage.md).
 
-Base path: `/api/v1`, on the address of the installation. 126 operations, 70 of them served by the server; the others are described for completeness and say how their data is reached instead (most through offline sync).
+Base path: `/api/v1`, on the address of the installation. 130 operations, 74 of them served by the server; the others are described for completeness and say how their data is reached instead (most through offline sync).
 
 ## Conventions
 
@@ -32,7 +32,7 @@ Operations marked **Public** need neither.
 - [auth](#tag-auth) — Login, registration, password reset, re-authentication, OIDC (13)
 - [account](#tag-account) — Current user, settings, sessions, 2FA, push (18)
 - [admin](#tag-admin) — Account administration (no content access) (11)
-- [calendar](#tag-calendar) — Calendars, events, occurrences (16)
+- [calendar](#tag-calendar) — Calendars, events, occurrences (20)
 - [todo](#tag-todo) — Notes (5)
 - [kanban](#tag-kanban) — Boards, columns, cards (16)
 - [items](#tag-items) — Sub-resources shared by events, notes and cards (26)
@@ -1259,6 +1259,97 @@ Needs read access (also a calendar shared for viewing, hidden or archived); sent
 |---|---|---|
 | 200 | iCalendar file | `text/calendar` string |
 | 401 | Not authenticated or session expired (`session_expired`). | `application/problem+json` [Problem](#schema-problem) |
+| 404 | Resource does not exist or is not visible to the user (no existence leak). | `application/problem+json` [Problem](#schema-problem) |
+
+### GET /calendars/{id}/feed
+
+<a id="op-getcalendarfeed"></a>
+
+The caller's subscription link of the calendar, if one is on — FR-CAL-37
+
+Needs read access. The link can be shown again at any time while it is on.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | [Uuid](#schema-uuid) | yes |  |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| 200 | The link or none | `application/json` [CalendarFeed](#schema-calendarfeed) |
+| 401 | Not authenticated or session expired (`session_expired`). | `application/problem+json` [Problem](#schema-problem) |
+| 404 | Resource does not exist or is not visible to the user (no existence leak). | `application/problem+json` [Problem](#schema-problem) |
+
+### POST /calendars/{id}/feed
+
+<a id="op-createcalendarfeed"></a>
+
+Turn the subscription link on, or replace it with a new one (the previous link stops at once)
+
+Needs read access. One link per calendar and user.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | [Uuid](#schema-uuid) | yes |  |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| 200 | The new link | `application/json` [CalendarFeed](#schema-calendarfeed) |
+| 401 | Not authenticated or session expired (`session_expired`). | `application/problem+json` [Problem](#schema-problem) |
+| 403 | Authenticated but not allowed (`forbidden`, `csrf_failed`, `reauth_required`). | `application/problem+json` [Problem](#schema-problem) |
+| 404 | Resource does not exist or is not visible to the user (no existence leak). | `application/problem+json` [Problem](#schema-problem) |
+
+### DELETE /calendars/{id}/feed
+
+<a id="op-deletecalendarfeed"></a>
+
+Turn the subscription link off; it stops at once
+
+- **Soft delete:** Sets revoked_at on the link; the row is kept.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | [Uuid](#schema-uuid) | yes |  |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| 204 | The link is off |  |
+| 401 | Not authenticated or session expired (`session_expired`). | `application/problem+json` [Problem](#schema-problem) |
+| 403 | Authenticated but not allowed (`forbidden`, `csrf_failed`, `reauth_required`). | `application/problem+json` [Problem](#schema-problem) |
+| 404 | Resource does not exist or is not visible to the user (no existence leak). | `application/problem+json` [Problem](#schema-problem) |
+
+### GET /feeds/{token}.ics
+
+<a id="op-getfeedics"></a>
+
+The calendar behind a subscription link as .ics (public; the secret in the address is the access)
+
+- **Public:** no sign-in needed.
+
+Events that ended at most a year ago, every repeating series, as the owner of the link sees the calendar; 404 once the link is off or replaced, or the owner of the link can no longer read the calendar.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `token` | path | string | yes | pattern `^[A-Za-z0-9_-]{43}$` |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| 200 | iCalendar feed | `text/calendar` string |
 | 404 | Resource does not exist or is not visible to the user (no existence leak). | `application/problem+json` [Problem](#schema-problem) |
 
 ### POST /events
@@ -3496,6 +3587,17 @@ Type: string: `event`, `note`, `card`, `calendar`
 | `is_default` | boolean | yes |  |
 | `archived_at` | [Timestamp](#schema-timestamp) or null |  |  |
 | `permission` | string: `owner`, `edit`, `view` | yes | Current user's access |
+
+### CalendarFeed
+
+<a id="schema-calendarfeed"></a>
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `active` | boolean | yes |  |
+| `url` | string (uri) |  |  |
+| `webcal_url` | string |  |  |
+| `created_at` | [Timestamp](#schema-timestamp) |  |  |
 
 ### CalendarInput
 

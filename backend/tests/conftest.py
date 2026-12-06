@@ -157,7 +157,10 @@ def clean_db(owner_db_url: str, db_url: str) -> Iterator[str]:
         # +++===+++ 2026-10-16 — Hasan Alizada — HAAL-030. The documented maintenance path: a superuser session with
         # replica replication role skips the no-delete triggers (throw-away test database only).
         conn.execute("SET session_replication_role = replica")
-        conn.execute("TRUNCATE session, auth_token, recovery_code, share, calendar RESTART IDENTITY")
+        # +++===+++ 2026-12-06 — Hasan Alizada — HAAL-240. calendar_feed refers to calendar.
+        conn.execute(
+            "TRUNCATE session, auth_token, recovery_code, share, calendar_feed, calendar RESTART IDENTITY"
+        )
         # +++===+++ 2026-10-18 — Hasan Alizada — HAAL-043. Items, attachments, exports and queued jobs as well.
         conn.execute(
             "TRUNCATE attachment, item, export_request, procrastinate_events, procrastinate_jobs CASCADE"

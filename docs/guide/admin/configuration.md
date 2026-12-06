@@ -95,6 +95,13 @@ always come as push and in-app notifications, never by mail.
 | `HAALENDAR_METRICS_ENABLED` | `false` | Prometheus metrics at `/metrics` |
 | `HAALENDAR_METRICS_TOKEN` | — | Required with metrics, at least 24 characters: scrape with `Authorization: Bearer <token>` |
 
+<!-- +++===+++ 2026-12-06 15:50 +04 — Hasan Alizada — HAAL-240 (D-154). The secret of a subscription link is in its
+address. -->
+The address of a calendar's subscription link (`/api/v1/feeds/<secret>.ics`) is its access: Haalendar never logs it,
+but a reverse proxy in front of it may. The bundled Caddy keeps no access log; for your own proxy, leave that path out
+of its access log or keep the log as private as the data. The link is built from `HAALENDAR_PUBLIC_URL`, so the address
+people open must be set there.
+
 ## Backups
 
 Read by `scripts/backup.sh` ([backup.md](backup.md)).

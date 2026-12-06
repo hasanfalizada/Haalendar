@@ -135,7 +135,8 @@ describe("calendar list", { timeout: 15_000 }, () => {
       .getAllByRole("menuitem")
       .map((item) => item.textContent);
     // The default: no default, archive or delete. +++===+++ 2026-10-29 — Hasan Alizada — HAAL-095: import and export.
-    expect(items).toEqual(["Edit name and color…", "Share…", "Import .ics…", "Export .ics"]);
+    // +++===+++ 2026-12-06 — Hasan Alizada — HAAL-240: the subscription link.
+    expect(items).toEqual(["Edit name and color…", "Share…", "Import .ics…", "Export .ics", "Subscription link…"]);
   });
 
   it("hiding saves the setting and the events go", async () => {
@@ -312,7 +313,7 @@ describe("calendar list", { timeout: 15_000 }, () => {
       within(menu)
         .getAllByRole("menuitem")
         .map((item) => item.textContent),
-    ).toEqual(["Export .ics", "Leave"]);
+    ).toEqual(["Export .ics", "Subscription link…", "Leave"]);
     await user.keyboard("{Escape}");
 
     await user.click(within(await menuOf(user, sidebar, "Work")).getByRole("menuitem", { name: "Import .ics…" }));
@@ -340,5 +341,60 @@ describe("calendar list", { timeout: 15_000 }, () => {
     });
     menu = await menuOf(user, sidebar, "Work");
     expect(within(menu).getByRole("menuitem", { name: "Export .ics" })).toBeInTheDocument();
+  });
+});
+
+// +++===+++ 2026-12-06 15:40 +04 — Hasan Alizada — HAAL-240 (D-154). The subscription link: none, created (the address
+// to copy and Subscribe with webcal:), replaced and turned off; a shared calendar has it too.
+describe("the subscription link", { timeout: 20_000 }, () => {
+  const URL_1 = "https://cal.example.org/api/v1/feeds/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.ics";
+  const URL_2 = "https://cal.example.org/api/v1/feeds/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ics";
+  const on = (url: string) => ({
+    active: true,
+    url,
+    webcal_url: url.replace("https://", "webcal://"),
+    created_at: "2026-12-06T10:00:00Z",
+  });
+
+  it("is created, shown with its address, replaced and turned off", async () => {
+    let created = 0;
+    const { user, sidebar, calls } = await open({
+      [`GET /calendars/${WORK}/feed`]: () => json({ active: false }),
+      [`POST /calendars/${WORK}/feed`]: () => json(on(++created === 1 ? URL_1 : URL_2)),
+      [`DELETE /calendars/${WORK}/feed`]: () => new Response(null, { status: 204 }),
+    });
+    await user.click(within(await menuOf(user, sidebar, "Work")).getByRole("menuitem", { name: "Subscription link…" }));
+    const dialog = await screen.findByRole("dialog", { name: "Subscription link of Work" });
+    expect(await within(dialog).findByText("No subscription link yet.")).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole("button", { name: "Create link" }));
+    expect(await within(dialog).findByRole("textbox", { name: "Subscription address" })).toHaveValue(URL_1);
+    expect(within(dialog).getByRole("link", { name: "Subscribe" })).toHaveAttribute(
+      "href",
+      URL_1.replace("https://", "webcal://"),
+    );
+
+    await user.click(within(dialog).getByRole("button", { name: "New link" }));
+    await waitFor(() => {
+      expect(within(dialog).getByRole("textbox", { name: "Subscription address" })).toHaveValue(URL_2);
+    });
+
+    await user.click(within(dialog).getByRole("button", { name: "Turn off" }));
+    expect(await within(dialog).findByText("No subscription link yet.")).toBeInTheDocument();
+    expect(calls.filter((call) => call.path.endsWith("/feed")).map((call) => call.method)).toEqual([
+      "GET",
+      "POST",
+      "POST",
+      "DELETE",
+    ]);
+  });
+
+  it("is offered for a calendar shared with the user", async () => {
+    const { user, sidebar } = await open({ [`GET /calendars/${BOBS}/feed`]: () => json(on(URL_1)) });
+    await user.click(
+      within(await menuOf(user, sidebar, "Family")).getByRole("menuitem", { name: "Subscription link…" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Subscription link of Family" });
+    expect(await within(dialog).findByRole("textbox", { name: "Subscription address" })).toHaveValue(URL_1);
   });
 });
