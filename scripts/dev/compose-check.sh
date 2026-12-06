@@ -229,8 +229,13 @@ check "healthy with the proxy" healthy
 https_ready() { curl -ksSf "$HTTPS/api/v1/health/ready" 2>/dev/null | grep -q '"status":"ready"'; }
 for _ in $(seq 1 20); do https_ready && break; sleep 2; done
 check "the attachment downloads as before, the session still valid" same "$PICTURE" "$(download)"
+# +++===+++ 2026-12-06 — Hasan Alizada — HAAL-248 (was P13). Right after `up -d` Docker may still change its networks and
+# Chromium aborts the first page with net::ERR_NETWORK_CHANGED: wait until the sign-in page answers, and let Playwright
+# try this one check once more.
+for _ in $(seq 1 60); do curl -sSf -o /dev/null "$APP/login" 2>/dev/null && break; sleep 2; done
+sleep 3
 check "signing in after the restore" env -C "$ROOT/e2e" E2E_BASE_URL="$APP" E2E_OFFLINE_URL="$APP" \
-  npx playwright test tests/auth.spec.ts --project=desktop --reporter=dot --output test-results/after-restore
+  npx playwright test tests/auth.spec.ts --project=desktop --reporter=dot --retries=1 --output test-results/after-restore
 
 # +++===+++ 2026-11-09 — Hasan Alizada — HAAL-154. The demo.
 demo() { dc -f "$DIR/compose.yaml" -f "$DIR/compose.demo.yaml" -f "$DIR/compose.override.yaml" "$@"; }

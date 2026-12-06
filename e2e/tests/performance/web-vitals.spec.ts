@@ -67,17 +67,24 @@ const OBSERVE = () => {
 
 /** Runnable tasks per processor (load average of the last minute) above which the machine is too busy to measure. */
 const BUSY = 1;
+/** Load per processor at most which the limits count (HAAL-248): a run of 2026-12-06 at about 0.9 slowed every
+ *  measure by half (INP 128 → 208 ms, LCP 1.1 → 1.6 s); quiet end-to-end runs stay near 0.2. */
+const QUIET = 0.5;
 
 let server: Measured;
-let busy = 0;
+/** The highest load seen since the test began (load average of the last minute, per processor). */
+let busiest = 0;
+const load = () => (loadavg()[0] ?? 0) / availableParallelism();
 
 test.beforeAll(async ({}, info) => {
   server = await serveBuild(String(info.project.use.baseURL));
-  busy = (loadavg()[0] ?? 0) / availableParallelism();
 });
 test.beforeEach(() => {
   // On a shared machine running other work the browser waits for a processor, and the numbers say nothing of the app.
-  test.skip(busy > BUSY, `the machine is too busy to measure (${busy.toFixed(1)} runnable tasks per processor)`);
+  // +++===+++ 2026-12-06 — Hasan Alizada — HAAL-248 (was P31). The load is read before each test (it was read once, before
+  // the first) and again after each measure: see within().
+  busiest = load();
+  test.skip(busiest > BUSY, `the machine is too busy to measure (${busiest.toFixed(1)} runnable tasks per processor)`);
 });
 test.afterAll(async () => {
   await server.close();
@@ -164,7 +171,10 @@ async function calendar(browser: Browser, network: Network, visit: "first" | "ag
 /** The best of `RUNS` measures, metric by metric. */
 async function best(measure: () => Promise<Vitals>): Promise<Vitals> {
   const runs: Vitals[] = [];
-  for (let run = 0; run < RUNS; run += 1) runs.push(await measure());
+  for (let run = 0; run < RUNS; run += 1) {
+    runs.push(await measure());
+    busiest = Math.max(busiest, load());
+  }
   return {
     lcp: Math.min(...runs.map((r) => r.lcp)),
     cls: Math.min(...runs.map((r) => r.cls)),
@@ -173,8 +183,19 @@ async function best(measure: () => Promise<Vitals>): Promise<Vitals> {
 }
 
 function within(what: string, measured: Vitals, metrics: (keyof Vitals)[]): void {
-  test.info().annotations.push({ type: what, description: JSON.stringify(measured) });
-  console.log(what, measured);
+  test.info().annotations.push({ type: what, description: JSON.stringify({ ...measured, load: busiest }) });
+  console.log(what, measured, `load ${busiest.toFixed(2)}`);
+  // +++===+++ 2026-12-06 — Hasan Alizada — HAAL-248 (was P31). When the machine got busy while measuring (other tests,
+  // other work on a shared machine), a number over the limit is reported, not failed: the INP of the slow network rose
+  // from about 90 ms to 270 ms under load alone. On a quiet machine the limits stand.
+  const over = metrics.filter((metric) => measured[metric] > LIMITS[metric]);
+  if (over.length > 0 && busiest > QUIET) {
+    test.info().annotations.push({
+      type: "not counted",
+      description: `${over.join(", ")} over the limit while the machine was busy (${busiest.toFixed(1)} runnable tasks per processor)`,
+    });
+    return;
+  }
   for (const metric of metrics) {
     expect.soft(measured[metric], `${metric.toUpperCase()} of ${what}`).toBeLessThanOrEqual(LIMITS[metric]);
   }
