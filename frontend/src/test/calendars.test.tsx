@@ -202,10 +202,15 @@ describe("calendar list", { timeout: 15_000 }, () => {
     const box = within(sidebar).getByRole("checkbox", { name: "Show Work" });
     await user.click(box);
     await user.click(box);
+    // +++===+++ 2026-12-06 — Hasan Alizada — HAAL-247 (was P30). Since HAAL-230 the choices kept on the device go in one
+    // request with all of them: a second click before the first save left makes one save of the last state, a later
+    // one two saves. Either way the server ends on the last state, and no save brings an older one back.
     await waitFor(() => {
-      expect(bodies).toHaveLength(2);
+      expect(bodies.at(-1)).toEqual({ hidden_calendars: [] });
     });
-    expect(bodies).toEqual([{ hidden_calendars: [WORK] }, { hidden_calendars: [] }]);
+    expect(bodies.length).toBeLessThanOrEqual(2);
+    if (bodies.length === 2) expect(bodies[0]).toEqual({ hidden_calendars: [WORK] });
+    expect(stored).toEqual([]);
     expect(box).toBeChecked();
   });
 
