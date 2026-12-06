@@ -24,12 +24,34 @@ export default async function globalSetup(config: FullConfig): Promise<() => voi
   };
   // +++===+++ 2026-11-01 — Hasan Alizada — HAAL-145. Playwright runs no teardown when the setup fails: stop the stack here.
   try {
-    await signIn(config);
+    const baseURL = config.projects[0]?.use.baseURL ?? "http://localhost:5173";
+    await ready(baseURL);
+    // +++===+++ 2026-12-06 — Hasan Alizada — HAAL-248 (was P1). A cold start in CI sometimes kept the first page from
+    // opening in time although the stack was up; once ready, a failed sign-in is tried once more in a new browser.
+    try {
+      await signIn(config);
+    } catch (error) {
+      console.warn("e2e setup: the first sign-in failed, trying once more:", error);
+      await signIn(config);
+    }
   } catch (error) {
     stop();
     throw error;
   }
   return stop;
+}
+
+/** Waits until the server says it is ready and the sign-in page answers (at most FIRST_PAGE_MS). */
+async function ready(baseURL: string): Promise<void> {
+  const until = Date.now() + FIRST_PAGE_MS;
+  for (const path of ["/api/v1/health/ready", "/login"]) {
+    for (;;) {
+      const answer = await fetch(new URL(path, baseURL)).catch(() => null);
+      if (answer?.ok) break;
+      if (Date.now() > until) throw new Error(`e2e setup: ${path} did not answer within ${String(FIRST_PAGE_MS)} ms`);
+      await new Promise((resolve) => setTimeout(resolve, 2_000));
+    }
+  }
 }
 
 async function signIn(config: FullConfig): Promise<void> {
