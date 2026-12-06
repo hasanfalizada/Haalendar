@@ -18,6 +18,16 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-06
+
+New: the interface, e-mails and reminders in Russian, Azerbaijani and Turkish besides English; pasting several lines
+into a checklist; each installation tells its administrators about a new release; a faster sign-in page; and fixes,
+among them a calendar that stayed dimmed and more of the app working offline. The database gets one new migration that
+runs by itself on start. `.env` gets one optional setting, `HAALENDAR_UPDATE_CHECK` (on by default); `compose.yaml` and
+the backup format stay as they are, so an upgrade is the image tag alone
+([usual steps](docs/guide/admin/install.md#3-upgrade)). Going back to 1.3.0 needs the backup made before the upgrade
+together with the previous image ([roll back](docs/guide/admin/install.md#roll-back-an-upgrade)).
+
 ### Added
 
 - A Roadmap section in the README: the next release and what is being considered, without dates, with a link to
@@ -314,7 +324,8 @@ which stays available under the tag [`legacy`](https://github.com/hasanfalizada/
 - The minor findings of the acceptance test are open; they are listed in
   [the acceptance record](docs/requirements/uat.md#6-findings).
 
-[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.3.0...development
+[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.4.0...development
+[1.4.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.4.0
 [1.3.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.3.0
 [1.2.1]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.2.1
 [1.2.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.2.0
