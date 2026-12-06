@@ -59,6 +59,12 @@ EXEMPT: dict[tuple[str, str], str] = {
     ("get", "/health/live"): PUBLIC,
     ("get", "/health/ready"): PUBLIC,
     ("get", "/push/vapid-public-key"): PUBLIC,
+    # +++===+++ 2026-12-06 — Hasan Alizada — HAAL-240 (D-154). Public behind the secret of its address, read as the
+    # link's owner sees the calendar: test_calendar_feed.py (test_a_shared_calendar_has_a_link_per_person_that_stops_with_the_share).
+    (
+        "get",
+        "/feeds/{token}.ics",
+    ): "public behind the secret of its address; 404 for anything but an active link",
     ("get", "/me"): OWN,
     ("patch", "/me"): OWN,
     ("put", "/me/avatar"): OWN,
@@ -266,6 +272,10 @@ def _probes(ada: Ada, h: dict[str, str]) -> dict[tuple[str, str], Callable[[Test
     a = "/api/v1"
     return {
         ("get", "/calendars/{id}/export.ics"): lambda c: c.get(f"{a}/calendars/{ada.calendar}/export.ics"),
+        # +++===+++ 2026-12-06 — Hasan Alizada — HAAL-240. The subscription link of a calendar the stranger cannot read.
+        ("get", "/calendars/{id}/feed"): lambda c: c.get(f"{a}/calendars/{ada.calendar}/feed"),
+        ("post", "/calendars/{id}/feed"): lambda c: c.post(f"{a}/calendars/{ada.calendar}/feed"),
+        ("delete", "/calendars/{id}/feed"): lambda c: c.delete(f"{a}/calendars/{ada.calendar}/feed"),
         ("post", "/calendars/{id}/import-ics"): lambda c: c.post(
             f"{a}/calendars/{ada.calendar}/import-ics",
             content=ics,

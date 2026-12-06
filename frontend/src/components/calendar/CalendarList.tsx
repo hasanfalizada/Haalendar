@@ -9,6 +9,8 @@
 // Changes go through calendarWrites (sync with undo; hiding, sharing and leaving need a connection).
 // +++===+++ 2026-10-29 — Hasan Alizada — HAAL-095. "Import .ics…" for calendars the user may write to (own active
 // ones, shared with "edit") and "Export .ics" for every calendar listed, archived ones too (D-83).
+// +++===+++ 2026-12-06 15:30 +04 — Hasan Alizada — HAAL-240 (D-154). "Subscription link…" beside the export, for every
+// calendar the user can read.
 // +++===+++ 2026-11-24 11:00 +04 — Hasan Alizada — HAAL-121. "Layers" (D-122): the due dates of notes and of cards, a
 // checkbox each, shown by default; hiding one is the user setting `hidden_layers`, saved as the hidden calendars.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -42,6 +44,7 @@ import {
   setLayerHidden,
   updateCalendar,
 } from "./calendarWrites";
+import { FeedDialog } from "./FeedDialog";
 import { IcsImportDialog } from "./IcsImportDialog";
 import { downloadIcs } from "./icsDownload";
 import type { CalendarRow, Calendars } from "./useCalendars";
@@ -63,6 +66,7 @@ export function CalendarList({ user, calendars, items }: CalendarListProps) {
   const [editing, setEditing] = useState<Editing>(null);
   const [sharing, setSharing] = useState<CalendarRow | null>(null);
   const [importing, setImporting] = useState<CalendarRow | null>(null);
+  const [feeding, setFeeding] = useState<CalendarRow | null>(null);
   const [deleting, setDeleting] = useState<CalendarRow | null>(null);
   const shareActions = useShareActions();
   const received = useQuery({
@@ -190,6 +194,13 @@ export function CalendarList({ user, calendars, items }: CalendarListProps) {
                   >
                     {t("ics.exportItem")}
                   </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      setFeeding(row);
+                    }}
+                  >
+                    {t("feed.item")}
+                  </DropdownMenuItem>
                   {row.is_default === true ? null : (
                     <>
                       <DropdownMenuItem
@@ -253,6 +264,13 @@ export function CalendarList({ user, calendars, items }: CalendarListProps) {
                       }}
                     >
                       {t("ics.exportItem")}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onSelect={() => {
+                        setFeeding(row);
+                      }}
+                    >
+                      {t("feed.item")}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
@@ -328,6 +346,13 @@ export function CalendarList({ user, calendars, items }: CalendarListProps) {
                     >
                       {t("ics.exportItem")}
                     </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onSelect={() => {
+                        setFeeding(row);
+                      }}
+                    >
+                      {t("feed.item")}
+                    </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
                       danger
@@ -351,6 +376,14 @@ export function CalendarList({ user, calendars, items }: CalendarListProps) {
           row={editing.row}
           onClose={() => {
             setEditing(null);
+          }}
+        />
+      ) : null}
+      {feeding ? (
+        <FeedDialog
+          calendar={feeding}
+          onClose={() => {
+            setFeeding(null);
           }}
         />
       ) : null}

@@ -109,7 +109,7 @@ interface TodoPageProps {
   /** A note to open (from its reminder). */
   focusNote?: string;
   /** HAAL-123: the editor of a new note or list opens with this title, then the request leaves the URL. */
-  createNote?: { list: boolean; title: string };
+  createNote?: { list: boolean; title: string; body?: string };
 }
 
 const NO_LABELS: string[] = [];
@@ -234,13 +234,17 @@ export function TodoPage({ tab, priorities, labelFilter = NO_LABELS, focusNote, 
   // The note a reminder leads to opens once it has arrived (adjusted while rendering, not in an effect).
   const [focused, setFocused] = useState<string | null>(null);
   // +++===+++ 2026-11-25 22:47 +04 — Hasan Alizada — HAAL-123 (D-126). The palette's new note or list: its editor, the title filled in.
-  const createKey = createNote ? `${createNote.list ? "list" : "note"}:${createNote.title}` : null;
+  const createKey = createNote
+    ? `${createNote.list ? "list" : "note"}:${createNote.title}:${createNote.body ?? ""}`
+    : null;
   const [created, setCreated] = useState<string | null>(null);
   const [newTitle, setNewTitle] = useState("");
+  const [newBody, setNewBody] = useState("");
   if (createKey !== created) {
     setCreated(createKey);
     if (createNote) {
       setNewTitle(createNote.title);
+      setNewBody(createNote.body ?? "");
       setEditing(createNote.list ? "list" : "new");
     }
   }
@@ -248,7 +252,7 @@ export function TodoPage({ tab, priorities, labelFilter = NO_LABELS, focusNote, 
     if (createKey !== null) {
       void navigate({
         to: "/todo",
-        search: (previous) => ({ ...previous, new: undefined, title: undefined }),
+        search: (previous) => ({ ...previous, new: undefined, title: undefined, body: undefined }),
         replace: true,
       });
     }
@@ -623,11 +627,12 @@ export function TodoPage({ tab, priorities, labelFilter = NO_LABELS, focusNote, 
           note={editingRow}
           positions={positions}
           asList={editing === "list"}
-          {...(editingRow ? {} : { title: newTitle })}
+          {...(editingRow ? {} : { title: newTitle, body: newBody })}
           access={editingRow ? accessOf(editingRow) : "owner"}
           onClose={() => {
             setEditing(null);
             setNewTitle("");
+            setNewBody("");
             if (focusNote) go({});
           }}
         />

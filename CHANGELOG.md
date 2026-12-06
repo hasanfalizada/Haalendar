@@ -18,6 +18,34 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-06
+
+New: a subscription link for each calendar, so the calendar of a phone, its widgets and a watch show Haalendar's
+events; and the installed app on phones — shortcuts on its icon, Share to Haalendar from other apps on Android, the
+overdue count on the icon — with the page kept clear of the rounded corners of iPhone screens. The database gets one new
+migration that runs by itself on start. `.env`, `compose.yaml` and the backup format stay as they are, so an upgrade is
+the image tag alone ([usual steps](docs/guide/admin/install.md#3-upgrade)); a reverse proxy of your own should keep the
+subscription addresses out of its access log ([configuration](docs/guide/admin/configuration.md#logs-and-metrics)).
+Going back to 1.4.0 needs the backup made before the upgrade together with the previous image
+([roll back](docs/guide/admin/install.md#roll-back-an-upgrade)).
+
+### Added
+
+- A subscription link for each calendar (**Subscription link…** in its menu): the calendar of a phone, its widgets and a
+  watch show the calendar's events, read only — Subscribe on an iPhone, iPad or Mac, From URL in Google Calendar for
+  Android. The link can be copied again, replaced or turned off; it holds the events of the last year and every
+  repeating series. One new migration; nothing to change in `.env`.
+
+- The installed app on a phone: a long press on its icon offers **New event**, **New note**, To-Do and Kanban;
+  **Share to Haalendar** in other apps' Share menu on Android opens what was shared as a new note; the icon shows the
+  number of overdue events while the overdue counter is on (where the system allows it: iPhone with notifications
+  allowed, computers).
+
+### Fixed
+
+- On phones with rounded screens (iPhone) the rounded corners and the home indicator no longer cut the last rows of
+  the page: the app keeps out of the screen's safe area at the sides and at the bottom.
+
 ## [1.4.0] - 2026-12-06
 
 New: the interface, e-mails and reminders in Russian, Azerbaijani and Turkish besides English; pasting several lines
@@ -324,7 +352,8 @@ which stays available under the tag [`legacy`](https://github.com/hasanfalizada/
 - The minor findings of the acceptance test are open; they are listed in
   [the acceptance record](docs/requirements/uat.md#6-findings).
 
-[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.4.0...development
+[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.5.0...development
+[1.5.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.5.0
 [1.4.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.4.0
 [1.3.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.3.0
 [1.2.1]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.2.1

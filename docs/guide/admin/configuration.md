@@ -20,7 +20,7 @@ Read by `compose.yaml`; the first nine are in `.env.production.example`.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `HAALENDAR_IMAGE` | `ghcr.io/hasanfalizada/haalendar:latest` | The image to run. Name a release (`…/haalendar:1.4.0`), so that an upgrade happens only when you decide it |
+| `HAALENDAR_IMAGE` | `ghcr.io/hasanfalizada/haalendar:latest` | The image to run. Name a release (`…/haalendar:1.5.0`), so that an upgrade happens only when you decide it |
 | `HAALENDAR_PUBLIC_URL` | `http://localhost:8080` | The address people open, `https://…` (required in production). Its host is the only one accepted besides loopback, its origin the only one that may send changes; HTTPS turns on HSTS and secure cookies |
 | `HAALENDAR_DOMAIN` | — | With the bundled proxy only (`--profile proxy`): the host of the public address; Caddy gets its certificate for it |
 | `HAALENDAR_SECRET_KEY` | — | Required in production, at least 32 random characters (`openssl rand -hex 32`). Encrypts the two-factor and Web Push secrets in the database: keep it with the backups. To change it, see [`HAALENDAR_SECRET_KEY_PREVIOUS`](security.md#changing-the-secret-key) |
@@ -94,6 +94,13 @@ always come as push and in-app notifications, never by mail.
 | `HAALENDAR_LOG_FORMAT` | `json` | `json` (one line per event, for a log collector) or `console` (for reading). Secrets are never logged |
 | `HAALENDAR_METRICS_ENABLED` | `false` | Prometheus metrics at `/metrics` |
 | `HAALENDAR_METRICS_TOKEN` | — | Required with metrics, at least 24 characters: scrape with `Authorization: Bearer <token>` |
+
+<!-- +++===+++ 2026-12-06 15:50 +04 — Hasan Alizada — HAAL-240 (D-154). The secret of a subscription link is in its
+address. -->
+The address of a calendar's subscription link (`/api/v1/feeds/<secret>.ics`) is its access: Haalendar never logs it,
+but a reverse proxy in front of it may. The bundled Caddy keeps no access log; for your own proxy, leave that path out
+of its access log or keep the log as private as the data. The link is built from `HAALENDAR_PUBLIC_URL`, so the address
+people open must be set there.
 
 ## Backups
 

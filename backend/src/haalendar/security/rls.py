@@ -48,6 +48,7 @@ PROTECTED_TABLES: dict[str, Literal["container", "share", "audit", "content", "s
     "card_assignee": "content",  # HAAL-119: content_policies (author: created_by)
     "link": "link",  # HAAL-120: link_policies (either end reads, both read and one writes to change)
     "comment": "content",  # HAAL-114: content_policies (author: author_id)
+    "calendar_feed": "self",  # HAAL-240: self_policies (the public feed finds its link through CALENDAR_FEED_FUNCTION_0046)
 }
 
 CURRENT_USER_FUNCTION = """
@@ -244,3 +245,17 @@ def item_update_policy_0039() -> list[str]:
         "DROP POLICY item_update ON item",
         f"CREATE POLICY item_update ON item FOR UPDATE USING ({writable}) WITH CHECK ({writable} OR {own_note})",
     ]
+
+
+# +++===+++ 2026-12-06 14:40 +04 — Hasan Alizada — HAAL-240 (D-154, migration 0046). The public feed knows only the
+# secret of its address: this function answers for that exact hash with its active link's owner and calendar, as the
+# session cookie is found before any user is known. It never lists links and says nothing about any other hash.
+CALENDAR_FEED_FUNCTION_0046 = """
+CREATE OR REPLACE FUNCTION haalendar_calendar_feed(hash text) RETURNS TABLE (owner_id uuid, calendar_id uuid)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, public
+AS $$
+  SELECT f.owner_id, f.calendar_id FROM calendar_feed f
+  WHERE f.token_hash = hash AND f.revoked_at IS NULL
+  LIMIT 1
+$$
+"""

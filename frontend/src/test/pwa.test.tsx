@@ -19,7 +19,18 @@ describe("manifest and service worker rules", () => {
     expect(MANIFEST).toMatchObject({ name: "Haalendar", display: "standalone", start_url: "/calendar", scope: "/" });
     expect(MANIFEST.icons?.some((icon) => icon.purpose === "maskable" && icon.sizes === "512x512")).toBe(true);
     expect(MANIFEST.icons?.some((icon) => icon.sizes === "192x192")).toBe(true);
-    expect(MANIFEST.shortcuts?.map((s) => s.url)).toEqual(["/calendar", "/todo", "/kanban"]);
+    expect(MANIFEST.shortcuts?.map((s) => s.url)).toEqual([
+      "/calendar?new=event",
+      "/todo?new=note",
+      "/todo",
+      "/kanban",
+    ]);
+    // +++===+++ 2026-12-06 13:00 +04 — Hasan Alizada — HAAL-241. "Share to Haalendar" opens /share with the three fields.
+    expect(MANIFEST.share_target).toEqual({
+      action: "/share",
+      method: "GET",
+      params: { title: "title", text: "text", url: "url" },
+    });
   });
 
   it("caches the app shell only, never API answers or source maps", () => {

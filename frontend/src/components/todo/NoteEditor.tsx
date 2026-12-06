@@ -102,6 +102,8 @@ interface NoteEditorProps {
   access?: NoteAccess;
   /** HAAL-123: a new note's title (from the command palette). */
   title?: string;
+  /** HAAL-241: a new note's body (what was shared to the app). */
+  body?: string;
   onClose: () => void;
 }
 
@@ -112,6 +114,7 @@ export function NoteEditor({
   asList = false,
   access = "owner",
   title: newTitle = "",
+  body: newBody = "",
   onClose,
 }: NoteEditorProps) {
   const { t } = useTranslation();
@@ -172,7 +175,7 @@ export function NoteEditor({
   const baseline = useMemo<NoteForm>(
     () => ({
       title: note ? text(note.title) : newTitle,
-      body: text(note?.body),
+      body: note ? text(note.body) : newBody,
       color: text(note?.color) || settings.default_color || DEFAULT_COLOR,
       priority: text(note?.priority) || "medium",
       is_checklist: String(note ? note.is_checklist === true : asList),
@@ -191,7 +194,7 @@ export function NoteEditor({
       due_date: text(note?.due_date),
       due_time: text(note?.due_time),
     }),
-    [note, newTitle, settings.default_color, asList, stored, firstItem, existingReminders, onNote],
+    [note, newTitle, newBody, settings.default_color, asList, stored, firstItem, existingReminders, onNote],
   );
   const [form, setForm] = useState<NoteForm>(baseline);
   // The items arrive from the local database after opening: an untouched form follows them.

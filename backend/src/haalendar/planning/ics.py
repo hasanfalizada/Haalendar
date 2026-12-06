@@ -403,13 +403,19 @@ def _rule_for_export(rrule: str, event: IcsEvent) -> icalendar.vRecur:
     return recur
 
 
-def calendar_ics(name: str, events: Iterable[IcsEvent], stamp: datetime) -> str:
+def calendar_ics(name: str, events: Iterable[IcsEvent], stamp: datetime, *, feed: bool = False) -> str:
     """The calendar as iCalendar text (CRLF lines, folded at 75 octets), with VTIMEZONE for each zone used."""
     calendar = icalendar.Calendar()
     calendar.add("VERSION", "2.0")
-    calendar.add("PRODID", "-//Haalendar//Export 1.0//EN")
+    calendar.add("PRODID", "-//Haalendar//Feed 1.0//EN" if feed else "-//Haalendar//Export 1.0//EN")
     calendar.add("CALSCALE", "GREGORIAN")
     calendar.add("X-WR-CALNAME", icalendar.vText(name))  # an X- property: TEXT escaping explicitly
+    if feed:
+        # +++===+++ 2026-12-06 14:50 +04 — Hasan Alizada — HAAL-240 (D-154). A subscription asks calendar apps to read
+        # it again every hour (RFC 7986 REFRESH-INTERVAL; X-PUBLISHED-TTL for Apple and Outlook); each app may wait
+        # longer (Google Calendar does).
+        calendar.add("REFRESH-INTERVAL", timedelta(hours=1), parameters={"VALUE": "DURATION"})
+        calendar.add("X-PUBLISHED-TTL", "PT1H")
     for event in events:
         component = icalendar.Event()
         component.add("UID", event.uid)
