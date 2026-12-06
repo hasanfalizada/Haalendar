@@ -18,6 +18,18 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+### Added
+
+- The installed app on a phone: a long press on its icon offers **New event**, **New note**, To-Do and Kanban;
+  **Share to Haalendar** in other apps' Share menu on Android opens what was shared as a new note; the icon shows the
+  number of overdue events while the overdue counter is on (where the system allows it: iPhone with notifications
+  allowed, computers).
+
+### Fixed
+
+- On phones with rounded screens (iPhone) the rounded corners and the home indicator no longer cut the last rows of
+  the page: the app keeps out of the screen's safe area at the sides and at the bottom.
+
 ## [1.4.0] - 2026-12-06
 
 New: the interface, e-mails and reminders in Russian, Azerbaijani and Turkish besides English; pasting several lines

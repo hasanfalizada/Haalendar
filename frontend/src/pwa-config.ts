@@ -24,11 +24,21 @@ export const MANIFEST: Partial<ManifestOptions> = {
     { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
   ],
+  // +++===+++ 2026-12-06 12:45 +04 — Hasan Alizada — HAAL-241 (D-153). The icon's menu (a long press on Android, a
+  // right click on a computer; an iPhone has none) starts the two most frequent actions, then the other two modules;
+  // the calendar is where the app opens anyway. In English: one manifest serves every language of the installation.
   shortcuts: [
-    { name: "Calendar", url: "/calendar", icons: [{ src: "/icon-192.png", sizes: "192x192" }] },
+    { name: "New event", url: "/calendar?new=event", icons: [{ src: "/icon-192.png", sizes: "192x192" }] },
+    { name: "New note", url: "/todo?new=note", icons: [{ src: "/icon-192.png", sizes: "192x192" }] },
     { name: "To-Do", url: "/todo", icons: [{ src: "/icon-192.png", sizes: "192x192" }] },
     { name: "Kanban", url: "/kanban", icons: [{ src: "/icon-192.png", sizes: "192x192" }] },
   ],
+  // "Share to Haalendar" from other apps (Android): what is shared becomes a new note (src/routes/_app/share.tsx).
+  share_target: {
+    action: "/share",
+    method: "GET",
+    params: { title: "title", text: "text", url: "url" },
+  },
 };
 
 /** Files precached as the app shell (source maps excluded). */

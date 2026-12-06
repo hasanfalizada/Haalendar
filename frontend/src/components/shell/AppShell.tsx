@@ -46,6 +46,7 @@ import { ShortcutsOverlay } from "./ShortcutsOverlay";
 import { TimeZoneMismatch } from "./TimeZoneMismatch";
 import { UserMenuButton, UserMenuList } from "./UserMenu";
 import { MODULE_ITEMS, SECONDARY_ITEMS, type NavItem } from "./nav-items";
+import { useAppBadge } from "./useAppBadge";
 import { useModuleShortcuts } from "./useModuleShortcuts";
 import { useUndoShortcuts } from "./useUndoShortcuts";
 import { useUserMenu } from "./useUserMenu";
@@ -127,6 +128,7 @@ export function AppShell() {
   const userMenu = useUserMenu();
   useModuleShortcuts();
   useSettingsSync();
+  useAppBadge(me?.id);
   // +++===+++ 2026-10-21 — Hasan Alizada — HAAL-052. The sync engine of the signed-in user (also with the profile
   // cached on this device: offline it waits for the connection).
   const userId = me?.id;
@@ -160,8 +162,11 @@ export function AppShell() {
     setDrawerOpen(false);
   };
 
+  // +++===+++ 2026-12-06 12:30 +04 — Hasan Alizada — HAAL-241. The installed app on a phone with rounded corners (an
+  // iPhone 17 in the owner's screenshot) fills the screen: the page keeps out of the safe area at the sides and at the
+  // bottom, so the rounded corners and the home indicator no longer cut its last rows (the top bar did so already).
   return (
-    <div className="flex h-full flex-col md:flex-row">
+    <div className="flex h-full flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] md:flex-row">
       <a
         href="#main"
         className="sr-only z-50 rounded-sm bg-primary px-3 py-2 text-primary-ink focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -263,7 +268,7 @@ export function AppShell() {
         id="main"
         data-region="content"
         tabIndex={-1}
-        className="relative flex min-w-0 flex-1 flex-col overflow-auto outline-none"
+        className="relative flex min-w-0 flex-1 flex-col overflow-auto pb-[env(safe-area-inset-bottom)] outline-none"
       >
         <DemoBanner onReset={goToSignIn} />
         <OfflineBanner />
