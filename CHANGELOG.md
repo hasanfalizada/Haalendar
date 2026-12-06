@@ -18,6 +18,12 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+### Fixed
+
+- A view switch (the time scale, the day's list or hours, the notes' grid or list, a hidden calendar) made right after
+  opening or reloading the page, while the device was still sending an earlier one, could be lost and the earlier
+  choice came back.
+
 ## [1.6.0] - 2026-12-06
 
 New: **History** of changes, as in an image editor — the changes of the tab with their page and time, undone or redone
