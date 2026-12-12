@@ -56,7 +56,7 @@ test("F-03 Today jumps back to today, with the button and the T key", async ({ p
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Calendar: Today");
 });
 
-// +++===+++ 2026-11-29 — Hasan Alizada — HAAL-200 (D-132). The owner found Today grey after midnight on a page opened
+// +++===+++ 2026-11-29 — Hasan Alizada — HAAL-200 (D-132). Today stayed grey after midnight on a page opened
 // the day before, and a reload opening the day before again.
 test("after midnight, Today brings the new day and a reload stays on it (F-03)", async ({ page }) => {
   await page.clock.setSystemTime(new Date(`${TODAY}T23:58:00+01:00`));

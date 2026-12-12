@@ -1,4 +1,4 @@
-"""When reminders fire (FR-CAL-29, owner decision D-79) — pure functions, no database.
+"""When reminders fire (FR-CAL-29, maintainer decision D-79) — pure functions, no database.
 
 +++===+++ 2026-10-28 — Hasan Alizada — HAAL-091.
 - Two forms of a reminder. "Before": `offset_minutes` before the start of an occurrence — a timed event starts at its

@@ -1,7 +1,7 @@
 """The reset of the demo (`haalendar-demo`, the service `demo` of compose.demo.yaml; FR-OPS-03, D-103).
 
-+++===+++ 2026-11-09 — Hasan Alizada — HAAL-154. A deliberate exception from "never physically delete" (owner's decision
-D-103): this removes the whole database and all files, every 30 minutes. It therefore
++++===+++ 2026-11-09 — Hasan Alizada — HAAL-154. A deliberate exception from "never physically delete" (maintainer's
+decision D-103): this removes the whole database and all files, every 30 minutes. It therefore
 - runs only with HAALENDAR_DEMO_MODE=true and only as this separate service;
 - refuses when the database holds any account other than the demo accounts: compose.demo.yaml started by mistake on a
   real installation deletes nothing (a demo cannot get other accounts, its registration and setup are closed).

@@ -1,4 +1,4 @@
-"""Attachment image processing (FR-X-11, owner decision D-45; ASVS 5.0 V5 File Handling).
+"""Attachment image processing (FR-X-11, maintainer decision D-45; ASVS 5.0 V5 File Handling).
 
 +++===+++ 2026-10-17 — Hasan Alizada — HAAL-040.
 - The file signature decides the type (PNG, JPEG, WebP, GIF); the declared Content-Type and the name never do.

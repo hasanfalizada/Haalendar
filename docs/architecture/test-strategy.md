@@ -25,7 +25,7 @@ data and which gates a change must pass (SRS 4.7, D-20; ADR-0003 test stack, ADR
 | Accessibility | Playwright + axe-core (`@axe-core/playwright`) | `e2e/tests/accessibility.spec.ts` | Every screen and its dialogs against the WCAG 2.0, 2.1 and 2.2 rules of levels A and AA, light and dark, at 1280 px with a mouse and at 360 px on a touch phone; on the phone no sideways scrolling and 44 px targets (SRS 4.6, D-127, HAAL-143) |
 | Performance | `scripts/dev/bundle-budget.py`; Playwright with the browser's performance APIs | build step; `e2e/tests/performance/` (project `performance`) | The first page's JavaScript within 300 KB gzip; Core Web Vitals of the production build on a slowed-down phone, 4G and a slow network (SRS 4.3, D-128, HAAL-143) |
 | Documentation <!-- +++===+++ 2026-11-26 22:50 +04 — Hasan Alizada — HAAL-153 (D-129). --> | pytest | `test_api_reference.py`, `test_admin_guide.py`, `test_user_guide.py` | The API reference (`docs/guide/api.md`) is the one the contract gives, complete, its in-page links resolve; the settings reference names every setting of the app and the installation files with the app's defaults; links between the guides lead to existing pages and headings; the user guide lists every keyboard shortcut of the app, shows only pictures that exist, and Help links to it |
-| Live check | Playwright scripts on the throw-away stack | session scratch space | After each task: the changed screens on desktop, tablet and phone widths, console and API errors (owner working rules) |
+| Live check | Playwright scripts on the throw-away stack | session scratch space | After each task: the changed screens on desktop, tablet and phone widths, console and API errors (project working rules) |
 | Security | `pnpm audit`, pip-audit with expiring exceptions; gitleaks; licence gate; isolation tests; OWASP ZAP (DAST of the API, on demand: `scripts/dev/dast.sh`; the whole app on a demo stand: `scripts/dev/dast-demo.sh`) | root `security:audit` and `security:licences`, `scripts/dev/secrets-scan.sh`, `test_isolation.py`, `test_isolation_api.py`, `test_audit_ignores.py`, `test_licences.py` | Known vulnerabilities, no secret in the history or the working tree, every dependency under an allowed licence (security baseline §7), data of one user never reaching another: the database role and row-level security, and every operation of the contract called by a user without a share and by an administrator with another user's ids (nothing of theirs answered or changed; a new operation without a rule fails, HAAL-144) |
 
 Layout-dependent behaviour (drag and drop positions, scrolling, sizes) is not visible in jsdom: it is checked in E2E or
@@ -61,7 +61,7 @@ the live check, and the logic around it is factored into pure functions with uni
 | Dependencies | No known vulnerability without a listed, unexpired exception | `pnpm security:audit`, `test_audit_ignores.py` |
 
 Coverage counts the project's own code: the generated API client, the route tree, tests and type-only files are left
-out. Floors are raised as tests grow and are never lowered without the owner's decision. Coverage reports are written
+out. Floors are raised as tests grow and are never lowered without the maintainer's decision. Coverage reports are written
 to `backend/.coverage` / `htmlcov` and `frontend/coverage/` (git-ignored).
 
 ## 5. Contract conformance
@@ -106,7 +106,7 @@ MIT):
 2. A bug fix starts with a test that fails without the fix.
 3. Security rules (row-level security, soft delete, audit, permissions) are tested from the outside: as another user,
    through the API, against the real database.
-4. `check-all.sh` green, then the live check, then the report (owner working rules).
+4. `check-all.sh` green, then the live check, then the report (project working rules).
 5. Tests describe behaviour in their names ("an invited user must change the password first"), not implementation.
 
 ## 8. Related tasks

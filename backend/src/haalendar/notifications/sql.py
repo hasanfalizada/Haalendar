@@ -1,4 +1,4 @@
-"""Notifications written by the database (FR-X-21, owner decision D-52).
+"""Notifications written by the database (FR-X-21, maintainer decision D-52).
 
 +++===+++ 2026-10-19 — Hasan Alizada — HAAL-048. A notification for another user (a share granted to Bob by Ada) cannot
 be inserted by Ada's request under row-level security, so the share table carries an AFTER trigger whose SECURITY

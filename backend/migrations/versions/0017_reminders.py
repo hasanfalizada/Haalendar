@@ -1,4 +1,4 @@
-"""Reminders (FR-CAL-29, domain model 5.12, owner decision D-79).
+"""Reminders (FR-CAL-29, domain model 5.12, maintainer decision D-79).
 
 +++===+++ 2026-10-28 — Hasan Alizada — HAAL-091. Forward-only.
 - `reminder`: one reminder of one user on one item — "before" (offset_minutes) or "on the day" (all_day_time and

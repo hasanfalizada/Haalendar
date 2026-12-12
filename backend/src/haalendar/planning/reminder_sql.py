@@ -1,4 +1,4 @@
-"""Database side of reminders (FR-CAL-29, owner decision D-79).
+"""Database side of reminders (FR-CAL-29, maintainer decision D-79).
 
 +++===+++ 2026-10-28 — Hasan Alizada — HAAL-091.
 - `reminder` is the user's own (owner-only row-level security), synced, soft-deleted. When it fires next lives in

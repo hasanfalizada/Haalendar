@@ -3,7 +3,8 @@
 // the whole list, offline too) and the row's flags read as its accessible description.
 // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-209. A bell for an event with an active reminder of the user, and the
 // marks of an event (useEventMarks) for every view: the day list and the agenda, and smaller in the hours of the day
-// and the week, their all-day row and the month (owner, 2026-12-03: the icons everywhere, smaller in the grids).
+// and the week, their all-day row and the month (maintainer decision, 2026-12-03: the icons everywhere, smaller in the
+// grids).
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";

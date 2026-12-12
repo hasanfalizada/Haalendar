@@ -76,7 +76,7 @@ export const meQuery = queryOptions({
   networkMode: "always",
 });
 
-// +++===+++ 2026-12-04 21:00 +04 — Hasan Alizada — HAAL-230. The device first (FR-OFF-01, the owner's option A): a
+// +++===+++ 2026-12-04 21:00 +04 — Hasan Alizada — HAAL-230. The device first (FR-OFF-01, the maintainer's option A): a
 // network that is up but does not answer (a weak signal, Wi-Fi without internet) left the app on a white screen while
 // the start waited for GET /auth/session. Now the app opens at once from what this device knows (the session already
 // read in this tab, else the profile stored at the last sign-in) and the session is checked in the background; a

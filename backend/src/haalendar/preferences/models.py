@@ -1,4 +1,4 @@
-"""User settings (domain model section 6, owner decision D-50).
+"""User settings (domain model section 6, maintainer decision D-50).
 
 +++===+++ 2026-10-19 — Hasan Alizada — HAAL-045. One row per user, keyed by owner_id (owner-only row-level security);
 never deleted. Defaults: week starts on Monday, 24-hour time, theme follows the system, brown for new items, agenda of

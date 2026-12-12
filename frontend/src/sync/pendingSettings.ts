@@ -1,7 +1,7 @@
-// +++===+++ 2026-12-04 21:30 +04 — Hasan Alizada — HAAL-230. View switches without a connection (FR-OFF-01; the owner's
-// choice: on the device first, then on the server, the last choice wins). A switch of the day's list or hours, the
-// time scale, the notes' grid or list, or a hidden calendar or layer is kept here (the `meta` table of the user's
-// local database, so signing out deletes it with the rest) until the server has it; the settings shown are the
+// +++===+++ 2026-12-04 21:30 +04 — Hasan Alizada — HAAL-230. View switches without a connection (FR-OFF-01; the
+// maintainer's choice: on the device first, then on the server, the last choice wins). A switch of the day's list or
+// hours, the time scale, the notes' grid or list, or a hidden calendar or layer is kept here (the `meta` table of the
+// user's local database, so signing out deletes it with the rest) until the server has it; the settings shown are the
 // server's with these laid over them. A later choice of the same switch replaces an earlier one.
 import type { Settings } from "@/api/generated/types.gen";
 import type { Layer } from "@/lib/dueLayers";

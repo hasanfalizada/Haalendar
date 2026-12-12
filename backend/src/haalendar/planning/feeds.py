@@ -5,11 +5,11 @@ the watch, without signing in.
 - A link belongs to one user and one calendar the user can read (own or shared): at most one is on at a time; turning
   it on again replaces it (the previous address stops at once), turning it off sets `revoked_at` (soft).
 - The secret of the address is 256 random bits: the database finds the link by its SHA-256 and keeps the token
-  encrypted with HAALENDAR_SECRET_KEY, so its owner can copy the link again at any time (owner decision).
+  encrypted with HAALENDAR_SECRET_KEY, so its owner can copy the link again at any time (maintainer decision).
 - The feed is read as the owner of the link sees the calendar, with the same row-level security and authorization as
   the export: a link whose owner lost access to the calendar (a share revoked, the calendar deleted) answers 404, like
   an address that never existed, so nothing tells a guessed address from a stopped one.
-- It holds the events that ended at most a year ago and every repeating series (owner decision), and asks calendar
+- It holds the events that ended at most a year ago and every repeating series (maintainer decision), and asks calendar
   apps to read it again every hour.
 The token is never logged: only ids.
 """

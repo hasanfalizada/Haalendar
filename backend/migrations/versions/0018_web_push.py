@@ -1,4 +1,4 @@
-"""Web Push (FR-CAL-29, domain model 5.17 push_subscription, owner decision D-79).
+"""Web Push (FR-CAL-29, domain model 5.17 push_subscription, maintainer decision D-79).
 
 +++===+++ 2026-10-28 — Hasan Alizada — HAAL-091 (stage 2). Forward-only.
 - `push_key`: the instance's VAPID key pair (one row), made on first use; the private key encrypted with the secret

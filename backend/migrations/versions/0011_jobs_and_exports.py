@@ -1,4 +1,4 @@
-"""Background job queue (Procrastinate) and data export requests (FR-X-14, owner decision D-48).
+"""Background job queue (Procrastinate) and data export requests (FR-X-14, maintainer decision D-48).
 
 +++===+++ 2026-10-18 — Hasan Alizada — HAAL-043. Forward-only.
 - The Procrastinate schema is applied from the pinned package (procrastinate 3.10.0). Its SQL contains DELETE inside

@@ -1,4 +1,4 @@
-"""The day view as a list or as hours (FR-CAL-01, FR-CAL-25, owner decision D-124).
+"""The day view as a list or as hours (FR-CAL-01, FR-CAL-25, maintainer decision D-124).
 
 +++===+++ 2026-11-25 11:40 +04 — Hasan Alizada — HAAL-195. Forward-only.
 - `user_settings.day_layout`: how the calendar's day view shows the events of the day, `list` (the default, the legacy

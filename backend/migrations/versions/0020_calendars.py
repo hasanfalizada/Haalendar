@@ -1,4 +1,4 @@
-"""Multiple calendars (FR-CAL-32, C-08, owner decision D-82).
+"""Multiple calendars (FR-CAL-32, C-08, maintainer decision D-82).
 
 +++===+++ 2026-10-29 — Hasan Alizada — HAAL-094 (stage 1). Forward-only.
 - Every user has exactly one active default calendar: users without one get it here — their oldest active calendar

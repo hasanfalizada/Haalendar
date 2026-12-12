@@ -4,7 +4,7 @@
 Both tables are protected by row-level security (haalendar.security.rls); endpoints follow in HAAL-094 (calendars)
 and HAAL-167 (sharing). Rows are never deleted: containers get `deleted_at`, shares get `revoked_at`.
 +++===+++ 2026-10-17 — Hasan Alizada — HAAL-040. Domain model 5.4 `item`, the supertype of events, notes and cards
-(owner decision D-45: created now, before its modules, because attachments hang off it). The subtype tables and the
+(maintainer decision D-45: created now, before its modules, because attachments hang off it). The subtype tables and the
 item endpoints arrive with the modules; the full-text column comes with search (HAAL-039).
 +++===+++ 2026-10-22 — Hasan Alizada — HAAL-066. Domain model 5.5 `event` (the event details of an item, same id, the
 item's container copied) and 5.6 `recurrence_exception` (migration 0016, D-60).

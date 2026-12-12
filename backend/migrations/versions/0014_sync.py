@@ -1,4 +1,4 @@
-"""Offline sync on the server (FR-OFF-02..04, ADR-0009, owner decision D-56).
+"""Offline sync on the server (FR-OFF-02..04, ADR-0009, maintainer decision D-56).
 
 +++===+++ 2026-10-21 — Hasan Alizada — HAAL-053. Forward-only.
 - One global sequence `sync_seq_global`. A BEFORE INSERT/UPDATE trigger on every syncable table stamps `sync_seq`

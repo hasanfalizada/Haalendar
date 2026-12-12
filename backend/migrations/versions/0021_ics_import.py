@@ -1,4 +1,4 @@
-"""ICS import and export (FR-CAL-33, C-09, owner decision D-83).
+"""ICS import and export (FR-CAL-33, C-09, maintainer decision D-83).
 
 +++===+++ 2026-10-29 — Hasan Alizada — HAAL-095. Forward-only. `event.ics_uid`: the UID of an event imported from an
 .ics file (at most 255 characters), so importing the same file into the same calendar again skips what is already

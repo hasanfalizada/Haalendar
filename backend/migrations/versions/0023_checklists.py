@@ -1,4 +1,4 @@
-"""Checklist items of notes (FR-TODO-02, domain model 5.10, owner decision D-88).
+"""Checklist items of notes (FR-TODO-02, domain model 5.10, maintainer decision D-88).
 
 +++===+++ 2026-10-29 — Hasan Alizada — HAAL-101. Forward-only.
 - `checklist_item`: one item of a note's checklist (cards later) — text 1-500, checked with the time it was checked,

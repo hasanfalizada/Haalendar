@@ -1,4 +1,4 @@
-"""Events: create and change the event details of an item (FR-CAL-06/07/10, domain model 5.5, owner decision D-60).
+"""Events: create and change the event details of an item (FR-CAL-06/07/10, domain model 5.5, maintainer decision D-60).
 
 +++===+++ 2026-10-22 — Hasan Alizada — HAAL-066.
 - An event is an item of kind `event` plus its `event` row (same id, the item's container copied). Both are written in

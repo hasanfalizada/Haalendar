@@ -8,7 +8,7 @@ superuser with `SET session_replication_role = replica`, which skips these trigg
 The demo's reset (HAAL-154, D-103) does not delete rows: it replaces its whole database.
 Every migration that creates a table calls forbid_delete_triggers(); the test suite fails for a table without them.
 Builders are frozen once used by an applied migration (same rule as haalendar.security.rls).
-+++===+++ 2026-10-18 — Hasan Alizada — HAAL-043 (owner decision D-48). The ban protects user content and its
++++===+++ 2026-10-18 — Hasan Alizada — HAAL-043 (maintainer decision D-48). The ban protects user content and its
 metadata. Service data may be removed: SERVICE_TABLES lists every such table with the reason, and the test suite
 fails for any other table without the triggers. Today only the job queue's worker registry, which Procrastinate
 cleans up itself when a worker stops or stops responding.

@@ -107,7 +107,7 @@ Findings fixed during HAAL-020: 6 high / 4 moderate advisories in development to
 
 ## 7. Licence policy
 
-<!-- +++===+++ 2026-11-01 — Hasan Alizada — HAAL-144. Owner decisions of 2026-11-01. -->
+<!-- +++===+++ 2026-11-01 — Hasan Alizada — HAAL-144. Maintainer decisions of 2026-11-01. -->
 Machine-readable in `backend/licence-policy.json`, checked for every Python and npm dependency (runtime and tooling)
 by `pnpm security:licences`; its rules are pinned by `backend/tests/test_licences.py`.
 
@@ -121,7 +121,7 @@ by `pnpm security:licences`; its rules are pinned by `backend/tests/test_licence
     (mypy) — the gate fails if one of them reaches the app. A new MPL dependency of the app is still refused (as
     Hypothesis was, HAAL-140);
   - OFL-1.1 for fonts (Inter, shipped) and CC-BY-4.0 for data used at build time (caniuse-lite).
-- A new exception needs the owner's decision; an exception no package needs any more fails the gate.
+- A new exception needs the maintainer's decision; an exception no package needs any more fails the gate.
 
 ## 8. Not done
 

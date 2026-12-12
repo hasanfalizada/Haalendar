@@ -3,11 +3,11 @@
 // once (the cached settings and the synced settings row change before the request); a refused save puts the previous
 // value back. Saves run one after another, so quick clicks end on the last choice. Moved here from the To-Do page's
 // noteLayout (HAAL-103).
-// +++===+++ 2026-12-04 21:30 +04 — Hasan Alizada — HAAL-230. No longer needs a connection (the owner's choice: on the
-// device first, then on the server, the last choice wins). Every switch, also a hidden calendar or layer (moved here
-// from calendarWrites), is kept on this device (sync/pendingSettings) until the server has it: without an answer the
-// choice stays, nothing is reported, and the sync engine sends what is kept before it pulls (sendKeptSettings), so the
-// server's older value never comes back over it. Only a refusal by the server puts the previous value back.
+// +++===+++ 2026-12-04 21:30 +04 — Hasan Alizada — HAAL-230. No longer needs a connection (the maintainer's choice: on
+// the device first, then on the server, the last choice wins). Every switch, also a hidden calendar or layer (moved
+// here from calendarWrites), is kept on this device (sync/pendingSettings) until the server has it: without an answer
+// the choice stays, nothing is reported, and the sync engine sends what is kept before it pulls (sendKeptSettings), so
+// the server's older value never comes back over it. Only a refusal by the server puts the previous value back.
 import type { QueryClient } from "@tanstack/react-query";
 
 import { getSettings, updateSettings } from "@/api/generated/sdk.gen";

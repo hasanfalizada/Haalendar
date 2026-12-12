@@ -1,4 +1,4 @@
-"""The scale of the hour grid in the day and week views (owner decision D-138).
+"""The scale of the hour grid in the day and week views (maintainer decision D-138).
 
 +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211. Forward-only.
 - `user_settings.time_scale`: the minutes one row of the hour grid stands for, as in Outlook — `60`, `30` (default:

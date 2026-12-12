@@ -1,4 +1,4 @@
-"""Grid or list of notes (FR-TODO-05, owner decision D-110).
+"""Grid or list of notes (FR-TODO-05, maintainer decision D-110).
 
 +++===+++ 2026-11-18 14:33 +04 — Hasan Alizada — HAAL-103. Forward-only.
 - `user_settings.note_layout`: how the To-Do page lays out the notes, `grid` (the default, as before) or `list`; one

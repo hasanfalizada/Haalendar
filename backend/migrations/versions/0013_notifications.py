@@ -1,4 +1,4 @@
-"""In-app notifications (FR-X-21, owner decision D-52).
+"""In-app notifications (FR-X-21, maintainer decision D-52).
 
 +++===+++ 2026-10-19 — Hasan Alizada — HAAL-048. Forward-only.
 - notification: one row per notification for one user, owner-only row-level security ("self"), never deleted, not

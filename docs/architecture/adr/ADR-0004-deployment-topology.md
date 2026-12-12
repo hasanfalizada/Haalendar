@@ -1,12 +1,12 @@
 # ADR-0004: Deployment topology (Docker Compose), database, attachment storage
 
-+++===+++ 2026-10-14 — Hasan Alizada — HAAL-011. Accepted by owner 2026-10-14 (decisions in section 7).
++++===+++ 2026-10-14 — Hasan Alizada — HAAL-011. Accepted by the maintainer 2026-10-14 (decisions in section 7).
 
 | Field | Value |
 |---|---|
 | Status | Accepted |
 | Date | 2026-10-14 |
-| Decider | Hasan Alizada (owner) |
+| Decider | Hasan Alizada (maintainer) |
 | Depends on | ADR-0003 (stack) |
 
 ## 1. Context
@@ -89,7 +89,7 @@ Decision: **storage port with adapters**, behind one interface (`put`, `get` str
 - Upgrade procedure: backup → `docker compose pull` → `docker compose up -d` (migrate runs automatically) → smoke check. Rollback = restore backup + previous image tag (migrations are forward-only).
 - Kubernetes/Helm chart: Later (not in v1.0).
 
-## 7. Owner decisions (2026-10-14)
+## 7. Maintainer decisions (2026-10-14)
 1. **S3 adapter:** v1.0 ships the `local` adapter only; multi-instance deployments use a shared volume; `s3` adapter planned for v1.1.
 2. **Bundled proxy:** optional Caddy 2 service (compose profile `proxy`) with automatic HTTPS is included; external reverse proxies remain supported and documented.
 3. **Container registry:** GitHub Container Registry — `ghcr.io/hasanfalizada/haalendar`.

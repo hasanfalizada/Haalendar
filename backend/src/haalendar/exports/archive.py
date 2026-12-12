@@ -1,4 +1,4 @@
-"""Building the export archive (owner decision D-48, Google-Takeout style).
+"""Building the export archive (maintainer decision D-48, Google-Takeout style).
 
 +++===+++ 2026-10-18 — Hasan Alizada — HAAL-043. A ZIP with:
 - archive.json — everything in one document following the published schema (haalendar-export-1.0.schema.json next to

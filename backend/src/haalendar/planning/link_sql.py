@@ -1,4 +1,4 @@
-"""Database side of links between items (FR-INT-01, owner decision D-98).
+"""Database side of links between items (FR-INT-01, maintainer decision D-98).
 
 +++===+++ 2026-10-30 — Hasan Alizada — HAAL-120. A link spans two containers (a calendar's event and a board's card,
 say), so it has row-level security of its own: read by whoever reads either end's container; written (inserted, soft

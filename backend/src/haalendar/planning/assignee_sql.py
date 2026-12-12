@@ -1,4 +1,4 @@
-"""Database side of card assignees (FR-KAN-10, owner decision D-97).
+"""Database side of card assignees (FR-KAN-10, maintainer decision D-97).
 
 +++===+++ 2026-10-30 — Hasan Alizada — HAAL-119.
 - `haalendar_board_members(board)` (SECURITY DEFINER): the board's owner and everyone with an active share (with the

@@ -117,7 +117,7 @@ export default defineConfig(({ mode }) => {
         reporter: ["text-summary", "html"],
         reportsDirectory: "coverage",
         // Floors just under the level measured when the gate came (lines 91.4 %, statements 89.0 %, functions 86.8 %,
-        // branches 81.5 %); raised as tests grow, never lowered without the owner.
+        // branches 81.5 %); raised as tests grow, never lowered without the maintainer.
         thresholds: { lines: 90, statements: 88, functions: 85, branches: 80 },
       },
     },

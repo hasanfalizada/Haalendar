@@ -1,9 +1,9 @@
 # Gap Analysis — Haalendar vs Google Calendar, Outlook, Google Keep, Trello, Kanboard
 
-+++===+++ 2026-10-14 — Hasan Alizada — HAAL-003. Shortlist of features missing in SRS v1.0, **Approved by owner 2026-10-14 without changes.** Principle: borrow what makes the product credible, do not copy everything (U#7).
++++===+++ 2026-10-14 — Hasan Alizada — HAAL-003. Shortlist of features missing in SRS v1.0, **Approved by the maintainer 2026-10-14 without changes.** Principle: borrow what makes the product credible, do not copy everything (U#7).
 
 ## 1. Method
-- Baseline: SRS v1.0 (`requirements/SRS.md`) = legacy parity + owner requests + accounts + offline.
+- Baseline: SRS v1.0 (`requirements/SRS.md`) = legacy parity + maintainer requests + accounts + offline.
 - Compared against current public feature sets (checked 2026-10-14): Google Calendar (incl. task time-blocking, Nov 2025), new Outlook (drag-and-drop reschedule, conditional formatting, ICS preview — 2026), Google Keep (reminders, OCR, Gemini lists, "Talk to Keep" — 2026), Trello (Inbox, Planner — 2025/2026), Kanboard (board/list/calendar/Gantt views, swimlanes, automatic actions, recurring tasks, time tracking, iCal feeds, JSON-RPC API).
 - Only features **not already covered** by SRS are listed.
 - **Value:** H / M / L for a self-hosted personal + team planner.
@@ -24,7 +24,7 @@
 | C-09 | ICS import / export (RFC 5545) | Google, Outlook, Kanboard | H | M | v1.0 | Migration from Google/Outlook; adoption driver |
 | C-10 | Duplicate event to another date | Google, Outlook | M | S | v1.0 | Legacy already had clone internally |
 | C-11 | Schedule a note/card into the calendar by drag (time-blocking) | Google (task blocks), Trello Planner | H | M | v1.0 | The core value of a 3-in-1 suite |
-| C-12 | Week numbers in mini calendar | Outlook | M | S | v1.0 | Owner works with weeks (week no., Week A/B) |
+| C-12 | Week numbers in mini calendar | Outlook | M | S | v1.0 | The maintainer works with weeks (week no., Week A/B) |
 | C-13 | Swipe left/right to change day on mobile | Google mobile | M | S | v1.0 | Required for comfortable mobile use |
 | C-14 | Search filters: date range, calendar, color, priority | Google, Outlook | M | S | v1.0 | Small add-on to FTS |
 | C-15 | Subscribe to external ICS (public holidays etc.), read-only | Google, Outlook | M | M | v1.1 | Useful, not critical |

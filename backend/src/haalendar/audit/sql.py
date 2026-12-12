@@ -1,4 +1,4 @@
-"""Audit log written by the database (FR-X-03, domain model 5.18, owner decision D-37).
+"""Audit log written by the database (FR-X-03, domain model 5.18, maintainer decision D-37).
 
 +++===+++ 2026-10-16 — Hasan Alizada — HAAL-032. An AFTER INSERT/UPDATE trigger on every audited table writes one
 audit_log row per change. The trigger function is SECURITY DEFINER (owned by the migration role), so the application

@@ -1,4 +1,4 @@
-"""Live updates (FR-OFF-03, ADR-0009, owner decision D-59).
+"""Live updates (FR-OFF-03, ADR-0009, maintainer decision D-59).
 
 +++===+++ 2026-10-22 — Hasan Alizada — HAAL-055. Forward-only.
 - `haalendar_sync_notify()` and an AFTER INSERT/UPDATE trigger on the synced tables and `notification`: on commit,

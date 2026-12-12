@@ -1,4 +1,4 @@
-"""A sound when a reminder comes while the app is open (owner decision D-139).
+"""A sound when a reminder comes while the app is open (maintainer decision D-139).
 
 +++===+++ 2026-12-03 — Hasan Alizada — HAAL-218. Forward-only.
 - `user_settings.reminder_sound`: whether the app plays its short sound (Kenney "Interface Sounds", glass_004, CC0)

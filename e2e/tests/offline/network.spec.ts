@@ -117,7 +117,7 @@ test("a server that does not answer is named as such; changes wait and sync once
   await expect(page.getByText(/^The server cannot be reached\./)).toBeHidden();
 });
 
-// +++===+++ 2026-12-04 22:30 +04 — Hasan Alizada — HAAL-230. Found by the owner on a phone: on a network that is up but
+// +++===+++ 2026-12-04 22:30 +04 — Hasan Alizada — HAAL-230. Found on a phone: on a network that is up but
 // does not answer (a weak signal, Wi-Fi without internet) the app stayed on a white screen while its start waited for
 // the session; it opens from the device now.
 test("a network that does not answer: the app opens from the device at once, days and screens work", async ({

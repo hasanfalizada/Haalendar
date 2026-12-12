@@ -1,4 +1,4 @@
-"""Layers of the calendar: due dates of notes and of cards (FR-CAL-24, FR-TODO-06, owner decision D-122).
+"""Layers of the calendar: due dates of notes and of cards (FR-CAL-24, FR-TODO-06, maintainer decision D-122).
 
 +++===+++ 2026-11-23 22:58 +04 — Hasan Alizada — HAAL-121. Forward-only.
 - `user_settings.hidden_layers`: the layers this user hides in the calendar views, `note_due` and `card_due`;

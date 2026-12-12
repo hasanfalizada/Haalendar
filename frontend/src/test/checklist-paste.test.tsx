@@ -1,5 +1,5 @@
 // +++===+++ 2026-12-05 14:00 +04 — Hasan Alizada — HAAL-236. Pasting several lines into a checklist item makes one item
-// per line (owner, 2026-12-05: as in Trello and Google Keep), in the editor of notes and of cards alike.
+// per line (maintainer decision, 2026-12-05: as in Trello and Google Keep), in the editor of notes and of cards alike.
 import { fireEvent, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";

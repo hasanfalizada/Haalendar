@@ -1,4 +1,4 @@
-"""Export sections: what each module contributes to the archive (owner decision D-48).
+"""Export sections: what each module contributes to the archive (maintainer decision D-48).
 
 +++===+++ 2026-10-18 — Hasan Alizada — HAAL-043. "Mine" = the containers the user owns and everything in them, whoever
 created it; nothing from other people's containers (their owners export those, ADR-0005). Soft-deleted records are
