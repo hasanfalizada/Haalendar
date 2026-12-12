@@ -1,12 +1,12 @@
 # ADR-0005: Authentication, sessions, roles, data ownership and sharing
 
-+++===+++ 2026-10-14 — Hasan Alizada — HAAL-012. Accepted by owner 2026-10-14; all recommended options chosen (section 9).
++++===+++ 2026-10-14 — Hasan Alizada — HAAL-012. Accepted by the maintainer 2026-10-14; all recommended options chosen (section 9).
 
 | Field | Value |
 |---|---|
 | Status | Accepted |
 | Date | 2026-10-14 |
-| Decider | Hasan Alizada (owner) |
+| Decider | Hasan Alizada (maintainer) |
 | Depends on | ADR-0003 (stack), ADR-0004 (single-origin deployment) |
 
 ## 1. Context
@@ -81,7 +81,7 @@
 - Logout: pending changes are synced first (warning if offline), then all local data and caches of the user are wiped from the device.
 - Web Push subscriptions are bound to user and device and removed on logout/revocation.
 
-## 9. Owner decisions (2026-10-14)
+## 9. Maintainer decisions (2026-10-14)
 1. Session: sliding idle 30 days, absolute 90 days.
 2. Minimum password length: 15 characters.
 3. 2FA for admins: optional, enforceable by instance setting (off by default).

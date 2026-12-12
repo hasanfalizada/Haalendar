@@ -112,8 +112,8 @@ describe("indicator icons in the day list", () => {
 });
 
 // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-209. A bell for an event with an active reminder, and the icons in every
-// view (owner, 2026-12-03): the day list, the day on the hours, the week (its hours and its all-day row), the month and
-// the agenda; in the grids the time and the flags are the event's accessible description.
+// view (maintainer decision, 2026-12-03): the day list, the day on the hours, the week (its hours and its all-day row),
+// the month and the agenda; in the grids the time and the flags are the event's accessible description.
 describe("a bell for a reminder, and the icons in every view", { timeout: 20_000 }, () => {
   afterEach(() => {
     stubMatchMedia(false);

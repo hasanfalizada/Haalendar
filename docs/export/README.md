@@ -1,6 +1,6 @@
 # Haalendar data export
 
-+++===+++ 2026-10-18 — Hasan Alizada — HAAL-043 (FR-X-14, owner decision D-48): format and behaviour of the user data export, in the manner of Google Takeout.
++++===+++ 2026-10-18 — Hasan Alizada — HAAL-043 (FR-X-14, maintainer decision D-48): format and behaviour of the user data export, in the manner of Google Takeout.
 
 ## For users
 Settings → **Your data**: choose the modules (Calendar, To-Do, Kanban) and whether to include images, then **Create export**. The password is asked again (the archive holds all your data). The archive is prepared in the background; the page shows its progress, says when it is ready and an e-mail is sent when the instance has mail configured. Download it within **7 days**; afterwards the archive is removed (the list still shows the export as *Expired*) and you can create a new one. One export runs at a time.

@@ -1,6 +1,6 @@
 # Haalendar — Domain Model, ER Diagram and Data Dictionary
 
-+++===+++ 2026-10-14 — Hasan Alizada — HAAL-013. v1.0 approved by owner 2026-10-14 (decisions in section 9). Based on SRS v1.3, ADR-0003 (PostgreSQL 18, SQLAlchemy), ADR-0004 (attachments), ADR-0005 (auth, sharing). 
++++===+++ 2026-10-14 — Hasan Alizada — HAAL-013. v1.0 approved by the maintainer 2026-10-14 (decisions in section 9). Based on SRS v1.3, ADR-0003 (PostgreSQL 18, SQLAlchemy), ADR-0004 (attachments), ADR-0005 (auth, sharing). 
 
 ## 1. Modelling principles
 | # | Principle | Rationale / source |
@@ -313,7 +313,7 @@ Effective series start (FR-CAL-14) and overdue counter (FR-CAL-17) are computed 
 | delivered_push_at | timestamptz | Web Push delivery |
 
 ### 5.17a `sync_mutation` (service data)
-+++===+++ 2026-10-21 — Hasan Alizada — HAAL-050. ADR-0009: exactly-once application of offline mutations. Kept (service data under the owner rule; any clean-up would be a separate, explicitly listed exception). Implemented in HAAL-053 (migration 0014, with the global sequence `sync_seq_global`, the stamp trigger on calendar / share / item / attachment / user_settings and `haalendar_sync_high_water()`).
++++===+++ 2026-10-21 — Hasan Alizada — HAAL-050. ADR-0009: exactly-once application of offline mutations. Kept (service data under the maintainer rule; any clean-up would be a separate, explicitly listed exception). Implemented in HAAL-053 (migration 0014, with the global sequence `sync_seq_global`, the stamp trigger on calendar / share / item / attachment / user_settings and `haalendar_sync_high_water()`).
 
 | Column | Type | Rules |
 |---|---|---|
@@ -362,7 +362,7 @@ Conflict records (both values of a field changed on two devices) live on the dev
 - RLS policies (ADR-0005) on tables with `owner_id` / `container_*`: visible if owner = current user or an active share exists for the container.
 
 ## 8. Legacy mapping (FR-OPS-01)
-<!-- +++===+++ 2026-10-30 — Hasan Alizada — HAAL-130 closed without implementation (SRS D-100): no importer and no `import_run`; this mapping stays as a reference for the owner's manual move. -->
+<!-- +++===+++ 2026-10-30 — Hasan Alizada — HAAL-130 closed without implementation (SRS D-100): no importer and no `import_run`; this mapping stays as a reference for the maintainer's manual move. -->
 | Legacy | New |
 |---|---|
 | `events.id` | `item.legacy_id` |
@@ -376,7 +376,7 @@ Conflict records (both values of a field changed on two devices) live on the dev
 | `log` | `audit_log` (action from message, `before/after` from data JSON when present) |
 | — | all events go to the target user's default calendar |
 
-## 9. Owner decisions (2026-10-14)
+## 9. Maintainer decisions (2026-10-14)
 1. Item supertype: one `item` table for events, notes and cards.
 2. Event time stored as local date/time + IANA time zone; UTC instant derived (SRS FR-ACC-11 refined).
 3. `delete_batch_id` on every soft-deletable table; restore of a container restores exactly the children deleted with it.

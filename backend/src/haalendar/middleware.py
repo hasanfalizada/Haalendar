@@ -28,7 +28,7 @@ REQUEST_ID_HEADER = "x-request-id"
 # gets a strict same-origin policy: no inline scripts, no eval, no framing, no plugins. ASVS 5.0 V3.
 # +++===+++ 2026-11-01 — Hasan Alizada — HAAL-150. Inline styles are allowed (style-src 'unsafe-inline'): Radix UI sets
 # style attributes, the toasts (sonner) and the scroll lock of dialogs (react-style-singleton) insert <style> elements,
-# some with values computed at run time, so hashes cannot cover them. Scripts stay 'self' only. Owner decision: D-39 amended.
+# some with values computed at run time, so hashes cannot cover them. Scripts stay 'self' only. Maintainer decision: D-39 amended.
 API_CSP = b"default-src 'none'; frame-ancestors 'none'"
 SPA_CSP = (
     b"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "

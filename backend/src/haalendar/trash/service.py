@@ -1,4 +1,4 @@
-"""Unified trash (FR-X-04, owner decision D-38): list newest deletions first, restore whole delete batches.
+"""Unified trash (FR-X-04, maintainer decision D-38): list newest deletions first, restore whole delete batches.
 
 +++===+++ 2026-10-16 — Hasan Alizada — HAAL-033.
 - Sources: every soft-deletable type registers a TrashSource (model, title, who may restore, children restored with

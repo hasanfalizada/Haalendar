@@ -4,9 +4,9 @@
 
 | Field | Value |
 |---|---|
-| Status | Accepted (deviation approved by owner 2026-10-14) |
+| Status | Accepted (deviation approved by the maintainer 2026-10-14) |
 | Date | 2026-10-14 |
-| Decider | Hasan Alizada (owner) |
+| Decider | Hasan Alizada (maintainer) |
 
 ## Context
 Instructions Section V require an LLM-native atomic architecture: atoms with JSON contracts, a central `project.manifest.json`, contract-first workflow, BLAKE3 hashes, no direct imports between implementations. ADR-0003 fixed a polyglot stack (Python backend, TypeScript SPA) and the offline-first requirement means some logic must run both on the client and on the server.

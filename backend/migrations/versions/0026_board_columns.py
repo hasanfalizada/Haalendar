@@ -1,4 +1,4 @@
-"""Columns of Kanban boards (FR-KAN-02, domain model 5.3, owner decision D-91).
+"""Columns of Kanban boards (FR-KAN-02, domain model 5.3, maintainer decision D-91).
 
 +++===+++ 2026-10-29 — Hasan Alizada — HAAL-111. Forward-only.
 - `board_column`: one column of a board — name 1-60 (not blank), position (fractional index of letters and digits, left

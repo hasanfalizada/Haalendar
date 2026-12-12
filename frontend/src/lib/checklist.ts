@@ -131,8 +131,8 @@ export function checklistChanges(noteId: string, stored: readonly Row[], entries
 }
 
 // +++===+++ 2026-12-05 14:00 +04 — Hasan Alizada — HAAL-236. Pasting several lines into a checklist item makes one item
-// per line (owner, 2026-12-05: as in Trello and Google Keep). Blank lines are skipped; a list marker at the start of a
-// line ("- ", "* ", "• ", "1. ", "[ ] ") goes, and "[x]" makes the item checked.
+// per line (maintainer decision, 2026-12-05: as in Trello and Google Keep). Blank lines are skipped; a list marker at
+// the start of a line ("- ", "* ", "• ", "1. ", "[ ] ") goes, and "[x]" makes the item checked.
 const MARKER = /^\s*(?:[-*+•]\s+)?(?:\d{1,3}[.)]\s+)?(?:\[([ xX])\]\s*)?/;
 
 export interface PastedLine {

@@ -1,4 +1,4 @@
-"""Web Push (FR-CAL-29, owner decision D-79): message encryption (RFC 8291, aes128gcm) and VAPID (RFC 8292) on
+"""Web Push (FR-CAL-29, maintainer decision D-79): message encryption (RFC 8291, aes128gcm) and VAPID (RFC 8292) on
 `cryptography` only — the common libraries are MPL-2.0, outside the licence policy (ADR-0003).
 
 +++===+++ 2026-10-28 — Hasan Alizada — HAAL-091 (stage 2).

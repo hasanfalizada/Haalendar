@@ -1,4 +1,4 @@
-"""Export use cases (FR-X-14, owner decision D-48: Google-Takeout style).
+"""Export use cases (FR-X-14, maintainer decision D-48: Google-Takeout style).
 
 +++===+++ 2026-10-18 — Hasan Alizada — HAAL-043.
 - request: needs a recent password confirmation; one export at a time per user; the row is stored and a background job

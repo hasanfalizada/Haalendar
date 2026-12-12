@@ -1257,7 +1257,7 @@ export function DayView({
           <div className="flex w-full items-center max-md:order-last md:ml-auto md:w-auto">
             {/* +++===+++ 2026-11-22 09:40 +04 — Hasan Alizada — HAAL-191 (D-117). The clock, the week and the day
                 stand out: one framed group in the text colour, medium weight, the values parted by thin lines (they
-                were small grey text the owner hardly saw). */}
+                were small grey text, hard to see). */}
             <div
               data-header-info
               className="flex items-center divide-x divide-line rounded-md border border-line bg-surface text-[13px] font-medium text-fg md:text-sm [&>*]:px-2.5 [&>*]:py-1"

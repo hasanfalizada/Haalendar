@@ -1,5 +1,5 @@
-// +++===+++ 2026-10-16 — Hasan Alizada — HAAL-033. Multi-select for lists (FR-X-07, owner decision D-38), first used by
-// the trash; HAAL-036 adds bulk actions in the modules on the same hook.
+// +++===+++ 2026-10-16 — Hasan Alizada — HAAL-033. Multi-select for lists (FR-X-07, maintainer decision D-38), first
+// used by the trash; HAAL-036 adds bulk actions in the modules on the same hook.
 // - click on a checkbox toggles one entry and sets the range anchor; Shift+click selects the range from the anchor;
 // - selectAll / clear; Esc clears (unless a dialog is open); a long press (500 ms) toggles an entry on touch screens;
 // - entries that leave the list (e.g. after a reload) silently leave the selection.

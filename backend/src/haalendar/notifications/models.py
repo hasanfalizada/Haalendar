@@ -1,4 +1,4 @@
-"""Notifications (domain model 5.17, owner decision D-52).
+"""Notifications (domain model 5.17, maintainer decision D-52).
 
 +++===+++ 2026-10-19 — Hasan Alizada — HAAL-048. One row per notification for one user (owner_id; owner-only row-level
 security). Never deleted: read or unread. The text is built by the client from kind + payload.

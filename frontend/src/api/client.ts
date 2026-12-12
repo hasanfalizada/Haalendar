@@ -25,11 +25,11 @@ export function newRequestId(): string {
   return crypto.randomUUID().replaceAll("-", "");
 }
 
-// +++===+++ 2026-12-04 21:00 +04 — Hasan Alizada — HAAL-230. A time limit on reads (the owner's option A): on a network
-// that is up but does not answer, a read waited for the system's own limit (on a phone up to minutes), and whatever
-// waited for it stood still. A read that has no answer (its headers) within the limit fails like a lost connection, so
-// the callers' offline paths take over: the profile on this device, the local store. Writes are not limited: they may
-// be slow, and the outbox already waits for them.
+// +++===+++ 2026-12-04 21:00 +04 — Hasan Alizada — HAAL-230. A time limit on reads (the maintainer's option A): on a
+// network that is up but does not answer, a read waited for the system's own limit (on a phone up to minutes), and
+// whatever waited for it stood still. A read that has no answer (its headers) within the limit fails like a lost
+// connection, so the callers' offline paths take over: the profile on this device, the local store. Writes are not
+// limited: they may be slow, and the outbox already waits for them.
 export const READ_TIME_LIMIT_MS = 10_000;
 
 /** fetch with the time limit on reads; the caller's own signal still cancels the request. */

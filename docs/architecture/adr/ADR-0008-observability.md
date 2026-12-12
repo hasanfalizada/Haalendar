@@ -1,12 +1,12 @@
 # ADR-0008: Observability — logs, correlation, metrics
 
-+++===+++ 2026-10-15 — Hasan Alizada — HAAL-019. Accepted by owner 2026-10-15; recommended options chosen (section 5).
++++===+++ 2026-10-15 — Hasan Alizada — HAAL-019. Accepted by the maintainer 2026-10-15; recommended options chosen (section 5).
 
 | Field | Value |
 |---|---|
 | Status | Accepted |
 | Date | 2026-10-15 |
-| Decider | Hasan Alizada (owner) |
+| Decider | Hasan Alizada (maintainer) |
 | Depends on | ADR-0003, ADR-0004, ADR-0007 |
 
 ## Context
@@ -38,6 +38,6 @@ SRS 4.9 requires structured JSON logs with correlation IDs, a metrics endpoint a
 - Verified: unit tests (8 backend, 2 frontend) and a live uvicorn smoke test (401 without token; metrics with correct labels; correlated JSON log line; token never logged).
 - Compose integration (healthchecks, optional Prometheus/Grafana example) follows in HAAL-150.
 
-## 5. Owner decisions (2026-10-15)
+## 5. Maintainer decisions (2026-10-15)
 1. `/metrics` stays on the main port, disabled by default, bearer token required when enabled.
 2. OpenTelemetry tracing deferred until after v1.0.

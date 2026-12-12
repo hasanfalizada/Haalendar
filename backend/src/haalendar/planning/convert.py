@@ -1,4 +1,4 @@
-"""Converting an item to another kind: note ↔ card ↔ event (FR-INT-02, owner decision D-125).
+"""Converting an item to another kind: note ↔ card ↔ event (FR-INT-02, maintainer decision D-125).
 
 +++===+++ 2026-11-25 13:10 +04 — Hasan Alizada — HAAL-122. In place: the item keeps its id, so its links, attachments
 (the same files) and history stay without copying; one transaction, every row stamped for sync and the audit log.

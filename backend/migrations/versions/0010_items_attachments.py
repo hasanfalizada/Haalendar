@@ -1,4 +1,4 @@
-"""Item supertype and image attachments (FR-X-11, domain model 5.4 and 5.13, owner decision D-45).
+"""Item supertype and image attachments (FR-X-11, domain model 5.4 and 5.13, maintainer decision D-45).
 
 +++===+++ 2026-10-17 — Hasan Alizada — HAAL-040. Forward-only. Both tables are content rows: row-level security via
 their container (content_policies), no physical delete, record times and the audit log like every table.

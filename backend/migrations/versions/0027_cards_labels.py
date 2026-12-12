@@ -1,4 +1,4 @@
-"""Kanban cards and board labels (FR-KAN-03, domain model 5.8 and 5.11, owner decision D-92).
+"""Kanban cards and board labels (FR-KAN-03, domain model 5.8 and 5.11, maintainer decision D-92).
 
 +++===+++ 2026-10-29 — Hasan Alizada — HAAL-112. Forward-only.
 - `card`: the card details of an item of kind `card` (1:1, same id): its board (copied as container, checked), its

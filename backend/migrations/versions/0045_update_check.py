@@ -1,4 +1,4 @@
-"""Each installation checks for a new release (owner decision D-144).
+"""Each installation checks for a new release (maintainer decision D-144).
 
 +++===+++ 2026-12-04 12:00 +04 — Hasan Alizada — HAAL-227. Forward-only.
 - `release_check`: one row (id = 1) with the latest release the worker found, its page, whether it fixes security

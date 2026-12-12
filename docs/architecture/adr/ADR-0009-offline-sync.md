@@ -1,13 +1,13 @@
 # ADR-0009: Offline-first and synchronisation
 
-+++===+++ 2026-10-21 — Hasan Alizada — HAAL-050. Accepted by owner 2026-10-21; recommended options chosen (decision D-54).
-+++===+++ 2026-10-21 — Hasan Alizada — HAAL-053. Amended by owner decision D-56 (section "Amendment HAAL-053").
++++===+++ 2026-10-21 — Hasan Alizada — HAAL-050. Accepted by the maintainer 2026-10-21; recommended options chosen (decision D-54).
++++===+++ 2026-10-21 — Hasan Alizada — HAAL-053. Amended by maintainer decision D-56 (section "Amendment HAAL-053").
 
 | Field | Value |
 |---|---|
 | Status | Accepted |
 | Date | 2026-10-21 |
-| Decider | Hasan Alizada (owner) |
+| Decider | Hasan Alizada (maintainer) |
 | Depends on | ADR-0003, ADR-0004, ADR-0005, ADR-0007, domain model v1.0 |
 | Implemented by | HAAL-051 (PWA), HAAL-052 (local store + outbox), HAAL-053 (sync API), HAAL-054 (conflicts), HAAL-055 (live updates) |
 
@@ -67,7 +67,7 @@
   - `data` (changed fields only for update);
   - `client_time` (informational).
 - Each mutation runs through the same service functions as the regular endpoints: authorisation, validation, audit, soft delete. One mutation is one database transaction; a failure does not stop the batch.
-- **Exactly once:** applied ids are recorded in the service table `sync_mutation` (owner_id, mutation_id PK, applied_at, result). A repeated id answers `duplicate` with the stored result and changes nothing. Rows are service data and are kept; any later clean-up would be a separate, explicitly listed exception (owner rule on service data).
+- **Exactly once:** applied ids are recorded in the service table `sync_mutation` (owner_id, mutation_id PK, applied_at, result). A repeated id answers `duplicate` with the stored result and changes nothing. Rows are service data and are kept; any later clean-up would be a separate, explicitly listed exception (maintainer rule on service data).
 - **Per-mutation result:**
   - `applied` (new version);
   - `duplicate`;

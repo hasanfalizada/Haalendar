@@ -1,7 +1,7 @@
-// +++===+++ 2026-12-05 12:00 +04 — Hasan Alizada — HAAL-232 (D-147). Every language is complete (owner, 2026-12-05:
-// checked in CI): the same keys as English, every plural form the language's rules use (Russian has one, few, many…),
-// the same {{placeholders}}, and a file for every listed language and a listed language for every file. A new English
-// text cannot ship without its translations.
+// +++===+++ 2026-12-05 12:00 +04 — Hasan Alizada — HAAL-232 (D-147). Every language is complete (maintainer decision,
+// 2026-12-05: checked in CI): the same keys as English, every plural form the language's rules use (Russian has one,
+// few, many…), the same {{placeholders}}, and a file for every listed language and a listed language for every file. A
+// new English text cannot ship without its translations.
 import { describe, expect, it } from "vitest";
 
 import { DEFAULT_LANGUAGE, LANGUAGES, LOADERS } from "./languages";

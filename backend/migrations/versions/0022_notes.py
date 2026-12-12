@@ -1,4 +1,4 @@
-"""Notes (FR-TODO-01, FR-TODO-03, domain model 5.7, owner decisions D-87).
+"""Notes (FR-TODO-01, FR-TODO-03, domain model 5.7, maintainer decisions D-87).
 
 +++===+++ 2026-10-29 — Hasan Alizada — HAAL-100. Forward-only.
 - `note`: the note details of an item of kind `note` (1:1, same id). A note is its own container: container_kind

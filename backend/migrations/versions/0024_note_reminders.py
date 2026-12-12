@@ -1,4 +1,4 @@
-"""Reminders on notes (FR-TODO-07, owner decision D-89).
+"""Reminders on notes (FR-TODO-07, maintainer decision D-89).
 
 +++===+++ 2026-10-29 — Hasan Alizada — HAAL-105. Forward-only.
 - `reminder.remind_at`: the third form of a reminder — a date and time, fired once (notes; an event keeps the two

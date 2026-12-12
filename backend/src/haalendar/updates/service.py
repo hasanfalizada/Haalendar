@@ -1,4 +1,4 @@
-"""Each installation checks for a new release (owner decision D-144).
+"""Each installation checks for a new release (maintainer decision D-144).
 
 +++===+++ 2026-12-04 12:00 +04 — Hasan Alizada — HAAL-227. The worker asks the project's latest release once a day
 (and an administrator with "Check now"): one GET of `update_check_url` with a generic User-Agent naming the running

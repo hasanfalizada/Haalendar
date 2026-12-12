@@ -1,4 +1,4 @@
-"""Order of the events of a day: by time or by colour (FR-CAL-01, F-14, owner decision D-111).
+"""Order of the events of a day: by time or by colour (FR-CAL-01, F-14, maintainer decision D-111).
 
 +++===+++ 2026-11-18 16:37 +04 — Hasan Alizada — HAAL-185. Forward-only.
 - `user_settings.day_order`: how the calendar views order the events of one day, `time` (the default, as before) or

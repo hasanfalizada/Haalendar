@@ -1,4 +1,4 @@
-"""Due date of a note (FR-TODO-01, FR-TODO-06, owner decision D-121).
+"""Due date of a note (FR-TODO-01, FR-TODO-06, maintainer decision D-121).
 
 +++===+++ 2026-11-23 17:40 +04 — Hasan Alizada — HAAL-104. Forward-only.
 - `note.due_date` (date) and `note.due_time` (time, needs the date): as a card's due date (D-92) — wall-clock in the

@@ -1,4 +1,4 @@
-"""Events and recurrence (FR-CAL-06, FR-CAL-10, domain model 5.5-5.6, owner decision D-60).
+"""Events and recurrence (FR-CAL-06, FR-CAL-10, domain model 5.5-5.6, maintainer decision D-60).
 
 +++===+++ 2026-10-22 — Hasan Alizada — HAAL-066. Forward-only.
 - `event`: the event details of an item of kind `event` (1:1, same id). container_kind / container_id are copied from

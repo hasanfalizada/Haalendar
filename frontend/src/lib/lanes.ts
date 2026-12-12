@@ -1,4 +1,4 @@
-// +++===+++ 2026-11-27 — Hasan Alizada — HAAL-115 (FR-KAN-06, D-130, option A of the owner). Swimlanes of a board,
+// +++===+++ 2026-11-27 — Hasan Alizada — HAAL-115 (FR-KAN-06, D-130, option A of the maintainer). Swimlanes of a board,
 // without React: rows of the board grouped by a field the cards already have — priority (high, medium, low), assignee
 // (the board's members in their order, then "Unassigned") or label (the board's labels by name, then "No label").
 // Nothing new is stored: the grouping is kept in the address (`?lanes=priority|assignee|label`). A card with two

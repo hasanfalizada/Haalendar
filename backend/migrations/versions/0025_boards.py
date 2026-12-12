@@ -1,4 +1,4 @@
-"""Kanban boards (FR-KAN-01, domain model 5.3, owner decision D-90).
+"""Kanban boards (FR-KAN-01, domain model 5.3, maintainer decision D-90).
 
 +++===+++ 2026-10-29 — Hasan Alizada — HAAL-110. Forward-only.
 - `board`: a container like `calendar` — owner, name 1-100 (not blank), position (the owner's board order, fractional

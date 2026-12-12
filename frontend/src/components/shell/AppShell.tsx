@@ -164,7 +164,7 @@ export function AppShell() {
   };
 
   // +++===+++ 2026-12-06 12:30 +04 — Hasan Alizada — HAAL-241. The installed app on a phone with rounded corners (an
-  // iPhone 17 in the owner's screenshot) fills the screen: the page keeps out of the safe area at the sides and at the
+  // iPhone 17 in a screenshot) fills the screen: the page keeps out of the safe area at the sides and at the
   // bottom, so the rounded corners and the home indicator no longer cut its last rows (the top bar did so already).
   return (
     <div className="flex h-full flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] md:flex-row">

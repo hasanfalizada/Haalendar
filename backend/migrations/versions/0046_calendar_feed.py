@@ -1,4 +1,4 @@
-"""A read-only subscription link per calendar and user (owner decision D-154).
+"""A read-only subscription link per calendar and user (maintainer decision D-154).
 
 +++===+++ 2026-12-06 14:40 +04 — Hasan Alizada — HAAL-240. Forward-only.
 - `calendar_feed`: the link of one user to one calendar. `token_hash` (SHA-256) finds it; `token_enc` keeps the token

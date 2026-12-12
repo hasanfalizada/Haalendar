@@ -1,4 +1,4 @@
-"""Attachment use cases (FR-X-11, owner decision D-45).
+"""Attachment use cases (FR-X-11, maintainer decision D-45).
 
 +++===+++ 2026-10-17 — Hasan Alizada — HAAL-040.
 - Access follows the item's container through the authz atom: reading needs read access, attaching and deleting need

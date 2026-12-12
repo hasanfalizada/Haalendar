@@ -1,4 +1,4 @@
-"""Database side of card comments (FR-KAN-05, owner decision D-123).
+"""Database side of card comments (FR-KAN-05, maintainer decision D-123).
 
 +++===+++ 2026-11-24 17:41 +04 — Hasan Alizada — HAAL-114. A new comment tells the card's assignees: an AFTER INSERT
 trigger (SECURITY DEFINER, like the `assigned` notification of HAAL-119) writes a `comment` notification for every

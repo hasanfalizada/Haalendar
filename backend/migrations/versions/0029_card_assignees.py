@@ -1,4 +1,4 @@
-"""Card assignees (FR-KAN-10, owner decision D-97).
+"""Card assignees (FR-KAN-10, maintainer decision D-97).
 
 +++===+++ 2026-10-30 — Hasan Alizada — HAAL-119. Forward-only.
 - `card_assignee`: a member of the board on a card — its own row (a set synced as add / remove), at most one live row

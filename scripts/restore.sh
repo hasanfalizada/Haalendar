@@ -59,13 +59,13 @@ db_sql() { docker compose exec -T db psql -U haalendar -d postgres -v ON_ERROR_S
 printf "ALTER ROLE haalendar WITH PASSWORD '%s';\n" "$PASSWORD" | db_sql
 # From here on a failure leaves the installation without its data; the backup is untouched.
 trap '[ $? -eq 0 ] || echo "restore did not finish: fix the cause and run it again with the same backup" >&2' EXIT
-# physical-delete-allowed: the owner asked for this data to be replaced by the backup (FR-OPS-04)
+# physical-delete-allowed: the operator asked for this data to be replaced by the backup (FR-OPS-04)
 echo 'DROP DATABASE IF EXISTS haalendar WITH (FORCE); CREATE DATABASE haalendar OWNER haalendar;' | db_sql
 # The application role is not in a dump, and the dump grants it its rights.
 docker compose run --rm --no-deps -T migrate haalendar-db-bootstrap >/dev/null
 docker compose exec -T db pg_restore -U haalendar -d haalendar --exit-on-error --single-transaction <"$BACKUP/db.dump"
 
-# physical-delete-allowed: the owner asked for this data to be replaced by the backup (FR-OPS-04)
+# physical-delete-allowed: the operator asked for this data to be replaced by the backup (FR-OPS-04)
 docker compose run --rm --no-deps -T app sh -c 'find /data -mindepth 1 -delete && tar -C /data -xf -' <"$BACKUP/files.tar"
 
 docker compose up -d

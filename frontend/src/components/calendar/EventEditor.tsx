@@ -429,9 +429,9 @@ export function EventEditor({
       return spec ? { ...moved, end_date: moved.start_date } : moved;
     });
   };
-  // +++===+++ 2026-11-07 — Hasan Alizada — HAAL-145 (UAT finding F23, FR-CAL-06 amended by owner). A time to the
-  // minute (the device's time field: a wheel on iPhone, typing elsewhere), no longer a list of quarter hours; a cleared
-  // field keeps the previous time, since a timed event needs both.
+  // +++===+++ 2026-11-07 — Hasan Alizada — HAAL-145 (UAT finding F23, FR-CAL-06 amended by the maintainer). A time to
+  // the minute (the device's time field: a wheel on iPhone, typing elsewhere), no longer a list of quarter hours; a
+  // cleared field keeps the previous time, since a timed event needs both.
   const timeSelect = (field: "start_time" | "end_time", label: string, error?: string) => (
     <Field id={`event-${field}`} label={label} error={error}>
       {(aria) => (

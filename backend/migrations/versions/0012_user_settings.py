@@ -1,4 +1,4 @@
-"""Per-user settings (FR-ACC-09, FR-CAL-23/27, owner decision D-50).
+"""Per-user settings (FR-ACC-09, FR-CAL-23/27, maintainer decision D-50).
 
 +++===+++ 2026-10-19 — Hasan Alizada — HAAL-045. Forward-only.
 - user_settings: one row per user (owner_id is the key, so the owner-only "self" row-level security applies as for

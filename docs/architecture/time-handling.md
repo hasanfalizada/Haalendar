@@ -10,7 +10,7 @@
 | All-day event | `start_date`, `end_date` (inclusive), no time; `tzid` kept for reference | A birthday is on 9 May for everybody, in every zone. |
 | Technical instants (`created_at`, `last_login_at`, tokens, sessions) | `timestamptz`, always UTC | They are moments, not wall-clock times. |
 
-"Store UTC" in the backlog wording of HAAL-169 means: instants are UTC. Event times follow the model above (owner decision D-31).
+"Store UTC" in the backlog wording of HAAL-169 means: instants are UTC. Event times follow the model above (maintainer decision D-31).
 
 ## 2. Conversions
 

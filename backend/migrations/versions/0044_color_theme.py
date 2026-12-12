@@ -1,4 +1,4 @@
-"""The colour theme of the app (owner decision D-140).
+"""The colour theme of the app (maintainer decision D-140).
 
 +++===+++ 2026-12-03 — Hasan Alizada — HAAL-220. Forward-only.
 - `user_settings.color_theme`: the main colour of the app, as the themes of Outlook but colours only — teal (default:
