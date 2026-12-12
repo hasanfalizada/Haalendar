@@ -1,14 +1,14 @@
 # User acceptance test (UAT) — Haalendar v1.0
 
-+++===+++ 2026-11-01 — Hasan Alizada — HAAL-145. Acceptance of the rewrite by the owner on his own data, with a written
++++===+++ 2026-11-01 — Hasan Alizada — HAAL-145. Acceptance of the rewrite by the maintainer on real data, with a written
 sign-off. Requirements: [`SRS.md`](SRS.md) §3; legacy features: [`legacy-feature-inventory.md`](legacy-feature-inventory.md).
-+++===+++ 2026-11-07 — Hasan Alizada — HAAL-145. Run by the agent on a fresh stand on a development server at the owner's request
-(2026-11-04); results in §4, findings with the owner's decisions (option A: F1–F7 fixed within HAAL-145, F8–F22 in
-HAAL-174) in §6; the checks only real devices can do stay with the owner.
++++===+++ 2026-11-07 — Hasan Alizada — HAAL-145. Run by the agent on a fresh stand on a development server at the maintainer's request
+(2026-11-04); results in §4, findings with the maintainer's decisions (option A: F1–F7 fixed within HAAL-145, F8–F22 in
+HAAL-174) in §6; the checks only real devices can do stay with the maintainer.
 
 ## 1. Purpose and scope
 
-The owner uses the new Haalendar with his real calendar, notes and boards, entered by hand (no importer, D-100), and
+The maintainer uses the new Haalendar with a real calendar, notes and boards, entered by hand (no importer, D-100), and
 confirms that it does what the SRS promises and can replace the legacy calendar. Automated tests already cover each
 requirement (`docs/architecture/test-strategy.md`); this test is about real use: the data, the devices, the feel.
 
@@ -21,10 +21,10 @@ requirement (`docs/architecture/test-strategy.md`); this test is about real use:
 | | |
 |---|---|
 | Address | `https://localhost:19443` on the development server (bundled Caddy with its local certificate; the agent's browsers: Chromium, Firefox and WebKit through Playwright, desktop and emulated phones); e-mail caught by Mailpit |
-| Installation | `compose.yaml` as in `docs/operations/deployment.md`, Compose project `haalendar-uat`, image built from branch `revamp`; the earlier stand on the app server (`haalendarnew`) was removed on 2026-11-05 |
-| Version under test | commit `de145ec` (run by the agent 2026-11-04 – 2026-11-05 at the owner's request); fixes re-tested on the working tree of 2026-11-07 |
-| Devices | the agent's browsers on the development server; real devices (installation, iPhone touch, push with the app closed, a week of use) by the owner |
-| Data | throw-away accounts `ada@uat.example` (administrator) and `ben@uat.example` (second account), entered by the agent; from 2026-11-07 a fresh stand under its own name with a Let's Encrypt certificate (reached from the owner's devices) for the device checks |
+| Installation | `compose.yaml` as in `docs/operations/deployment.md`, Compose project `haalendar-uat`, image built from branch `revamp`; the earlier stand on another server was removed on 2026-11-05 |
+| Version under test | commit `de145ec` (run by the agent 2026-11-04 – 2026-11-05 at the maintainer's request); fixes re-tested on the working tree of 2026-11-07 |
+| Devices | the agent's browsers on the development server; real devices (installation, iPhone touch, push with the app closed, a week of use) by the maintainer |
+| Data | throw-away accounts `ada@uat.example` (administrator) and `ben@uat.example` (second account), entered by the agent; from 2026-11-07 a fresh stand under its own name with a Let's Encrypt certificate (reached from real devices) for the device checks |
 | Backup | none needed: throw-away data (the stand is removed with its volumes after the UAT) |
 
 Preparation:
@@ -44,8 +44,8 @@ surprising even if it passes. A failure or remark goes to the findings log (sect
 - **major** — works, but hinders daily use;
 - **minor** — cosmetic or a wish.
 
-The owner reports results in the chat by scenario number ("UAT-14 ✅", "UAT-20 ❌ …"); they are recorded here. Each
-finding is decided by the owner: a backlog task, a fix within HAAL-145, or no change.
+Results are recorded here by scenario number (for example "UAT-14 ✅", "UAT-20 ❌ …"). Each
+finding is decided by the maintainer: a backlog task, a fix within HAAL-145, or no change.
 
 ## 4. Scenarios
 
@@ -77,8 +77,8 @@ finding is decided by the owner: a backlog task, a fix within HAAL-145, or no ch
 | UAT-18 | Overdue counter with past one-off events and a series that started in the past | The count matches; hidden at zero | FR-CAL-17 | ✅ | overdue counter with series (D-68) |
 | UAT-19 | Day list icons for description and attachments | Shown only when present | FR-CAL-19 | ✅ | description, attachment and repeat markers only where present |
 | UAT-20 | Week, month and agenda views with real data; drag an event in week and month view, also an occurrence of a series | Overlaps side by side, current-time line, "+N more"; drag keeps the duration and asks this / following / all for a series; undo works | FR-CAL-25..28 | ❌ | week, month, agenda ✅; drag keeps durations and asks for series ✅. F4 (major): in the month view an event let go outside the grid landed on the nearest edge day; fixed and re-tested ✅ |
-| UAT-21 | Phone: swipe between days, weeks, months; drag by touch | Periods change by swipe; touch drag works | FR-CAL-36, FR-X-17 | ✅ | emulated (Android, touch): swipes and touch drag. Owner 2026-11-07 on a real iPhone ✅. F13 |
-| UAT-22 | Reminders: a reminder 5 minutes ahead on a timed event and one on an all-day event; allow notifications; close the app | In-app notification and a browser/phone notification also with the app closed | FR-CAL-29, FR-X-21 | ✅ | in the app: event, all-day, note and card reminders on time with Open. Push with the app closed: owner 2026-11-07 on the installed iPhone app ✅. F23 |
+| UAT-21 | Phone: swipe between days, weeks, months; drag by touch | Periods change by swipe; touch drag works | FR-CAL-36, FR-X-17 | ✅ | emulated (Android, touch): swipes and touch drag. Maintainer 2026-11-07 on a real iPhone ✅. F13 |
+| UAT-22 | Reminders: a reminder 5 minutes ahead on a timed event and one on an all-day event; allow notifications; close the app | In-app notification and a browser/phone notification also with the app closed | FR-CAL-29, FR-X-21 | ✅ | in the app: event, all-day, note and card reminders on time with Open. Push with the app closed: maintainer 2026-11-07 on the installed iPhone app ✅. F23 |
 | UAT-23 | Several calendars: create, rename, color, hide, archive; move an event to another calendar | Hidden calendars' events disappear and come back | FR-CAL-32 | ✅ | calendars created, renamed, recolored, hidden, archived; event moved between calendars. F16 |
 | UAT-24 | ICS: import an .ics exported from another calendar (with repeats and exceptions); export a calendar and open it elsewhere | Report of imported and skipped items; dates match | FR-CAL-33 | ✅ | foreign .ics (zones, COUNT, EXDATE, RECURRENCE-ID, all-day, UTC; VTODO skipped) imported and exported |
 | UAT-25 | Duplicate an event to another date | A full copy on the new date | FR-CAL-34 | ✅ | copy with time, place, description, priority, color and attachments |
@@ -129,7 +129,7 @@ finding is decided by the owner: a backlog task, a fix within HAAL-145, or no ch
 
 | # | Scenario | Expected | Covers | Result | Note |
 |---|---|---|---|---|---|
-| UAT-80 | Install as an app on the laptop and the phone | Installs; opens in its own window | FR-OFF-06 | ✅ | emulated: installable (manifest, icons, service worker). Owner 2026-11-07: installed on the laptop and the iPhone ✅ |
+| UAT-80 | Install as an app on the laptop and the phone | Installs; opens in its own window | FR-OFF-06 | ✅ | emulated: installable (manifest, icons, service worker). Maintainer 2026-11-07: installed on a laptop and an iPhone ✅ |
 | UAT-81 | Flight mode on the phone: open the app, view, create, edit, delete, restore, undo; reload; close and reopen | Everything works; status shows offline; changes kept | FR-OFF-01, FR-OFF-02 | ✅ | offline reload with data; create, edit, delete kept on the device. F22 |
 | UAT-82 | Network back | Changes sync once; status shows syncing, then online | FR-OFF-03 | ✅ | "3 changes synced", once |
 | UAT-83 | Change the same event on both devices while one is offline (same field, then different fields) | Different fields merged; the same field offered for a choice in Settings → Sync; nothing lost | FR-OFF-04 | ✅ | field-level merge and the conflict shown in Settings → Sync |
@@ -139,7 +139,7 @@ finding is decided by the owner: a backlog task, a fix within HAAL-145, or no ch
 
 | # | Scenario | Expected | Covers | Result | Note |
 |---|---|---|---|---|---|
-| UAT-90 | Use the new app instead of the legacy calendar for at least a week (the legacy one stays as reference) | No moment where the legacy calendar was needed for something v1.0 promises | all | ✅ | owner 2026-11-07: accepted without the week on the stand — the owner uses the app afterwards for himself |
+| UAT-90 | Use the new app instead of the legacy calendar for at least a week (the legacy one stays as reference) | No moment where the legacy calendar was needed for something v1.0 promises | all | ✅ | maintainer 2026-11-07: accepted without the week on the stand — real use continues after the release |
 | UAT-91 | Legacy features one by one (F-01..F-34) | Each present or intentionally changed as the inventory says | F-xx | ✅ | legacy inventory end-to-end (F-01..F-34) on this build; F-06 needs HAAL-039 (postponed) |
 
 ## 5. Out of scope of this UAT (not built yet)
@@ -156,7 +156,7 @@ finding is decided by the owner: a backlog task, a fix within HAAL-145, or no ch
 
 ## 6. Findings
 
-| # | Scenario | Severity | What happened | Decision (owner) | Status |
+| # | Scenario | Severity | What happened | Decision (maintainer) | Status |
 |---|---|---|---|---|---|
 | F1 | UAT-05, UAT-57 | blocker | The answer was sent before the transaction was committed (FastAPI 0.143 runs the exit of a yield dependency after the response): a sign-in right after "Create account" and an action right after the password confirmation were refused; a failed commit still answered 2xx | fix within HAAL-145 | fixed, re-tested ✅ |
 | F2 | UAT-57 | blocker | The export had no events and no reminders (archive.json `events: []`, `reminders: []`; the .ics files only live events without trash, color, priority, reminders) — FR-X-14 | fix within HAAL-145 | fixed, re-tested ✅ |
@@ -180,7 +180,7 @@ finding is decided by the owner: a backlog task, a fix within HAAL-145, or no ch
 | F20 | UAT-56 | minor | Time text on event chips has about 3.4:1 contrast (4.5:1 needed) | HAAL-174 | not reproduced (2026-11-12; measured live: 4.78:1 light, 6.62:1 dark, at full opacity; a test now guards ≥ 4.5:1 for every colour in both themes) |
 | F21 | UAT-70 | minor | The share dialog list is not refreshed at once; a shared calendar shows as "My calendar (default)" to the grantee | HAAL-174 | fixed, re-tested ✅ (2026-11-12; the list in the share dialog was refreshed at once — not reproduced; another user's default calendar is no longer marked "(default)" and shows its owner's name) |
 | F22 | UAT-81 | minor | Notifications of offline create / delete have no Undo | HAAL-174 | fixed, re-tested ✅ (2026-11-12; the message names what was done, says it is kept on this device and offers Undo; an undone create still waiting is sent with its delete, an undone delete cancels both) |
-| F23 | UAT-22 | major | Event times can be chosen only in 15-minute steps (FR-CAL-06 says so); a 20:50 meeting cannot be entered — the owner finds this bad (2026-11-07) | fix within HAAL-145 (FR-CAL-06 amended, SRS v1.86) | fixed, re-tested ✅ (owner's stand updated to `ad68a7f`) |
+| F23 | UAT-22 | major | Event times can be chosen only in 15-minute steps (FR-CAL-06 says so); a 20:50 meeting cannot be entered — a major finding (maintainer, 2026-11-07) | fix within HAAL-145 (FR-CAL-06 amended, SRS v1.86) | fixed, re-tested ✅ (the device stand updated to `ad68a7f`) |
 
 ## 7. Sign-off
 
@@ -191,7 +191,7 @@ finding is decided by the owner: a backlog task, a fix within HAAL-145, or no ch
 | Scenarios | ✅ 53 · ❌ 0 · — 0 (at `de145ec` 7 failed: UAT-05, 15, 20, 52, 55, 57, 70 — their findings F1–F7 fixed and re-tested) |
 | Open findings | blocker 0 · major 0 · minor 15 (F8–F22, HAAL-174) |
 | Decision | ☐ accepted · ☒ accepted with remarks · ☐ not accepted |
-| Owner | Hasan Alizada |
+| Maintainer | Hasan Alizada |
 | Date | 2026-11-07 |
 
-The sign-off is given by the owner's commit of this file with the table above filled in.
+The sign-off is given by the maintainer's commit of this file with the table above filled in.

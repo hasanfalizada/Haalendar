@@ -1,4 +1,4 @@
-"""Card comments (FR-KAN-05, owner decision D-123).
+"""Card comments (FR-KAN-05, maintainer decision D-123).
 
 +++===+++ 2026-11-24 17:41 +04 — Hasan Alizada — HAAL-114. Written through sync by those who write the card's board
 (its owner and edit shares; not on an archived board — haalendar.authz); a view share reads them:

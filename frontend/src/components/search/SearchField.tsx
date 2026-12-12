@@ -1,5 +1,5 @@
-// +++===+++ 2026-11-23 14:15 +04 — Hasan Alizada — HAAL-039 (D-119). The small search field of a header (the owner
-// asked for a small search line that opens on a click while the page behind it is dimmed): it looks like a field and
+// +++===+++ 2026-11-23 14:15 +04 — Hasan Alizada — HAAL-039 (D-119). The small search field of a header (a small search
+// line that opens on a click while the page behind it is dimmed): it looks like a field and
 // opens the search window, which takes the typing.
 import { Search } from "lucide-react";
 import { useTranslation } from "react-i18next";

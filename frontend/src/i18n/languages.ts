@@ -1,8 +1,9 @@
-// +++===+++ 2026-12-05 12:00 +04 — Hasan Alizada — HAAL-232 (D-147). The interface languages (owner, 2026-12-05):
-// before sign-in the browser's language (or the one chosen on this device), after sign-in the profile's. English is in
-// the main bundle; every other language is a chunk of its own, loaded only when it is chosen, so the sign-in page stays
-// light (HAAL-226). Adding a language: its JSON in locales/, a row here and a loader below, the server's catalog
-// (backend/src/haalendar/texts) and the contract's `Locale` — src/i18n/completeness.test.ts checks the file.
+// +++===+++ 2026-12-05 12:00 +04 — Hasan Alizada — HAAL-232 (D-147). The interface languages (maintainer decision,
+// 2026-12-05): before sign-in the browser's language (or the one chosen on this device), after sign-in the profile's.
+// English is in the main bundle; every other language is a chunk of its own, loaded only when it is chosen, so the
+// sign-in page stays light (HAAL-226). Adding a language: its JSON in locales/, a row here and a loader below, the
+// server's catalog (backend/src/haalendar/texts) and the contract's `Locale` — src/i18n/completeness.test.ts checks the
+// file.
 import type en from "./locales/en.json";
 
 export type Resources = typeof en;

@@ -1,11 +1,11 @@
 """Licence gate: every dependency (Python and npm, runtime and tooling) under a licence the policy allows.
 
-+++===+++ 2026-11-01 — Hasan Alizada — HAAL-144. Policy and exceptions: backend/licence-policy.json (owner decisions of
-2026-11-01, docs/security/security-baseline.md §7). A licence expression is accepted when it is allowed as a whole
-(`A OR B`: one of them, `A AND B`: both); anything else needs an exception for that package, and an exception for a
-package that must not ship (`"shipped": false`) fails once the package reaches the app (Python runtime dependencies,
-the web app's production dependencies). Exceptions nothing matches any more fail too, so the list stays true.
-Run from backend/ with its environment (it reads the installed Python packages): `pnpm security:licences`.
++++===+++ 2026-11-01 — Hasan Alizada — HAAL-144. Policy and exceptions: backend/licence-policy.json (maintainer
+decisions of 2026-11-01, docs/security/security-baseline.md §7). A licence expression is accepted when it is allowed as
+a whole (`A OR B`: one of them, `A AND B`: both); anything else needs an exception for that package, and an exception
+for a package that must not ship (`"shipped": false`) fails once the package reaches the app (Python runtime
+dependencies, the web app's production dependencies). Exceptions nothing matches any more fail too, so the list stays
+true. Run from backend/ with its environment (it reads the installed Python packages): `pnpm security:licences`.
 Exit code 0 only when everything is allowed.
 """
 

@@ -1,4 +1,4 @@
-"""Database side of Web Push (FR-CAL-29, owner decision D-79).
+"""Database side of Web Push (FR-CAL-29, maintainer decision D-79).
 
 +++===+++ 2026-10-28 — Hasan Alizada — HAAL-091 (stage 2). A browser's push endpoint belongs to one person at a time:
 when someone signs in on a shared browser and turns notifications on, the endpoint's active subscriptions of other

@@ -1,4 +1,4 @@
-"""Shared notes (FR-ACC-10, owner decision D-30).
+"""Shared notes (FR-ACC-10, maintainer decision D-30).
 
 +++===+++ 2026-11-07 — Hasan Alizada — HAAL-145 (UAT finding F7). Forward-only. Notes could already be shared at the
 level of row-level security and access (a note is its own container, D-87); the share notification now names a shared

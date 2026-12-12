@@ -121,4 +121,4 @@ def test_the_policy_file_names_a_reason_for_every_exception() -> None:
     for exception in policy["exceptions"]:
         assert set(exception) == {"ecosystem", "package", "licence", "shipped", "reason"}, exception
         assert exception["ecosystem"] in ("python", "npm") and isinstance(exception["shipped"], bool)
-        assert "Owner, 2026-11-01" in exception["reason"], exception
+        assert "Maintainer, 2026-11-01" in exception["reason"], exception

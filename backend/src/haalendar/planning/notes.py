@@ -1,4 +1,4 @@
-"""Notes (FR-TODO-01, FR-TODO-03, domain model 5.7, owner decision D-87).
+"""Notes (FR-TODO-01, FR-TODO-03, domain model 5.7, maintainer decision D-87).
 
 +++===+++ 2026-10-29 — Hasan Alizada — HAAL-100. A note is an item of kind `note` with a `note` row: pinned, archived
 (any time archives — the server takes its own time —, null unarchives; archive ≠ delete and an archived note stays

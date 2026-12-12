@@ -1,9 +1,9 @@
 # Haalendar — Development Documentation
 
 +++===+++ 2026-10-14 — Hasan Alizada — Development documentation of Haalendar.
-+++===+++ 2026-10-16 — Hasan Alizada — Moved into the code repository with its full history (owner decision D-35): the way the project is developed is public and part of the portfolio.
++++===+++ 2026-10-16 — Hasan Alizada — Moved into the code repository with its full history (maintainer decision D-35): the way the project is developed is public and part of the portfolio.
 
-How Haalendar is specified, designed and built — requirements and every owner decision, architecture decisions, the domain model, the design system and the security baseline. The documents follow the code task by task (`HAAL-xxx`); the git history shows how they evolved.
+How Haalendar is specified, designed and built — requirements and every maintainer decision, architecture decisions, the domain model, the design system and the security baseline. The documents follow the code task by task (`HAAL-xxx`); the git history shows how they evolved.
 
 ## Contents
 | Folder | Content |
@@ -23,6 +23,6 @@ How Haalendar is specified, designed and built — requirements and every owner 
 - **Code-level references:** the HTTP contract in [`api/`](../api/), atom contracts in [`atoms/`](../atoms/), the registry in [`project.manifest.json`](../project.manifest.json).
 
 ## Conventions
-- Every change is tied to a backlog task (`HAAL-xxx`) and, where the owner decided something, to an entry in the SRS decision log.
+- Every change is tied to a backlog task (`HAAL-xxx`) and, where the maintainer decided something, to an entry in the SRS decision log.
 - Each document carries `+++===+++` lines with date, author and what changed.
 - Nothing secret belongs here: no credentials, hostnames of private infrastructure or real user data.

@@ -1,4 +1,4 @@
-"""Bulk operations (FR-X-07, owner decision D-41): one action on up to 500 selected rows, all-or-nothing.
+"""Bulk operations (FR-X-07, maintainer decision D-41): one action on up to 500 selected rows, all-or-nothing.
 
 +++===+++ 2026-10-16 — Hasan Alizada — HAAL-036.
 - Sources: every kind that can be selected registers a BulkSource (model, supported actions, who may change a row,

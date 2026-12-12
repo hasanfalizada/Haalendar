@@ -1,4 +1,4 @@
-"""Personal labels for notes (FR-TODO-04, domain model 5.11, owner decision D-109).
+"""Personal labels for notes (FR-TODO-04, domain model 5.11, maintainer decision D-109).
 
 +++===+++ 2026-11-16 21:24 +04 — Hasan Alizada — HAAL-102. Forward-only.
 - `label` without a board is a personal label: its container is its user (`user`, container_id = created_by). Name

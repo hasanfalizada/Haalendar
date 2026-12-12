@@ -1,6 +1,6 @@
 """The API reference for readers (docs/guide/api.md), written from the contract (api/openapi.yaml) and never by hand.
 
-+++===+++ 2026-11-26 21:40 +04 — Hasan Alizada — HAAL-153 (D-129, option A of the owner). Markdown, so it reads on
++++===+++ 2026-11-26 21:40 +04 — Hasan Alizada — HAAL-153 (D-129, option A of the maintainer). Markdown, so it reads on
 GitHub as it is and every change of the contract shows in the diff of the reference too; no new dependency (PyYAML of
 the contract tests). test_api_reference.py fails when the file differs from what the contract gives. Rewrite it with
 `cd backend && uv run python -m tests.api_reference`.

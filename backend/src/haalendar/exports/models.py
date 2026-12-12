@@ -1,4 +1,4 @@
-"""Export requests (owner decision D-48).
+"""Export requests (maintainer decision D-48).
 
 +++===+++ 2026-10-18 — Hasan Alizada — HAAL-043. One row per requested export: what was chosen, its progress and the
 archive. Rows are never deleted; the archive file expires after 7 days (status expired).

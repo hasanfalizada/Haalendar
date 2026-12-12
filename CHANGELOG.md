@@ -18,6 +18,22 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+## [1.6.2] - 2026-12-12
+
+A maintenance release: a build-time dependency fix and cleaner project documents. Nothing changes for an installation:
+no migration, `.env`, `compose.yaml` and the backup format stay as they are, so an upgrade and a roll-back are the
+image tag alone ([usual steps](docs/guide/admin/install.md#3-upgrade)).
+
+### Security
+
+- minimatch 11.0.10 (GHSA-3924-r96c-gp9w, low): used only to lint and build, never shipped in the image or the
+  browser bundle.
+
+### Changed
+
+- The project documents (backlog, requirements, decisions, comments) record each decision by its substance and date
+  only; "maintainer" names the project's maintainer.
+
 ## [1.6.1] - 2026-12-07
 
 A fix: a view switch made right after opening the page is no longer lost. Nothing changes for an installation: no
@@ -383,7 +399,8 @@ which stays available under the tag [`legacy`](https://github.com/hasanfalizada/
 - The minor findings of the acceptance test are open; they are listed in
   [the acceptance record](docs/requirements/uat.md#6-findings).
 
-[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.6.1...development
+[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.6.2...development
+[1.6.2]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.6.2
 [1.6.1]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.6.1
 [1.6.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.6.0
 [1.5.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.5.0

@@ -1,4 +1,4 @@
-"""Background jobs on PostgreSQL with Procrastinate (ADR-0003, owner decision D-48).
+"""Background jobs on PostgreSQL with Procrastinate (ADR-0003, maintainer decision D-48).
 
 +++===+++ 2026-10-18 — Hasan Alizada — HAAL-043. Each process builds its Procrastinate app with its own connection
 (make_job_app): the API defers jobs (JobQueue), the worker process (`haalendar-worker`) runs them. Jobs connect as the

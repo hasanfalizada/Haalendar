@@ -1,4 +1,4 @@
-"""Extended recurrence (FR-CAL-30, C-06, owner decision D-80).
+"""Extended recurrence (FR-CAL-30, C-06, maintainer decision D-80).
 
 +++===+++ 2026-10-29 — Hasan Alizada — HAAL-092. Forward-only. The rule is no longer one of four fixed values: the
 application checks it with calendar.recurrence.v2 (the subset of RRULE and that the start date is an occurrence); the

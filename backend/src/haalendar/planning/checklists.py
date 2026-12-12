@@ -1,4 +1,4 @@
-"""Checklist items of notes (FR-TODO-02, domain model 5.10, owner decision D-88).
+"""Checklist items of notes (FR-TODO-02, domain model 5.10, maintainer decision D-88).
 
 +++===+++ 2026-10-29 — Hasan Alizada — HAAL-101. Written through sync: create on a live note (text 1-500 after trimming,
 position required, at most MAX_ITEMS live items per note), field-level update of text, checked and position (checking

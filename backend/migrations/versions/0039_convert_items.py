@@ -1,4 +1,4 @@
-"""Converting an item to another kind in place (FR-INT-02, owner decision D-125).
+"""Converting an item to another kind in place (FR-INT-02, maintainer decision D-125).
 
 +++===+++ 2026-11-25 13:10 +04 — Hasan Alizada — HAAL-122. Forward-only.
 - `item_update` lets the new row of an update be the user's own note that is its own container (an event or a card of

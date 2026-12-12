@@ -1,5 +1,5 @@
-"""Web Push service (FR-CAL-29, owner decision D-79): the instance's VAPID keys, the users' browser subscriptions and
-delivering a message to all browsers of a user.
+"""Web Push service (FR-CAL-29, maintainer decision D-79): the instance's VAPID keys, the users' browser subscriptions
+and delivering a message to all browsers of a user.
 
 +++===+++ 2026-10-28 — Hasan Alizada — HAAL-091 (stage 2).
 - Keys: made on first use (API or worker, whichever comes first; a concurrent second one loses the insert and reads

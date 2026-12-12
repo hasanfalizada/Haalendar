@@ -1,4 +1,4 @@
-"""Kanban boards (FR-KAN-01, domain model 5.3, owner decision D-90).
+"""Kanban boards (FR-KAN-01, domain model 5.3, maintainer decision D-90).
 
 +++===+++ 2026-10-29 — Hasan Alizada — HAAL-110. Written through sync like calendars (D-82), by the owner only:
 - create: name 1-100 (trimmed, not blank), position required (fractional index of letters and digits — the owner's

@@ -29,7 +29,7 @@ test("F-10 an event with every legacy field; an empty title saves as (No title)"
   await page.keyboard.press("Escape");
 
   // Defaults: all day on, brown, titles up to 150 characters; times to the minute (+++===+++ 2026-11-07 — Hasan Alizada —
-  // HAAL-145, UAT finding F23: legacy and v1.0 had quarter hours, FR-CAL-06 amended by owner).
+  // HAAL-145, UAT finding F23: legacy and v1.0 had quarter hours, FR-CAL-06 amended by the maintainer).
   await page.getByRole("button", { name: "New event" }).first().click();
   const editor = page.getByRole("dialog", { name: "New event" });
   await expect(editor.getByRole("checkbox", { name: "All day" })).toBeChecked();

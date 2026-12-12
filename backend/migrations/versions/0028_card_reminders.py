@@ -1,4 +1,4 @@
-"""Reminders on cards (FR-KAN-07, owner decision D-94).
+"""Reminders on cards (FR-KAN-07, maintainer decision D-94).
 
 +++===+++ 2026-10-30 — Hasan Alizada — HAAL-116. Forward-only.
 - A card takes the two forms of an event's reminder ("before" its due time, "on the day" of its due date); the table

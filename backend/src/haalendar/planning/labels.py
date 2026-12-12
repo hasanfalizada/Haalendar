@@ -1,4 +1,4 @@
-"""Board labels and labels on cards (FR-KAN-03, domain model 5.11, owner decision D-92).
+"""Board labels and labels on cards (FR-KAN-03, domain model 5.11, maintainer decision D-92).
 
 +++===+++ 2026-10-29 — Hasan Alizada — HAAL-112. Written through sync by the board's owner or an edit share (not on an
 archived board — haalendar.authz):

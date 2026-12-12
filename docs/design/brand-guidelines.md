@@ -1,6 +1,6 @@
 # Haalendar — Brand Guidelines
 
-+++===+++ 2026-10-14 — Hasan Alizada — HAAL-005. Concept B approved by owner (H monogram + check, teal + amber, Inter). Assets live in the code repository `branding/`.
++++===+++ 2026-10-14 — Hasan Alizada — HAAL-005. Concept B approved by the maintainer (H monogram + check, teal + amber, Inter). Assets live in the code repository `branding/`.
 
 ## 1. Concept
 - **Mark:** letter "H" formed by two vertical pillars (two Kanban columns / calendar days) crossed by a check mark (To-Do, done). It joins the three modules into one sign and the initial of the name.

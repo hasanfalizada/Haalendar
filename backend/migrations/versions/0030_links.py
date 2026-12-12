@@ -1,4 +1,4 @@
-"""Links between items (FR-INT-01, owner decision D-98).
+"""Links between items (FR-INT-01, maintainer decision D-98).
 
 +++===+++ 2026-10-30 — Hasan Alizada — HAAL-120. Forward-only.
 - `link`: two items (event, note, card) linked — the first end's container as `container_kind` / `container_id`, the

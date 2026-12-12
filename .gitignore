@@ -5,7 +5,7 @@
 .vscode/
 *.swp
 *~
-# +++===+++ 2026-11-10 — Hasan Alizada — Files AI assistants keep in a clone (allowed commands as they were typed, chat
+# +++===+++ 2026-11-10 — Hasan Alizada — Files AI assistants keep in a clone (allowed commands as they were typed, session
 # history, connections to services, personal working rules): they may carry a password from a command line, and they
 # are personal.
 .claude/

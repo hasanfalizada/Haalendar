@@ -1,12 +1,12 @@
 # ADR-0003: Technology stack
 
-+++===+++ 2026-10-14 — Hasan Alizada — HAAL-010. Accepted by owner 2026-10-14 including all three deviations from the instruction baseline (Section V.7).
++++===+++ 2026-10-14 — Hasan Alizada — HAAL-010. Accepted by the maintainer 2026-10-14 including all three deviations from the instruction baseline (Section V.7).
 
 | Field | Value |
 |---|---|
 | Status | Accepted |
 | Date | 2026-10-14 |
-| Decider | Hasan Alizada (owner) |
+| Decider | Hasan Alizada (maintainer) |
 | Versions verified | 2026-10-14 against npm registry, PyPI, postgresql.org, endoflife.date |
 
 ## 1. Context
@@ -93,7 +93,7 @@ Decision: **React + Vite SPA** with TanStack Router (type-safe routing) and TanS
 - Re-check before v1.0: Python 3.15, PostgreSQL 19, Node 26 LTS, TypeScript 7 tooling support.
 - All dependencies are Apache-2.0 compatible (MIT/BSD/Apache/PostgreSQL licence); licence gate in CI (ADR-0001).
 
-## 6. Owner approval (2026-10-14)
+## 6. Maintainer approval (2026-10-14)
 1. Next.js → React + Vite SPA — approved.
 2. Pants → uv + pnpm workspaces — approved.
 3. Prisma/SQLModel → SQLAlchemy 2.1 + Alembic — approved.

@@ -1,11 +1,11 @@
-// +++===+++ 2026-12-04 23:30 +04 — Hasan Alizada — HAAL-231. The trash without a connection (FR-OFF-01; the owner's
-// choice: from this device). Deleted rows stay in the local database with `deleted_at` (a pull sends them as they are),
-// so the list is built here the way the server builds it (trash/service.py): newest first, one entry per delete batch —
-// a row deleted together with its container (an event with its calendar, a column or card with its board, a card with
-// its column, an attachment with its item) is counted inside the container's entry — filtered by module and by the
-// words of the title. Restoring goes through the outbox (sync op "restore", which brings back the whole batch on the
-// server); attachments cannot be restored that way and wait for the connection. Who deleted a row is known here only
-// for the user's own deletions.
+// +++===+++ 2026-12-04 23:30 +04 — Hasan Alizada — HAAL-231. The trash without a connection (FR-OFF-01; the
+// maintainer's choice: from this device). Deleted rows stay in the local database with `deleted_at` (a pull sends them
+// as they are), so the list is built here the way the server builds it (trash/service.py): newest first, one entry per
+// delete batch — a row deleted together with its container (an event with its calendar, a column or card with its
+// board, a card with its column, an attachment with its item) is counted inside the container's entry — filtered by
+// module and by the words of the title. Restoring goes through the outbox (sync op "restore", which brings back the
+// whole batch on the server); attachments cannot be restored that way and wait for the connection. Who deleted a row is
+// known here only for the user's own deletions.
 import type { TrashEntry } from "@/api/generated/types.gen";
 
 import { localDb, type Row } from "./db";

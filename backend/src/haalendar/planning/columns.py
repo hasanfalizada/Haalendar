@@ -1,4 +1,4 @@
-"""Columns of Kanban boards (FR-KAN-02, domain model 5.3, owner decision D-91).
+"""Columns of Kanban boards (FR-KAN-02, domain model 5.3, maintainer decision D-91).
 
 +++===+++ 2026-10-29 — Hasan Alizada — HAAL-111. Written through sync by the board's owner or an edit share (not on an
 archived board — haalendar.authz):

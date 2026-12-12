@@ -6,10 +6,10 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-10-14 |
-| Decider | Hasan Alizada (owner) |
+| Decider | Hasan Alizada (maintainer) |
 
 ## Context
-Owner goals for the open-source release:
+Maintainer goals for the open-source release:
 1. Maximum availability: anyone can use, deploy and modify Haalendar anywhere, including commercially.
 2. Authorship must not be lost.
 3. No warranty or liability for the author.
@@ -31,4 +31,4 @@ Monetisation through services around the product: paid support, installation, ho
 - Files in code repository root: LICENSE (verbatim official text, SHA-256 `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`), NOTICE, CONTRIBUTING.md, CODE_OF_CONDUCT.md (Contributor Covenant 3.0), SECURITY.md.
 - All dependencies must have licences compatible with Apache-2.0; CI licence check blocks incompatible (e.g. GPL/AGPL) runtime dependencies (HAAL-151: `pnpm security:licences` in the CI job `security`).
 - Third-party attributions required by dependencies are appended to NOTICE.
-- Relicensing the whole project later is not possible for code contributed by others without their consent; the owner can still build proprietary add-ons on top.
+- Relicensing the whole project later is not possible for code contributed by others without their consent; the maintainer can still build proprietary add-ons on top.

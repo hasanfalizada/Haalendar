@@ -1,9 +1,9 @@
-"""The overdue counter as a setting, off by default (FR-CAL-17, owner decision D-137).
+"""The overdue counter as a setting, off by default (FR-CAL-17, maintainer decision D-137).
 
 +++===+++ 2026-12-03 — Hasan Alizada — HAAL-210. Forward-only.
 - `user_settings.overdue_counter`: whether the calendar shows "N overdue events" under the mini month; off for every
-  account, existing ones too (owner, option A): as in Outlook, past events stay without a warning; who deletes what is
-  done turns it on. One choice for every device of the user, synced with the settings row.
+  account, existing ones too (maintainer, option A): as in Outlook, past events stay without a warning; who deletes what
+  is done turns it on. One choice for every device of the user, synced with the settings row.
 
 Revision ID: 0041
 Revises: 0040

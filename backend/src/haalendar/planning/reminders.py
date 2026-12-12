@@ -1,4 +1,4 @@
-"""Reminders (FR-CAL-29, owner decision D-79): written through sync by their owner, fired by the worker.
+"""Reminders (FR-CAL-29, maintainer decision D-79): written through sync by their owner, fired by the worker.
 
 +++===+++ 2026-10-28 — Hasan Alizada — HAAL-091.
 - A reminder belongs to its owner and an event the owner can see (own calendar or shared, also for viewing only); up

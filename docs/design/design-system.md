@@ -1,6 +1,6 @@
 # Haalendar — Design System v1.0
 
-+++===+++ 2026-10-14 — Hasan Alizada — HAAL-018. Approved by owner 2026-10-14 together with the wireframes (decisions in section 11). Visual reference: design/wireframes.html (published as a private artifact). Implemented in the frontend as Tailwind v4 theme tokens + shadcn/ui components (HAAL-017).
++++===+++ 2026-10-14 — Hasan Alizada — HAAL-018. Approved by the maintainer 2026-10-14 together with the wireframes (decisions in section 11). Visual reference: design/wireframes.html (published as a private artifact). Implemented in the frontend as Tailwind v4 theme tokens + shadcn/ui components (HAAL-017).
 
 ## 1. Principles
 1. **Content colors belong to the user, chrome is calm.** UI uses teal and neutrals; the 8 event colors appear only on user items.
@@ -118,7 +118,7 @@ Visible focus ring (2 px `primary`, 2 px offset); roles and names for icon butto
 ## 10. Screens covered by the wireframes
 D1 calendar day view · D2 event popover · D3 event editor (duplicate warning, unsaved state) · D4 week view · D5 month view · D6 notes · D7 Kanban board · D8 command palette/search · D9 multi-select, undo toast, trash, offline banner · M1–M5 mobile day view, drawer, editor sheet, Kanban column, notes.
 
-## 11. Owner decisions (2026-10-14)
+## 11. Maintainer decisions (2026-10-14)
 1. Wireframes D1–D9 and M1–M5 approved without changes.
 2. Events rendered as tint + 4 px color bar with dark text (replaces legacy full-color fills with white text).
 3. Keyboard map in section 8 approved.

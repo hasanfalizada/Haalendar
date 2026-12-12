@@ -1,4 +1,4 @@
-"""Card comments (FR-KAN-05, owner decision D-123).
+"""Card comments (FR-KAN-05, maintainer decision D-123).
 
 +++===+++ 2026-11-24 17:41 +04 — Hasan Alizada — HAAL-114. Forward-only.
 - `comment`: Markdown on a card by its author (1-10 000 characters), `edited_at` once its text changed; the card's

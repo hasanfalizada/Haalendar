@@ -1,4 +1,4 @@
-"""Kanban cards (FR-KAN-03, domain model 5.8, owner decision D-92).
+"""Kanban cards (FR-KAN-03, domain model 5.8, maintainer decision D-92).
 
 +++===+++ 2026-10-29 — Hasan Alizada — HAAL-112. A card is an item of kind `card` with a `card` row, written through sync
 like notes and events, by the board's owner or an edit share (not on an archived board — haalendar.authz):
