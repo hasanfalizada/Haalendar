@@ -51,6 +51,8 @@ class UserSettings(Base):
     reminder_sound: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
     # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-220. The colour theme of the app (D-140).
     color_theme: Mapped[str] = mapped_column(String(8), default="teal", server_default="teal")
+    # +++===+++ 2026-12-13 — Hasan Alizada — HAAL-255. The page the app opens at its start (D-157).
+    start_page: Mapped[str] = mapped_column(String(8), default="calendar", server_default="calendar")
     # +++===+++ 2026-12-04 12:00 +04 — Hasan Alizada — HAAL-227 (D-144). The version whose update notice an
     # administrator closed; it shows again for the next version. Not part of the settings API.
     update_dismissed: Mapped[str | None] = mapped_column(String(32))

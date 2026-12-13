@@ -14,6 +14,7 @@ import { applyColorTheme, readColorTheme } from "@/theme/colorTheme";
 import { applyTheme, readPreference, resolveTheme } from "@/theme/theme";
 
 import { App } from "./App";
+import { startAddress, startPath } from "./lib/startPage";
 import { createAppRouter, createQueryClient } from "./router";
 
 applyTheme(resolveTheme(readPreference()));
@@ -21,12 +22,17 @@ applyColorTheme(readColorTheme()); // HAAL-220: the colour theme too, before the
 listenForInstall();
 registerServiceWorker();
 
+// +++===+++ 2026-12-13 — Hasan Alizada — HAAL-255 (D-157). The start page: "/" and the first page of a run of the installed app at
+// "/calendar" (an icon added before) go where the setting says, before the router reads the address.
+const start = startAddress(window.location.pathname, window.location.search);
+if (start) window.history.replaceState(window.history.state, "", start);
+
 const queryClient = createQueryClient();
 const router = createAppRouter(queryClient);
 
 // +++===+++ 2026-11-26 18:05 +04 — Hasan Alizada — HAAL-143 (NFR 4.3, D-128). The code of the page being opened ("/" opens
 // the calendar) starts loading now, while the session is checked: the router would ask for it only after /me answered.
-for (const match of router.matchRoutes(window.location.pathname === "/" ? "/calendar" : window.location.pathname, {})) {
+for (const match of router.matchRoutes(window.location.pathname === "/" ? startPath() : window.location.pathname, {})) {
   const route = router.routesById[match.routeId];
   void router.loadRouteChunk(route)?.catch(() => undefined);
 }

@@ -1200,6 +1200,11 @@
     "dayOrder": "Günün tədbirləri",
     "timeScale": "Saatların miqyası",
     "timeScaleHint": "Saatlara bölünmüş həftə və gün görünüşləri: cədvəlin bir sətri nə qədər vaxta uyğundur. 1 saat ən yığcam görünüşdür; «Günü sığdır» bütün günü sürüşdürmədən göstərir.",
+    "startPage": "Başlanğıc səhifəsi",
+    "startPages": {
+      "last": "Son açılan"
+    },
+    "startPageHint": "Tətbiqin açılışda göstərdiyi bölmə, telefonun ana ekranındakı nişandan açılanda da. «Son açılan» hər cihazda ayrıca yadda saxlanılır.",
     "reminderSound": "Xatırlatma səsi",
     "reminderSoundHint": "Haalendar açıq olarkən xatırlatma gələndə qısa səs. Brauzer onu yalnız siz səhifəyə bir dəfə toxunduqdan və ya kliklədikdən sonra səsləndirir. Sistem bildirişləri cihazınızın səsi ilə gəlir.",
     "overdueCounter": "Vaxtı keçmiş tədbirlərin sayını göstər",

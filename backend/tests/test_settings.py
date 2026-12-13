@@ -30,6 +30,7 @@ DEFAULTS = {
     "time_scale": "30",  # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211 (D-138).
     "reminder_sound": True,  # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-218 (D-139).
     "color_theme": "teal",  # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-220 (D-140).
+    "start_page": "calendar",  # +++===+++ 2026-12-13 — Hasan Alizada — HAAL-255 (D-157).
     "version": 1,
 }
 
@@ -83,6 +84,7 @@ def test_patch_with_if_match(api: TestClient, clean_db: str) -> None:
         "time_scale": "fit",
         "reminder_sound": False,
         "color_theme": "violet",
+        "start_page": "todo",
     }
 
     missing = api.patch("/api/v1/me/settings", json=body, headers=headers)
@@ -143,6 +145,8 @@ def test_week_ab(api: TestClient, clean_db: str) -> None:
         {"time_scale": 60},
         {"reminder_sound": "maybe"},
         {"color_theme": "green"},
+        {"start_page": "trash"},
+        {"start_page": "/todo"},
         {"hidden_layers": ["note_due", "card_due", "note_due"]},
         {"week_ab": {"labels": ["A"]}},
         {"week_ab": {"anchor": "2026-02-30"}},

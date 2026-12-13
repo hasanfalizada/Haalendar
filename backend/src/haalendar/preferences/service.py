@@ -51,6 +51,7 @@ def to_out(row: UserSettings) -> SettingsOut:
         time_scale=row.time_scale,
         reminder_sound=row.reminder_sound,
         color_theme=row.color_theme,
+        start_page=row.start_page,
         version=row.version,
     )
 
@@ -111,6 +112,7 @@ async def update_settings(
             "time_scale",
             "reminder_sound",
             "color_theme",
+            "start_page",
         )
         if (value := getattr(patch, field)) is not None
     }
