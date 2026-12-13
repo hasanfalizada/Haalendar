@@ -27,6 +27,8 @@ DayLayout = Literal["list", "hours"]
 TimeScale = Literal["60", "30", "15", "fit"]
 # +++===+++ 2026-12-03 — Hasan Alizada — HAAL-220. The colour theme of the app (D-140).
 ColorTheme = Literal["teal", "blue", "violet", "pink", "orange", "red", "graphite"]
+# +++===+++ 2026-12-13 — Hasan Alizada — HAAL-255. The page the app opens at its start (D-157).
+StartPage = Literal["calendar", "todo", "kanban", "last"]
 
 
 class WeekAbOut(BaseModel):
@@ -54,6 +56,7 @@ class SettingsOut(BaseModel):
     time_scale: TimeScale
     reminder_sound: bool
     color_theme: ColorTheme
+    start_page: StartPage
     version: int
 
 
@@ -81,3 +84,4 @@ class SettingsPatchIn(ApiModel):
     time_scale: TimeScale | None = None
     reminder_sound: bool | None = None
     color_theme: ColorTheme | None = None
+    start_page: StartPage | None = None

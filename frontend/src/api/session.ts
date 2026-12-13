@@ -19,6 +19,7 @@ import { wipeDrafts } from "@/lib/drafts";
 import { cachedProfile, forgetProfile, rememberProfile } from "@/lib/profileCache";
 import { wipeLocalNotifications } from "@/lib/localNotifications";
 import { describeError, log } from "@/lib/log";
+import { startPath } from "@/lib/startPage";
 
 export const meQueryKey = ["session", "me"] as const;
 
@@ -147,7 +148,8 @@ export async function signOut(queryClient: QueryClient): Promise<void> {
   log.info("signed_out");
 }
 
-/** Only same-origin paths are accepted as post-login targets (no open redirect). */
+/** Only same-origin paths are accepted as post-login targets (no open redirect); none opens the start page. */
+// +++===+++ 2026-12-13 — Hasan Alizada — HAAL-255 (D-157): the start page instead of always the calendar.
 export function safeRedirect(target: unknown): string {
-  return typeof target === "string" && target.startsWith("/") && !target.startsWith("//") ? target : "/calendar";
+  return typeof target === "string" && target.startsWith("/") && !target.startsWith("//") ? target : startPath();
 }

@@ -9,6 +9,7 @@ menu; they follow you to every device.
 |---|---|
 | Theme | System, Light or Dark |
 | Colour theme | The main colour of Haalendar (buttons, selection, today, links): Teal, Blue, Violet, Pink, Orange, Red or Graphite; shown at once, kept with Save, in light and dark alike |
+| Start page | What Haalendar opens at its start, also from its icon on the home screen of a phone: Calendar (the default), To-Do, Kanban, or Last opened (the module you last opened on that device); the same choice on all your devices |
 | Time format | 24-hour or 12-hour |
 | Week starts on | The first day of weeks and of the small month |
 | Default color for new items | The colour new events, notes and cards get |

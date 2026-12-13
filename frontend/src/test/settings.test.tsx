@@ -40,6 +40,10 @@ describe("preferences", () => {
     renderApp("/settings");
     const user = userEvent.setup();
     const section = await preferences();
+    // +++===+++ 2026-12-13 — Hasan Alizada — HAAL-255. The start page, Calendar by default (D-157).
+    const start = within(section).getByRole("radiogroup", { name: "Start page" });
+    expect(within(start).getByRole("radio", { name: "Calendar" })).toBeChecked();
+    await user.click(within(start).getByRole("radio", { name: "To-Do" }));
     await user.click(within(section).getByRole("radio", { name: /12-hour/ }));
     await user.selectOptions(within(section).getByLabelText("Week starts on"), "Sunday");
     // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-220. The colour theme has a Blue too: the default colour's group.
@@ -75,8 +79,13 @@ describe("preferences", () => {
       overdue_counter: true,
       time_scale: "60",
       reminder_sound: false,
+      start_page: "todo",
     });
     expect(patch?.headers.get("If-Match")).toBe('"1"');
+    // The device keeps the start page for the redirect of "/" before anything loads.
+    await waitFor(() => {
+      expect(localStorage.getItem("haalendar.startPage")).toBe("todo");
+    });
     expect(within(await preferences()).getByRole("button", { name: "Save preferences" })).toBeDisabled();
   });
 

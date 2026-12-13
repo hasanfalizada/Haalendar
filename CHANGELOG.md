@@ -18,6 +18,12 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+### Added
+
+- A start page in Settings → Preferences: Calendar (the default), To-Do, Kanban or the module last opened on the
+  device. The app and its icon on a phone open it; the same choice on every device. Migration 0047 adds one column
+  ([D-157](docs/requirements/SRS.md)).
+
 ### Changed
 
 - Checklist notes behave as in Google Keep: on a card only the checkbox checks an item, and a click on its text opens

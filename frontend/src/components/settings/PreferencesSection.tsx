@@ -25,6 +25,7 @@ import { useDraft } from "@/lib/useDraft";
 import { saveHint, useUnsavedGuard } from "@/lib/useUnsavedGuard";
 import { cn } from "@/lib/utils";
 import { TIME_SCALES, type TimeScale } from "@/lib/weekView";
+import { START_PAGES, type StartPage } from "@/lib/startPage";
 import { COLOR_THEMES, type ColorTheme } from "@/theme/colorTheme";
 import { useTheme } from "@/theme/ThemeProvider";
 import type { ThemePreference } from "@/theme/theme";
@@ -47,6 +48,7 @@ const SAMPLE_TIME = new Date(Date.UTC(2026, 0, 5, 14, 30));
 interface Values extends Record<string, string> {
   theme: Theme;
   color_theme: ColorTheme;
+  start_page: StartPage;
   week_start: string;
   time_format: TimeFormat;
   default_color: Color;
@@ -67,6 +69,7 @@ function valuesOf(settings: Settings): Values {
   return {
     theme: settings.theme,
     color_theme: settings.color_theme,
+    start_page: settings.start_page,
     week_start: String(settings.week_start),
     time_format: settings.time_format,
     default_color: settings.default_color,
@@ -87,6 +90,7 @@ function patchOf(values: Values, saved: Values): SettingsPatch {
   const patch: SettingsPatch = {};
   if (values.theme !== saved.theme) patch.theme = values.theme;
   if (values.color_theme !== saved.color_theme) patch.color_theme = values.color_theme;
+  if (values.start_page !== saved.start_page) patch.start_page = values.start_page;
   if (values.week_start !== saved.week_start) patch.week_start = Number(values.week_start);
   if (values.time_format !== saved.time_format) patch.time_format = values.time_format;
   if (values.default_color !== saved.default_color) patch.default_color = values.default_color;
@@ -387,6 +391,21 @@ function PreferencesForm({ settings }: { settings: Settings }) {
             set("color_theme", value);
           }}
         />
+        {/* +++===+++ 2026-12-13 — Hasan Alizada — HAAL-255 (D-157). The page the app opens at its start. */}
+        <div className="flex flex-col gap-1">
+          <Segmented
+            label={t("preferences.startPage")}
+            options={START_PAGES.map((page) => ({
+              value: page,
+              text: page === "last" ? t("preferences.startPages.last") : t(`nav.${page}`),
+            }))}
+            value={values.start_page}
+            onChange={(value) => {
+              set("start_page", value);
+            }}
+          />
+          <p className="text-xs text-muted">{t("preferences.startPageHint")}</p>
+        </div>
         <Segmented
           label={t("preferences.timeFormat")}
           options={TIME_FORMATS.map((format) => ({
