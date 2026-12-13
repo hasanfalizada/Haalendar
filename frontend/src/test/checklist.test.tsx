@@ -3,6 +3,8 @@
 // Enter adds the next item, Backspace in an empty one removes it, Alt+↑ moves one up — and Save writes the note and
 // its items in order as one undo step; checking in the editor sends the item to "Checked"; Remove checklist deletes
 // the items.
+// +++===+++ 2026-12-13 11:30 +04 — Hasan Alizada — HAAL-254. A tick in the editor is written at once
+// (note-keep.test.tsx).
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
@@ -146,8 +148,12 @@ describe("checklists", { timeout: 20_000 }, () => {
     await user.click(within(editor).getByRole("checkbox", { name: "Milk" }));
     expect(within(editor).getByRole("button", { name: "Checked (2)" })).toHaveAttribute("aria-expanded", "true");
     expect(within(editor).getByLabelText("Item 1")).toHaveValue("Thing 1");
+    // HAAL-254: the tick of a stored item is written at once; Save has nothing more to write for it.
+    await screen.findByText("Checked Milk");
     await user.click(within(editor).getByRole("button", { name: "Save" }));
-    await screen.findByText("Saved Shopping");
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "Edit note" })).not.toBeInTheDocument();
+    });
     expect(await outbox()).toMatchObject([
       { entity_type: "checklist_item", entity_id: ITEMS[0]?.id, op: "update", data: { checked: true } },
     ]);

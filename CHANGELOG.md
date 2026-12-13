@@ -18,6 +18,17 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+### Changed
+
+- Checklist notes behave as in Google Keep: on a card only the checkbox checks an item, and a click on its text opens
+  the note; in an open note the checklist comes before the text, and a tick is saved at once with an undo in its
+  notification. The calendar and the boards keep Save
+  ([D-156](docs/requirements/SRS.md)).
+
+### Fixed
+
+- A click on a notification (Undo, Retry) no longer closes the dialog that is open under it.
+
 ## [1.6.2] - 2026-12-12
 
 A maintenance release: a build-time dependency fix and cleaner project documents. Nothing changes for an installation:

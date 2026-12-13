@@ -4,6 +4,9 @@
 // +++===+++ 2026-10-19 — Hasan Alizada — HAAL-044. onCloseAutoFocus passes through (a dialog opened from a menu returns
 // the focus to the menu's button, the menu item that opened it is gone).
 // +++===+++ 2026-10-21 — Hasan Alizada — HAAL-170. The close button is a 44 px target on touch devices.
+// +++===+++ 2026-12-13 11:30 +04 — Hasan Alizada — HAAL-254. A click on a notification (Undo, Retry, Close) is not a
+// click outside: the dialog stays open. A tick in the note editor is written at once and its Undo is pressed while
+// the editor is open; without this the editor closed or asked about unsaved changes.
 import { Dialog as RadixDialog } from "radix-ui";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
@@ -45,6 +48,9 @@ export function DialogContent({
         {...(description ? {} : { "aria-describedby": undefined })}
         {...(onOpenAutoFocus ? { onOpenAutoFocus } : {})}
         {...(onCloseAutoFocus ? { onCloseAutoFocus } : {})}
+        onInteractOutside={(event) => {
+          if (event.target instanceof Element && event.target.closest("[data-sonner-toaster]")) event.preventDefault();
+        }}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
