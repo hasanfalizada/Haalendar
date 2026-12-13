@@ -16,14 +16,16 @@ before the numbered releases: release 1.1.0 (HAAL-194) shipped without these tas
 
 | Due | What | Where it is enforced |
 |---|---|---|
-| 2026-12-08 | Override minimatch 11.0.9 → 11.0.10 (GHSA-3924-r96c-gp9w, low, build and lint time only; 11.0.9 is our override of HAAL-214) and remove its audit exception: 11.0.10 passes the 7-day minimum on 2026-12-07 ~19:40 UTC (maintainer decision, 2026-12-05) | `backend/audit-ignores.json` (npm_ignores), `pnpm-workspace.yaml`, `backend/tests/test_audit_ignores.py` |
-| 2026-12-11 | Review deepmerge 4.3.1 (GHSA-gcqx-w48m-w2h4, low, build time only via workbox-build; reviewed 2026-11-08, still no fix, extended): no fixed version yet — upgrade or replace the parent if a fix exists, otherwise review and extend the exception | `backend/audit-ignores.json` (npm_ignores), `pnpm-workspace.yaml`, `backend/tests/test_audit_ignores.py` |
 | 2026-12-17 | Review picomatch 4.0.7 (GHSA-fc5q-39xc-vjpf, high, ReDoS through repeated extglobs; build and development time only via vite, tinyglobby and fdir with our own globs; HAAL-184): no fixed version yet — upgrade if a fix exists, otherwise review and extend the exception | `backend/audit-ignores.json` (npm_ignores), `pnpm-workspace.yaml`, `backend/tests/test_audit_ignores.py` |
+| 2027-01-11 | Review deepmerge 4.3.1 (GHSA-gcqx-w48m-w2h4, low, build time only via workbox-build; reviewed 2026-11-08 and 2026-12-12, still no fix, extended): no fixed version yet — upgrade or replace the parent if a fix exists, otherwise review and extend the exception | `backend/audit-ignores.json` (npm_ignores), `pnpm-workspace.yaml`, `backend/tests/test_audit_ignores.py` |
 
 ## Open tasks
 
 | ID | Epic | Task | Priority | Depends on | Refs | Status | Owner | Source |
 |---|---|---|---|---|---|---|---|---|
+| HAAL-253 | E06 To-Do | A checklist note behaves as in Google Keep: on the card only the checkbox checks an item, a tap on the item's text (or anywhere else on the card) opens the note; in the editor the checklist comes before the text | Must | — | FR-TODO-01, D-88 | To do | agent | maintainer decision, 2026-12-13 |
+| HAAL-254 | E06 To-Do | A checkbox ticked in an open note is written at once (as on the card, with undo); the text, the items and the other fields are still written with Save; the calendar and the boards keep Save for everything | Must | — | FR-TODO-01, D-88 | To do | agent | maintainer decision, 2026-12-13 |
+| HAAL-255 | E02 Cross-cutting | The start page is a setting of the profile: Calendar (the default), To-Do, Kanban or the last module opened; the installed app (one icon) opens it, since an iPhone takes the start address from the manifest only and keeps the data of every icon apart | Should | — | FR-ACC-09, FR-OFF-06 | To do | agent | maintainer decision, 2026-12-13 |
 
 ## Nice to have
 
@@ -281,4 +283,4 @@ Evidence is the commit that names the task (the latest one when several do). Tas
 | HAAL-249 | 2026-12-06 | ac2027c | fix: a view switch made while the device still sent an earlier one was lost — the kept switches are read and written in one step (forgetting a sent choice overwrote a newer one with the older list); found in CI run 47686434001 (e2e "the hours at the chosen time scale", after a reload); a component test reproduces it — maintainer decision, 2026-12-06 (investigated and fixed at once); never a Proposed row (was to be P33) |
 | HAAL-250 | 2026-12-07 | 94dc5e9 | chore(release): 1.6.1 — a view switch made right after opening the page is no longer lost (HAAL-249) — maintainer decision, 2026-12-06; no migration |
 | HAAL-251 | 2026-12-12 | 896d5c3 | docs: no conversation excerpts in the repository — maintainer decision, 2026-12-12 (option A): every quote of the maintainer, every reference to how a decision was communicated and every personal detail removed from the backlog, the SRS, the ADRs, the guides and the comments of the code (135 files); the decisions keep their date and substance in neutral words; "owner" in the sense of the project owner became "maintainer" (the owner of a calendar, board or database stays); the licence test follows the new wording; merged pull request descriptions cleaned the same way. Git history stays as it is. In the same change the two expired audit exceptions: minimatch overridden to 11.0.10 and its exception removed (Dependabot #334); deepmerge still has no fix, its exception reviewed and extended to 2027-01-11 (maintainer decision, 2026-12-12) |
-| HAAL-252 | 2026-12-12 | — | chore(release): 1.6.2 — minimatch 11.0.10 (build time only) and the project documents without conversation excerpts (HAAL-251) — maintainer decision, 2026-12-12; no migration |
+| HAAL-252 | 2026-12-12 | a9cfba5 | chore(release): 1.6.2 — minimatch 11.0.10 (build time only) and the project documents without conversation excerpts (HAAL-251) — maintainer decision, 2026-12-12; no migration |
