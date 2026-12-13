@@ -57,6 +57,28 @@ export function entriesOf(groups: ChecklistGroups): ChecklistEntry[] {
   }));
 }
 
+// +++===+++ 2026-12-13 11:30 +04 — Hasan Alizada — HAAL-254. A tick in an open note is written at once, and the
+// stored list comes back with the checked items by position, while the editor put the new one last: compared in this
+// order, the editor's list and the stored one are the same when only ticks were written.
+/** The editor's list for comparing: unchecked as shown, checked by stored position (new ones last, as shown). */
+export function comparableEntries(
+  entries: readonly ChecklistEntry[],
+  positionOf: (id: string) => string | null,
+): ChecklistEntry[] {
+  const unchecked = entries.filter((entry) => !entry.checked);
+  const checked = entries
+    .map((entry, index) => ({ entry, index, position: positionOf(entry.id) }))
+    .filter(({ entry }) => entry.checked)
+    .sort((a, b) => {
+      if (a.position === null || b.position === null) {
+        return a.position === b.position ? a.index - b.index : a.position === null ? 1 : -1;
+      }
+      return comparePositions(a.position, b.position) || comparePositions(a.entry.id, b.entry.id);
+    })
+    .map(({ entry }) => entry);
+  return [...unchecked, ...checked];
+}
+
 /** Keys in the given order: an existing key is kept while it still fits between its neighbours. */
 export function reposition(order: readonly (string | null)[]): string[] {
   const keys: string[] = [];

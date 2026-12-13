@@ -26,6 +26,10 @@ items; the note in the list shows the first ones and how many are done. **Remove
 Pasting several lines into an item makes one item per line, right after it; list marks such as `- ` or `1. ` are
 left out, and a line starting with `[x]` comes in checked.
 
+On a note in the list, the checkbox checks an item at once; a click on the item's text opens the note. In an open
+note the checklist comes before the text, and a checkbox is saved at once too, with **Undo** in its notification;
+other changes are saved with **Save**.
+
 ## Due dates and reminders
 
 A note may have a **due date**, with an optional time. Notes with a due date show it, marked overdue or due soon, and

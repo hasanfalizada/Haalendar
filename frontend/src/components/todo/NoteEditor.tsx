@@ -40,7 +40,14 @@ import { DraftNotice } from "@/components/ui/draft-notice";
 import { Field, Input } from "@/components/ui/input";
 import { PrioritySelect } from "@/components/ui/priority";
 import { UnsavedChangesDialog } from "@/components/ui/unsaved-changes-dialog";
-import { type ChecklistEntry, checklistChanges, checklistOf, entriesOf } from "@/lib/checklist";
+import {
+  type ChecklistEntry,
+  checklistChanges,
+  checklistOf,
+  comparableEntries,
+  entriesOf,
+  uncheckedIndex,
+} from "@/lib/checklist";
 import { dueState } from "@/lib/cards";
 import { useDisplayTimeZone } from "@/lib/datetime";
 import { remindersOf, specsFromText, specsText } from "@/lib/reminders";
@@ -61,7 +68,7 @@ import { ItemLinks } from "@/components/links/ItemLinks";
 
 import { ChecklistEditor } from "./ChecklistEditor";
 import { NoteReminders } from "./NoteReminders";
-import { saveNote } from "./noteWrites";
+import { saveNote, toggleItem } from "./noteWrites";
 
 type Row = Record<string, unknown>;
 
@@ -196,22 +203,35 @@ export function NoteEditor({
     }),
     [note, newTitle, newBody, settings.default_color, asList, stored, firstItem, existingReminders, onNote],
   );
-  const [form, setForm] = useState<NoteForm>(baseline);
-  // The items arrive from the local database after opening: an untouched form follows them.
-  const [seen, setSeen] = useState(baseline);
-  if (seen !== baseline) {
-    if (JSON.stringify(form) === JSON.stringify(seen)) setForm(baseline);
-    setSeen(baseline);
-  }
-  const entries = JSON.parse(form.checklist) as ChecklistEntry[];
-  const hasList = form.is_checklist === "true";
   const positionOf = (itemId: string) => {
     const row = stored.find((candidate) => candidate.id === itemId);
     return row ? text(row.position) : null;
   };
+  // HAAL-254: forms are compared with the checked items in their stored order (comparableEntries).
+  const comparable = (values: NoteForm) =>
+    JSON.stringify({
+      ...values,
+      checklist: JSON.stringify(comparableEntries(JSON.parse(values.checklist) as ChecklistEntry[], positionOf)),
+    });
+  const [form, setForm] = useState<NoteForm>(baseline);
+  // The items arrive from the local database after opening: an untouched form follows them.
+  const [seen, setSeen] = useState(baseline);
+  if (seen !== baseline) {
+    if (comparable(form) === comparable(seen)) setForm(baseline);
+    else {
+      // +++===+++ 2026-12-13 11:30 +04 — Hasan Alizada — HAAL-254. A form with other changes still follows the ticks
+      // written meanwhile (its own undone from the notification, another device's): an item ticked or unticked in the
+      // store and not by the user here takes the stored state.
+      const ticks = storedTicks(form, seen, baseline, positionOf);
+      if (ticks) setForm({ ...form, checklist: ticks });
+    }
+    setSeen(baseline);
+  }
+  const entries = JSON.parse(form.checklist) as ChecklistEntry[];
+  const hasList = form.is_checklist === "true";
   const [busy, setBusy] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
-  const dirty = JSON.stringify(form) !== JSON.stringify(baseline);
+  const dirty = comparable(form) !== comparable(baseline);
   const readOnly = access === "view";
   const [sharing, setSharing] = useState(false);
   const shareActions = useShareActions();
@@ -224,7 +244,8 @@ export function NoteEditor({
     form.title.trim() === "" &&
     form.body.trim() === "" &&
     !(hasList && entries.some((entry) => entry.text.trim() !== ""));
-  const draft = useDraft({ scope: note ? `note:${id}` : "note:new", values: form, baseline });
+  // HAAL-254: a form that differs only in the order of written ticks keeps no draft.
+  const draft = useDraft({ scope: note ? `note:${id}` : "note:new", values: form, baseline: dirty ? baseline : form });
   const guard = useUnsavedGuard({
     dirty,
     hasDraft: true,
@@ -247,6 +268,16 @@ export function NoteEditor({
 
   function close() {
     guard.requestClose(onClose);
+  }
+
+  // +++===+++ 2026-12-13 11:30 +04 — Hasan Alizada — HAAL-254 (maintainer decision, 2026-12-13: only the ticks, only
+  // in To-Do). A tick of a stored item is written at once, as on the card (its notification and undo); the form keeps
+  // it too, so a later Save writes nothing more for it. A new note's or a new item's tick waits for Save.
+  function checkNow(itemId: string, checked: boolean) {
+    if (!note || readOnly) return;
+    const row = stored.find((candidate) => candidate.id === itemId);
+    if (!row || (row.checked === true) === checked) return;
+    void toggleItem(user, row, note);
   }
 
   async function save(): Promise<boolean> {
@@ -328,6 +359,18 @@ export function NoteEditor({
                 />
               )}
             </Field>
+            {/* +++===+++ 2026-12-13 11:30 +04 — Hasan Alizada — HAAL-253 (maintainer decision, 2026-12-13: as in Google
+            Keep). The checklist comes before the text. */}
+            {hasList ? (
+              <ChecklistEditor
+                entries={entries}
+                positionOf={positionOf}
+                onChange={(next) => {
+                  set({ checklist: JSON.stringify(next) });
+                }}
+                onCheck={checkNow}
+              />
+            ) : null}
             <MarkdownEditor
               id="note-body"
               label={t("todo.editor.body")}
@@ -337,15 +380,6 @@ export function NoteEditor({
                 set({ body });
               }}
             />
-            {hasList ? (
-              <ChecklistEditor
-                entries={entries}
-                positionOf={positionOf}
-                onChange={(next) => {
-                  set({ checklist: JSON.stringify(next) });
-                }}
-              />
-            ) : null}
             <Button
               className="w-fit"
               onClick={() => {
@@ -539,4 +573,36 @@ export function NoteEditor({
       ) : null}
     </Dialog>
   );
+}
+
+/** The checklist with the ticks written to the store meanwhile and not changed in the form, or null for none. */
+function storedTicks(
+  form: NoteForm,
+  seen: NoteForm,
+  baseline: NoteForm,
+  positionOf: (id: string) => string | null,
+): string | null {
+  const before = new Map((JSON.parse(seen.checklist) as ChecklistEntry[]).map((entry) => [entry.id, entry.checked]));
+  const after = new Map((JSON.parse(baseline.checklist) as ChecklistEntry[]).map((entry) => [entry.id, entry.checked]));
+  let list = JSON.parse(form.checklist) as ChecklistEntry[];
+  let changed = false;
+  for (const entry of [...list]) {
+    const was = before.get(entry.id);
+    const now = after.get(entry.id);
+    if (was === undefined || now === undefined || was === now || entry.checked !== was) continue;
+    changed = true;
+    const others = list.filter((candidate) => candidate.id !== entry.id);
+    if (now) list = [...others, { ...entry, checked: true }];
+    else {
+      const rest = others.filter((candidate) => !candidate.checked);
+      const index = uncheckedIndex(rest, positionOf(entry.id), positionOf);
+      list = [
+        ...rest.slice(0, index),
+        { ...entry, checked: false },
+        ...rest.slice(index),
+        ...others.filter((candidate) => candidate.checked),
+      ];
+    }
+  }
+  return changed ? JSON.stringify(list) : null;
 }

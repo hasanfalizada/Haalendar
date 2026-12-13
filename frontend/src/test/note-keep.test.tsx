@@ -1,0 +1,171 @@
+// +++===+++ 2026-12-13 11:30 +04 — Hasan Alizada — HAAL-253, HAAL-254 (maintainer decision, 2026-12-13: as in Google
+// Keep). On the card only the checkbox checks an item and a click on its text opens the note; in the editor the
+// checklist comes before the text; a tick of a stored item in the editor is written at once (notification, undo, no
+// question on closing), a new item's tick waits for Save, and an undone tick goes back in a form with other changes.
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent, { PointerEventsCheckLevel } from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+
+import { localDb } from "@/sync/db";
+
+import { json, me, noPush, renderApp, stubApi } from "./fake-api";
+
+const USER = me().id;
+const SHOPPING = "0199f000-0000-7000-8000-0000000000c1";
+
+const note = {
+  id: SHOPPING,
+  kind: "note",
+  container_kind: "note",
+  container_id: SHOPPING,
+  title: "Shopping",
+  body: "For the weekend",
+  color: "yellow",
+  priority: "medium",
+  pinned: false,
+  archived_at: null,
+  position: "U",
+  is_checklist: true,
+  deleted_at: null,
+  version: 2,
+};
+
+const item = (n: number, text: string, position: string, checked = false) => ({
+  id: `0199f000-0000-7000-8000-0000000002${String(n).padStart(2, "0")}`,
+  item_id: SHOPPING,
+  container_kind: "note",
+  container_id: SHOPPING,
+  text,
+  position,
+  checked,
+  checked_at: checked ? "2026-12-13T08:00:00Z" : null,
+  deleted_at: null,
+  version: 1,
+});
+
+const MILK = item(1, "Milk", "B");
+const BREAD = item(2, "Bread", "C");
+const EGGS = item(3, "Eggs", "D", true);
+
+async function open() {
+  const db = await localDb(USER);
+  await db.items.put(note);
+  await db.checklistItems.bulkPut([MILK, BREAD, EGGS]);
+  // Pushes never answer here, so the outbox keeps what the page wrote.
+  stubApi({ "GET /me": () => json(me()), "POST /sync/push": noPush });
+  renderApp("/todo");
+  await screen.findByRole("button", { name: /Account menu/ });
+  return { user: userEvent.setup(), db };
+}
+
+async function outbox() {
+  const db = await localDb(USER);
+  return db.outbox.orderBy("seq").toArray();
+}
+
+async function openEditor(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole("button", { name: "Open Shopping" }));
+  const editor = await screen.findByRole("dialog", { name: "Edit note" });
+  expect(await within(editor).findByLabelText("Item 1")).toHaveValue("Milk");
+  return editor;
+}
+
+describe("checklist notes as in Google Keep", { timeout: 20_000 }, () => {
+  it("on the card a click on an item's text opens the note and checks nothing; the checkbox checks it", async () => {
+    const { user } = await open();
+    const card = await screen.findByRole("article", { name: "Shopping" });
+    const list = within(card).getByRole("list", { name: "Checklist" });
+    await user.click(within(list).getByText("Milk"));
+    const editor = await screen.findByRole("dialog", { name: "Edit note" });
+    expect(await outbox()).toEqual([]);
+    expect(within(editor).getByRole("checkbox", { name: "Milk" })).not.toBeChecked();
+    await user.click(within(editor).getByRole("button", { name: "Close" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "Edit note" })).not.toBeInTheDocument();
+    });
+
+    // "+ 1 checked item" below the list opens it as well.
+    await user.click(within(card).getByText("+ 1 checked item"));
+    await screen.findByRole("dialog", { name: "Edit note" });
+    await user.click(screen.getByRole("button", { name: "Close" }));
+
+    await user.click(within(list).getByRole("checkbox", { name: "Milk" }));
+    await screen.findByText("Checked Milk");
+    expect(screen.queryByRole("dialog", { name: "Edit note" })).not.toBeInTheDocument();
+    expect(await outbox()).toMatchObject([
+      { entity_type: "checklist_item", entity_id: MILK.id, op: "update", data: { checked: true } },
+    ]);
+  });
+
+  it("in the editor the checklist comes before the text", async () => {
+    const { user } = await open();
+    const editor = await openEditor(user);
+    const firstItem = within(editor).getByLabelText("Item 1");
+    const body = within(editor).getByLabelText("Note");
+    expect(firstItem.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("a tick in the editor is written at once and closing asks nothing; a new item's tick waits for Save", async () => {
+    const { user, db } = await open();
+    const editor = await openEditor(user);
+    await user.click(within(editor).getByRole("checkbox", { name: "Milk" }));
+    await screen.findByText("Checked Milk");
+    expect(await outbox()).toMatchObject([
+      {
+        entity_type: "checklist_item",
+        entity_id: MILK.id,
+        op: "update",
+        base: { checked: false },
+        data: { checked: true },
+      },
+    ]);
+    await waitFor(async () => {
+      expect((await db.checklistItems.get(MILK.id))?.checked).toBe(true);
+    });
+    await user.click(within(editor).getByRole("button", { name: "Close" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "Edit note" })).not.toBeInTheDocument();
+    });
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+
+    // A new item is not stored yet: its tick goes with Save, together with the item.
+    await user.click(await screen.findByRole("button", { name: "Open Shopping" }));
+    const again = await screen.findByRole("dialog", { name: "Edit note" });
+    await user.click(within(again).getByLabelText("Item 1"));
+    await user.keyboard("{End}{Enter}Butter");
+    await user.click(within(again).getByRole("checkbox", { name: "Butter" }));
+    expect(await outbox()).toHaveLength(1);
+    await user.click(within(again).getByRole("button", { name: "Save" }));
+    await screen.findByText("Saved Shopping");
+    const created = (await outbox()).filter((entry) => entry.entity_type === "checklist_item" && entry.op === "create");
+    expect(created).toMatchObject([{ data: { text: "Butter", checked: true } }]);
+  });
+
+  it("an undone tick goes back in a form with other changes, and Save writes only those", async () => {
+    const { user, db } = await open();
+    const editor = await openEditor(user);
+    await user.type(within(editor).getByLabelText("Title"), " list");
+    await user.click(within(editor).getByRole("checkbox", { name: "Bread" }));
+    const toast = await screen.findByText("Checked Bread");
+    await waitFor(async () => {
+      expect((await db.checklistItems.get(BREAD.id))?.checked).toBe(true);
+    });
+    // The open dialog turns pointer events off around it; styles.css turns them on for the toasts, but jsdom loads no
+    // CSS (the live check clicks Undo in a browser).
+    const past = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
+    await past.click(within(toast.closest("li") ?? document.body).getByRole("button", { name: "Undo" }));
+    await waitFor(async () => {
+      expect((await db.checklistItems.get(BREAD.id))?.checked).toBe(false);
+    });
+    await waitFor(() => {
+      expect(within(editor).getByRole("checkbox", { name: "Bread" })).not.toBeChecked();
+    });
+    expect(within(editor).getByLabelText("Title")).toHaveValue("Shopping list");
+
+    await user.click(within(editor).getByRole("button", { name: "Save" }));
+    await screen.findByText("Saved Shopping list");
+    const note = (await outbox()).filter((entry) => entry.entity_type === "item");
+    expect(note).toMatchObject([{ op: "update", data: { title: "Shopping list" } }]);
+    expect((await db.checklistItems.get(BREAD.id))?.checked).toBe(false);
+  });
+});

@@ -234,19 +234,35 @@ export function NoteCard({
         ) : null}
       </button>
       {checklist && checklist.unchecked.length + checklist.checked.length > 0 ? (
-        <div className="flex flex-col gap-0.5 px-3 pb-2 text-[13px]">
+        // +++===+++ 2026-12-13 11:30 +04 — Hasan Alizada — HAAL-253 (maintainer decision, 2026-12-13: as in Google Keep).
+        // Only the checkbox checks an item; a click anywhere else on the list (an item's text, "+ N more") opens the
+        // note like the card above it — the same select handlers too (Ctrl/Shift+click, a long press). The open button
+        // stays the card's one keyboard stop; the list is its pointer extension (a click handler, no role).
+        <div
+          className="flex cursor-pointer flex-col gap-0.5 px-3 pb-2 text-[13px]"
+          {...select?.rowProps}
+          onClick={(event) => {
+            if (select) {
+              select.rowProps.onClick(event);
+              return;
+            }
+            const control = event.target instanceof Element ? event.target.closest("label, input") : null;
+            if (!control) onOpen();
+          }}
+        >
           <ul aria-label={t("todo.checklist.title")} className="flex flex-col">
             {checklist.unchecked.slice(0, CARD_ITEMS).map((item) => (
-              <li key={String(item.id)}>
-                <label className="flex min-h-11 items-center gap-2 wrap-anywhere pointer-fine:md:min-h-7">
+              <li key={String(item.id)} className="flex min-h-11 items-center gap-1 pointer-fine:md:min-h-7">
+                <label className="-ml-3 grid size-11 shrink-0 cursor-default place-items-center pointer-fine:md:-ml-1.5 pointer-fine:md:size-7">
                   <input
                     type="checkbox"
-                    className="size-4 shrink-0"
+                    className="size-4"
+                    aria-label={t("todo.checklist.check", { item: text(item.text) })}
                     checked={false}
                     onChange={() => void toggleItem(user, item, row)}
                   />
-                  {text(item.text)}
                 </label>
+                <span className="wrap-anywhere">{text(item.text)}</span>
               </li>
             ))}
           </ul>
