@@ -31,6 +31,8 @@ interface ChecklistEditorProps {
   onChange: (entries: ChecklistEntry[]) => void;
   /** The stored position of an item (null for a new one): where an unchecked item goes back. */
   positionOf: (id: string) => string | null;
+  /** HAAL-254: told of every checkbox change after onChange (the note editor writes a saved item's tick at once). */
+  onCheck?: (id: string, checked: boolean) => void;
 }
 
 interface RowProps {
@@ -119,7 +121,7 @@ function ItemRow({
   );
 }
 
-export function ChecklistEditor({ entries, onChange, positionOf }: ChecklistEditorProps) {
+export function ChecklistEditor({ entries, onChange, positionOf, onCheck }: ChecklistEditorProps) {
   const { t } = useTranslation();
   const [showChecked, setShowChecked] = useState(true);
   const [announcement, setAnnouncement] = useState("");
@@ -273,6 +275,7 @@ export function ChecklistEditor({ entries, onChange, positionOf }: ChecklistEdit
       }}
       onCheck={(value) => {
         check(entry.id, value);
+        onCheck?.(entry.id, value);
       }}
       onRemove={() => {
         remove(entry.id);

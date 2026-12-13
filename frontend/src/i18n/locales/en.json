@@ -1200,6 +1200,11 @@
     "dayOrder": "Events of a day",
     "timeScale": "Time scale of the hours",
     "timeScaleHint": "The week and the day on the hours: how much time a row of the grid stands for. 1 hour is the most compact; Fit the day shows the whole day without scrolling.",
+    "startPage": "Start page",
+    "startPages": {
+      "last": "Last opened"
+    },
+    "startPageHint": "What the app opens at its start, also from its icon on the home screen of a phone. Last opened is remembered on each device.",
     "reminderSound": "Reminder sound",
     "reminderSoundHint": "A short sound when a reminder comes while Haalendar is open. A browser plays it only after you have touched or clicked the page once. Notifications of the system keep the sound of your device.",
     "overdueCounter": "Show the number of overdue events",

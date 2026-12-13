@@ -13,7 +13,8 @@ export const MANIFEST: Partial<ManifestOptions> = {
   short_name: "Haalendar",
   description: "Calendar, To-Do and Kanban — on your own server, also offline.",
   lang: "en",
-  start_url: "/calendar",
+  // +++===+++ 2026-12-13 — Hasan Alizada — HAAL-255 (D-157). "/" opens the start page of the setting (it was "/calendar").
+  start_url: "/",
   scope: "/",
   display: "standalone",
   theme_color: THEME_COLOR,

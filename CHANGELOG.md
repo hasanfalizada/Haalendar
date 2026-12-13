@@ -18,6 +18,33 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-13
+
+New: checklist notes that behave as in Google Keep — on a card only the checkbox checks an item and its text opens the
+note, the checklist comes first in an open note, and a tick there is saved at once with an undo — and a start page of
+your choice (Calendar, To-Do, Kanban or the module opened last), which the app and its icon on a phone open. The
+database gets one new migration that runs by itself on start. `.env`, `compose.yaml` and the backup format stay as they
+are, so an upgrade is the image tag alone ([usual steps](docs/guide/admin/install.md#3-upgrade)). Going back to 1.6.2
+needs the backup made before the upgrade together with the previous image
+([roll back](docs/guide/admin/install.md#roll-back-an-upgrade)).
+
+### Added
+
+- A start page in Settings → Preferences: Calendar (the default), To-Do, Kanban or the module last opened on the
+  device. The app and its icon on a phone open it; the same choice on every device. Migration 0047 adds one column
+  ([D-157](docs/requirements/SRS.md)).
+
+### Changed
+
+- Checklist notes behave as in Google Keep: on a card only the checkbox checks an item, and a click on its text opens
+  the note; in an open note the checklist comes before the text, and a tick is saved at once with an undo in its
+  notification. The calendar and the boards keep Save
+  ([D-156](docs/requirements/SRS.md)).
+
+### Fixed
+
+- A click on a notification (Undo, Retry) no longer closes the dialog that is open under it.
+
 ## [1.6.2] - 2026-12-12
 
 A maintenance release: a build-time dependency fix and cleaner project documents. Nothing changes for an installation:
@@ -399,7 +426,8 @@ which stays available under the tag [`legacy`](https://github.com/hasanfalizada/
 - The minor findings of the acceptance test are open; they are listed in
   [the acceptance record](docs/requirements/uat.md#6-findings).
 
-[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.6.2...development
+[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.7.0...development
+[1.7.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.7.0
 [1.6.2]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.6.2
 [1.6.1]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.6.1
 [1.6.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.6.0

@@ -16,7 +16,7 @@ import { json, me, problem, renderApp, stubApi } from "./fake-api";
 
 describe("manifest and service worker rules", () => {
   it("describes an installable app with maskable icon and module shortcuts", () => {
-    expect(MANIFEST).toMatchObject({ name: "Haalendar", display: "standalone", start_url: "/calendar", scope: "/" });
+    expect(MANIFEST).toMatchObject({ name: "Haalendar", display: "standalone", start_url: "/", scope: "/" });
     expect(MANIFEST.icons?.some((icon) => icon.purpose === "maskable" && icon.sizes === "512x512")).toBe(true);
     expect(MANIFEST.icons?.some((icon) => icon.sizes === "192x192")).toBe(true);
     expect(MANIFEST.shortcuts?.map((s) => s.url)).toEqual([

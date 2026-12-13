@@ -108,6 +108,7 @@ export function settings(overrides: Partial<Settings> = {}): Settings {
     time_scale: "30", // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-211 (D-138).
     reminder_sound: true, // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-218 (D-139).
     color_theme: "teal", // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-220 (D-140).
+    start_page: "calendar", // +++===+++ 2026-12-13 — Hasan Alizada — HAAL-255 (D-157).
     version: 1,
     ...overrides,
   };
