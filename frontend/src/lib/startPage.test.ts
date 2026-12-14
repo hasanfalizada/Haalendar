@@ -1,11 +1,10 @@
 // +++===+++ 2026-12-13 — Hasan Alizada — HAAL-255 (D-157). The start page: the setting kept on the device, "last" as
-// the module last opened, "/" and the first "/calendar" of a run of the installed app.
+// the module last opened, "/". HAAL-257 (D-158): every other address, the start address of each icon, stays.
 import { describe, expect, it } from "vitest";
 
 import {
   LAST_MODULE_KEY,
   START_PAGE_KEY,
-  STARTED_KEY,
   rememberModule,
   rememberStartPage,
   startAddress,
@@ -64,25 +63,14 @@ describe("start page", () => {
     expect(startPath(local)).toBe("/calendar");
   });
 
-  it('"/" goes to the start page; other addresses stay', () => {
+  it('"/" goes to the start page; other addresses, such as the start address of an icon, stay', () => {
     const local = memory();
     rememberStartPage("todo", local);
-    expect(startAddress("/", "", { installed: false, session: memory(), local })).toBe("/todo");
-    expect(startAddress("/calendar", "", { installed: false, session: memory(), local })).toBeNull();
-    expect(startAddress("/kanban", "", { installed: true, session: memory(), local })).toBeNull();
-  });
-
-  it('the installed app: the first "/calendar" of a run goes to the start page, a reload stays', () => {
-    const local = memory();
-    rememberStartPage("todo", local);
-    const session = memory();
-    expect(startAddress("/calendar", "", { installed: true, session, local })).toBe("/todo");
-    expect(session.getItem(STARTED_KEY)).toBe("1");
-    expect(startAddress("/calendar", "", { installed: true, session, local })).toBeNull();
-    // A link into a day of the calendar is not the icon's start address.
-    expect(startAddress("/calendar", "?date=2026-12-13", { installed: true, session: memory(), local })).toBeNull();
-    // With the calendar as the start page nothing changes.
-    rememberStartPage("calendar", local);
-    expect(startAddress("/calendar", "", { installed: true, session: memory(), local })).toBeNull();
+    expect(startAddress("/", local)).toBe("/todo");
+    expect(startAddress("/calendar", local)).toBeNull();
+    expect(startAddress("/kanban", local)).toBeNull();
+    rememberStartPage("kanban", local);
+    expect(startAddress("/", local)).toBe("/kanban");
+    expect(startAddress("/todo", local)).toBeNull();
   });
 });

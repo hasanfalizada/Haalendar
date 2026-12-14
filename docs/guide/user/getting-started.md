@@ -38,7 +38,8 @@ shown in the one of your profile.
 
 Haalendar can be installed like an app: **Install app** in the account menu (Chrome and Edge on a computer or Android),
 or on an iPhone or iPad Safari's Share → **Add to Home Screen**. It then opens in its own window, and from the start
-screen.
+screen. On an iPhone or iPad the icon opens the page it was added on: add it on To-Do and it opens To-Do. You can add
+one icon for each module, say Calendar and To-Do.
 
 What the installed app adds, and where:
 
