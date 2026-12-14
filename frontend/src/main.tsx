@@ -22,9 +22,9 @@ applyColorTheme(readColorTheme()); // HAAL-220: the colour theme too, before the
 listenForInstall();
 registerServiceWorker();
 
-// +++===+++ 2026-12-13 — Hasan Alizada — HAAL-255 (D-157). The start page: "/" and the first page of a run of the installed app at
-// "/calendar" (an icon added before) go where the setting says, before the router reads the address.
-const start = startAddress(window.location.pathname, window.location.search);
+// +++===+++ 2026-12-13 — Hasan Alizada — HAAL-255 (D-157, D-158). The start page: "/" goes where the setting says,
+// before the router reads the address.
+const start = startAddress(window.location.pathname);
 if (start) window.history.replaceState(window.history.state, "", start);
 
 const queryClient = createQueryClient();

@@ -13,6 +13,7 @@
 | `apple-touch-icon.png` | iOS home screen icon (180 px, no transparency) |
 | `icon-192.png`, `icon-512.png` | PWA manifest icons |
 | `icon-maskable-512.png` | PWA maskable icon (glyph inside the safe zone) |
+| `social-preview.png` | The picture GitHub shows for links to the repository (1280×640), uploaded in the repository settings → Social preview; its source is `social-preview.html` (a screenshot of the page at 1280×640) |
 
 ## Colors
 

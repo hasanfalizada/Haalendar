@@ -2,8 +2,8 @@
 // the same on every device). The page the app opens at its start: "/" and the icon of the installed app. The setting
 // `start_page` comes with the settings after the start, so localStorage keeps a copy for the redirect of "/" before
 // anything is loaded (as the colour theme does); "last" is the module last opened on this device, kept here too.
-// An iPhone keeps the start address of an icon from the day it was added: an icon added before this change opens
-// "/calendar", so the first page of a run of the installed app at exactly "/calendar" goes to the start page as well.
+// +++===+++ 2026-12-14 — Hasan Alizada — HAAL-257 (D-158, maintainer decision 2026-12-14). An iPhone keeps the
+// address of the page an icon was added on, so each icon opens its own module: only "/" follows the start page.
 import type { Settings } from "@/api/generated/types.gen";
 import { log } from "@/lib/log";
 
@@ -13,8 +13,6 @@ export type StartPath = "/calendar" | "/todo" | "/kanban";
 export const START_PAGES: readonly StartPage[] = ["calendar", "todo", "kanban", "last"];
 export const START_PAGE_KEY = "haalendar.startPage";
 export const LAST_MODULE_KEY = "haalendar.lastModule";
-/** Set for the run of the app (sessionStorage): a reload of "/calendar" stays on it. */
-export const STARTED_KEY = "haalendar.started";
 
 const MODULES: Readonly<Record<string, StartPath>> = { calendar: "/calendar", todo: "/todo", kanban: "/kanban" };
 
@@ -64,30 +62,7 @@ export function rememberModule(pathname: string, to: Write | undefined = storage
   if (module) write(LAST_MODULE_KEY, module, to);
 }
 
-/** Whether the page runs as the installed app (its own window, or an icon on an iPhone's home screen). */
-function standalone(): boolean {
-  if (typeof window === "undefined") return false;
-  const ios = (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
-  return ios || (typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches);
-}
-
-/**
- * The address to open at the start of the page: "/" goes to the start page; so does "/calendar" as the first page
- * of a run of the installed app (an icon added with the old start address). Anything else stays as it is.
- */
-export function startAddress(
-  pathname: string,
-  search: string,
-  options: { installed?: boolean; session?: Pick<Storage, "getItem" | "setItem">; local?: Read } = {},
-): string | null {
-  const session = options.session ?? storage("sessionStorage");
-  const first = read(STARTED_KEY, session) === null;
-  write(STARTED_KEY, "1", session);
-  if (pathname === "/") return startPath(options.local);
-  const installed = options.installed ?? standalone();
-  if (installed && first && pathname === "/calendar" && search === "") {
-    const target = startPath(options.local);
-    return target === "/calendar" ? null : target;
-  }
-  return null;
+/** The address to open at the start of the page: "/" goes to the start page; anything else stays as it is. */
+export function startAddress(pathname: string, local?: Read): string | null {
+  return pathname === "/" ? startPath(local) : null;
 }
