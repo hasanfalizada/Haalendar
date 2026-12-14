@@ -18,6 +18,11 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+### Fixed
+
+- An icon of the installed app on an iPhone or iPad opens the page it was added on again, so one icon can open the
+  calendar and another To-Do; the start page applies when the site's address is opened or on sign-in (D-158).
+
 ## [1.7.0] - 2026-12-13
 
 New: checklist notes that behave as in Google Keep — on a card only the checkbox checks an item and its text opens the
