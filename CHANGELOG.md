@@ -18,6 +18,11 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+### Security
+
+- semver 7.8.6 and 6.3.2 (GHSA-rfgr-cjwv-66j6, moderate): used only to lint and build, never shipped in the image or
+  the browser bundle.
+
 ## [1.7.1] - 2026-12-14
 
 A fix release: an icon of the installed app on an iPhone or iPad opens the page it was added on again. Nothing changes

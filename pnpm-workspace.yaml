@@ -49,6 +49,11 @@ overrides:
   # 7.1.0: 7.1.1 fixes GHSA-w3gc-668g-rf8f, 7.1.2 the Windows batch regression of 7.1.0 (maintainer decision,
   # 2026-12-04).
   "cross-spawn@>=7.0.0 <7.1.2": "7.1.2"
+  # +++===+++ 2026-12-16 — Hasan Alizada — HAAL-261. semver 7.8.6 and 6.3.2 (GHSA-rfgr-cjwv-66j6, ReDoS in range
+  # parsing; build and lint time only via @hey-api/openapi-ts, typescript-eslint and workbox-build > @babel/core); both
+  # older than 7 days, within the ranges the parents ask for.
+  "semver@>=7.0.0 <7.8.6": "7.8.6"
+  "semver@>=6.0.0 <6.3.2": "6.3.2"
 
 # +++===+++ 2026-10-25 — Hasan Alizada — Temporary pnpm audit exceptions whose fixes are younger than 7 days. Listed with
 # reason and expiry in backend/audit-ignores.json (npm_ignores); backend/tests/test_audit_ignores.py keeps both in step.
