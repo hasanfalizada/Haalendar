@@ -16,8 +16,8 @@ before the numbered releases: release 1.1.0 (HAAL-194) shipped without these tas
 
 | Due | What | Where it is enforced |
 |---|---|---|
-| 2026-12-17 | Review picomatch 4.0.7 (GHSA-fc5q-39xc-vjpf, high, ReDoS through repeated extglobs; build and development time only via vite, tinyglobby and fdir with our own globs; HAAL-184): no fixed version yet — upgrade if a fix exists, otherwise review and extend the exception | `backend/audit-ignores.json` (npm_ignores), `pnpm-workspace.yaml`, `backend/tests/test_audit_ignores.py` |
 | 2027-01-11 | Review deepmerge 4.3.1 (GHSA-gcqx-w48m-w2h4, low, build time only via workbox-build; reviewed 2026-11-08 and 2026-12-12, still no fix, extended): no fixed version yet — upgrade or replace the parent if a fix exists, otherwise review and extend the exception | `backend/audit-ignores.json` (npm_ignores), `pnpm-workspace.yaml`, `backend/tests/test_audit_ignores.py` |
+| 2027-01-16 | Review picomatch 4.0.7 (GHSA-fc5q-39xc-vjpf, high, ReDoS through repeated extglobs; build and development time only via vite, tinyglobby and fdir with our own globs; HAAL-184; reviewed 2026-12-16, still no fix, extended, HAAL-263): no fixed version yet — upgrade if a fix exists, otherwise review and extend the exception | `backend/audit-ignores.json` (npm_ignores), `pnpm-workspace.yaml`, `backend/tests/test_audit_ignores.py` |
 
 ## Open tasks
 
@@ -291,4 +291,5 @@ Evidence is the commit that names the task (the latest one when several do). Tas
 | HAAL-259 | 2026-12-14 | 1b3a748 | chore(release): 1.7.1 — each icon of the installed app opens the module it was added on (HAAL-257) — maintainer decision, 2026-12-14; a patch release, no migration |
 | HAAL-260 | 2026-12-16 | 13994a0 | fix(web): the note editor — D-159 (maintainer decision, 2026-12-16): Add / Remove checklist right after the checklist, before the text; Ctrl/Cmd+S and Ctrl/Cmd+Enter save also with the focus on the editor's dialog (after a click on an empty place of it the key did nothing). Tests: `note-keep.test.tsx` (the order, Ctrl+S with the focus on the dialog), `useUnsavedGuard.test.tsx` |
 | HAAL-261 | 2026-12-16 | 520ceed | fix(deps): semver 7.8.6 and 6.3.2 (GHSA-rfgr-cjwv-66j6, moderate, ReDoS in range parsing; build and lint time only) through pnpm overrides — maintainer decision, 2026-12-16; both fixes older than 7 days. `pnpm audit` clean again |
-| HAAL-262 | 2026-12-16 | — | chore(release): 1.7.2 — the note editor (HAAL-260) and semver (HAAL-261) — maintainer decision, 2026-12-16; a patch release, no migration |
+| HAAL-262 | 2026-12-16 | c7c67d9 | chore(release): 1.7.2 — the note editor (HAAL-260) and semver (HAAL-261) — maintainer decision, 2026-12-16; a patch release, no migration |
+| HAAL-263 | 2026-12-16 | — | build(deps): the picomatch 4.0.7 audit exception reviewed (maintainer decision, 2026-12-16: extended by a month) — GHSA-fc5q-39xc-vjpf still has no fixed version (picomatch latest 4.0.7); picomatch is pulled only by development dependencies with globs of our own and is not in the image; the exception now expires on 2027-01-16 (see Deadlines) |
