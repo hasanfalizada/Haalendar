@@ -371,15 +371,8 @@ export function NoteEditor({
                 onCheck={checkNow}
               />
             ) : null}
-            <MarkdownEditor
-              id="note-body"
-              label={t("todo.editor.body")}
-              value={form.body}
-              rows={hasList ? 3 : 8}
-              onChange={(body) => {
-                set({ body });
-              }}
-            />
+            {/* +++===+++ 2026-12-16 — Hasan Alizada — HAAL-260 (maintainer decision, 2026-12-16). Add / Remove checklist
+            always stands before the text: right under the items, or where they would be. */}
             <Button
               className="w-fit"
               onClick={() => {
@@ -393,6 +386,15 @@ export function NoteEditor({
               {hasList ? <ListX aria-hidden /> : <ListChecks aria-hidden />}
               {t(hasList ? "todo.checklist.removeList" : "todo.checklist.addList")}
             </Button>
+            <MarkdownEditor
+              id="note-body"
+              label={t("todo.editor.body")}
+              value={form.body}
+              rows={hasList ? 3 : 8}
+              onChange={(body) => {
+                set({ body });
+              }}
+            />
           </fieldset>
           <NoteReminders
             value={specsFromText(form.reminders)}

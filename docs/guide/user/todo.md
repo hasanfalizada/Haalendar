@@ -27,7 +27,7 @@ Pasting several lines into an item makes one item per line, right after it; list
 left out, and a line starting with `[x]` comes in checked.
 
 On a note in the list, the checkbox checks an item at once; a click on the item's text opens the note. In an open
-note the checklist comes before the text, and a checkbox is saved at once too, with **Undo** in its notification;
+note the checklist comes before the text, with **Remove checklist** right under it, and a checkbox is saved at once too, with **Undo** in its notification;
 other changes are saved with **Save**.
 
 ## Due dates and reminders

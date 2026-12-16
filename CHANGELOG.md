@@ -18,6 +18,15 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+### Changed
+
+- In an open note, **Add checklist** / **Remove checklist** stands right after the checklist, before the text (D-159).
+
+### Fixed
+
+- `Ctrl+S` (and `Ctrl+Enter`) saves an open note or another editor also after a click on an empty place of its window;
+  before, the key did nothing there (D-159).
+
 ### Security
 
 - semver 7.8.6 and 6.3.2 (GHSA-rfgr-cjwv-66j6, moderate): used only to lint and build, never shipped in the image or
