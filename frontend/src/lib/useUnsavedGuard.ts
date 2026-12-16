@@ -154,7 +154,12 @@ export function useUnsavedGuard({
     label: "shortcuts.save",
     handler: () => {
       // Several editors on one page: the one holding the focus saves.
-      if (scope?.current && !scope.current.contains(document.activeElement)) return false;
+      // +++===+++ 2026-12-16 — Hasan Alizada — HAAL-260 (maintainer decision, 2026-12-16). The focus on an element
+      // around the editor (its dialog, after a click on an empty place of it) counts as in the editor; the page's body
+      // does not, so with several editors on a page and the focus in none, none saves.
+      const active = document.activeElement;
+      const around = active !== null && active !== document.body && active.contains(scope?.current ?? null);
+      if (scope?.current && !scope.current.contains(active) && !around) return false;
       // Nothing to save: the key does nothing (and opens no "Save page as").
       if (dirtyRef.current) onSave?.();
       return true;

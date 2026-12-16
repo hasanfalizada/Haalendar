@@ -18,6 +18,27 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+## [1.7.2] - 2026-12-16
+
+A fix release for open notes: **Add checklist** / **Remove checklist** right after the checklist, and `Ctrl+S` that
+also works after a click on an empty place of a window; with a build-time dependency fix. Nothing changes for an
+installation: no migration, `.env`, `compose.yaml` and the backup format stay as they are, so an upgrade and a
+roll-back to 1.7.1 are the image tag alone ([usual steps](docs/guide/admin/install.md#3-upgrade)).
+
+### Changed
+
+- In an open note, **Add checklist** / **Remove checklist** stands right after the checklist, before the text (D-159).
+
+### Fixed
+
+- `Ctrl+S` (and `Ctrl+Enter`) saves an open note or another editor also after a click on an empty place of its window;
+  before, the key did nothing there (D-159).
+
+### Security
+
+- semver 7.8.6 and 6.3.2 (GHSA-rfgr-cjwv-66j6, moderate): used only to lint and build, never shipped in the image or
+  the browser bundle.
+
 ## [1.7.1] - 2026-12-14
 
 A fix release: an icon of the installed app on an iPhone or iPad opens the page it was added on again. Nothing changes
@@ -437,7 +458,8 @@ which stays available under the tag [`legacy`](https://github.com/hasanfalizada/
 - The minor findings of the acceptance test are open; they are listed in
   [the acceptance record](docs/requirements/uat.md#6-findings).
 
-[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.7.1...development
+[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.7.2...development
+[1.7.2]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.7.2
 [1.7.1]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.7.1
 [1.7.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.7.0
 [1.6.2]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.6.2
