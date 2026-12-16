@@ -97,12 +97,20 @@ describe("checklist notes as in Google Keep", { timeout: 20_000 }, () => {
     ]);
   });
 
-  it("in the editor the checklist comes before the text", async () => {
+  it("in the editor the checklist comes before the text, and Add / Remove checklist right after it", async () => {
     const { user } = await open();
     const editor = await openEditor(user);
     const firstItem = within(editor).getByLabelText("Item 1");
     const body = within(editor).getByLabelText("Note");
     expect(firstItem.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // HAAL-260: Remove checklist right under the items, before the text; Add checklist at the same place.
+    const remove = within(editor).getByRole("button", { name: "Remove checklist" });
+    const lastItem = within(editor).getAllByLabelText(/^Item \d+$/).at(-1);
+    expect(lastItem?.compareDocumentPosition(remove)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(remove.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await user.click(remove);
+    const add = within(editor).getByRole("button", { name: "Add checklist" });
+    expect(add.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("a tick in the editor is written at once and closing asks nothing; a new item's tick waits for Save", async () => {
@@ -167,5 +175,22 @@ describe("checklist notes as in Google Keep", { timeout: 20_000 }, () => {
     const note = (await outbox()).filter((entry) => entry.entity_type === "item");
     expect(note).toMatchObject([{ op: "update", data: { title: "Shopping list" } }]);
     expect((await db.checklistItems.get(BREAD.id))?.checked).toBe(false);
+  });
+
+  // +++===+++ 2026-12-16 — Hasan Alizada — HAAL-260 (maintainer decision, 2026-12-16). Ctrl+S saves the note also when
+  // the focus is on the dialog itself, as after a click on an empty place of it once the new items are typed.
+  it("Ctrl+S saves new items also with the focus on the dialog itself", async () => {
+    const { user, db } = await open();
+    const editor = await openEditor(user);
+    await user.click(within(editor).getByLabelText("Item 2"));
+    await user.keyboard("{End}{Enter}Butter");
+    editor.focus();
+    expect(document.activeElement).toBe(editor);
+    await user.keyboard("{Control>}s{/Control}");
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "Edit note" })).toBeNull();
+    });
+    const texts = (await db.checklistItems.where("item_id").equals(SHOPPING).toArray()).map((row) => row.text);
+    expect(texts).toContain("Butter");
   });
 });
