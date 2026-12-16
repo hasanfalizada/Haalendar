@@ -105,7 +105,9 @@ describe("checklist notes as in Google Keep", { timeout: 20_000 }, () => {
     expect(firstItem.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // HAAL-260: Remove checklist right under the items, before the text; Add checklist at the same place.
     const remove = within(editor).getByRole("button", { name: "Remove checklist" });
-    const lastItem = within(editor).getAllByLabelText(/^Item \d+$/).at(-1);
+    const lastItem = within(editor)
+      .getAllByLabelText(/^Item \d+$/)
+      .at(-1);
     expect(lastItem?.compareDocumentPosition(remove)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(remove.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await user.click(remove);
