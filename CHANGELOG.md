@@ -18,6 +18,11 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+### Security
+
+- vite 8.3.8 (GHSA-p4f5-76q4-ffq7, critical: remote code execution through a development server reachable over the
+  network): used only to develop, test and build, never shipped in the image or the browser bundle.
+
 ## [1.7.2] - 2026-12-16
 
 A fix release for open notes: **Add checklist** / **Remove checklist** right after the checklist, and `Ctrl+S` that
