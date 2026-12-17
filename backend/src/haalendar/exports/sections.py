@@ -292,6 +292,7 @@ async def todo_section(ctx: ExportContext) -> None:
                 "due_date": note.due_date,
                 "due_time": note.due_time.strftime("%H:%M") if note.due_time else None,
                 "is_checklist": note.is_checklist,
+                "checked_folded": note.checked_folded,
                 "label_ids": note_labels.get(item.id, []),
                 "permission": "owner",
                 **_meta(item),

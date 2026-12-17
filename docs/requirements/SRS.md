@@ -148,10 +148,11 @@ the owner's (finding F7).
 +++===+++ 2026-12-14 — Hasan Alizada — HAAL-257. v2.47: decision D-158 (each icon of the installed app opens the module it was added on; the start page applies to "/" and sign-in only) — approved by the maintainer.
 +++===+++ 2026-12-16 — Hasan Alizada — HAAL-260. v2.48: decision D-159 (the note editor: Add / Remove checklist right after the checklist; Ctrl/Cmd+S also with the focus on the editor's dialog) — approved by the maintainer.
 +++===+++ 2026-12-17 — Hasan Alizada — HAAL-264. v2.49: decision D-160 (a show box of a calendar or a layer of due dates turns over at every click, also at two quick clicks) — approved by the maintainer.
++++===+++ 2026-12-17 — Hasan Alizada — HAAL-267. v2.50: decision D-161 (a checklist note keeps its folded "Checked (N)" group, one state for the note, written at once and quietly) — approved by the maintainer.
 
 | Field | Value |
 |---|---|
-| Version | 2.49 |
+| Version | 2.50 |
 | Status | Approved by the maintainer (2026-10-14) |
 | Owner | Hasan Alizada |
 | Baseline | `requirements/legacy-feature-inventory.md` (F-01..F-34) |
@@ -753,6 +754,7 @@ Defined by ADRs and contracts produced in later tasks: stack (HAAL-010), deploym
 | D-158 | Each icon opens its own module (FR-ACC-09, FR-OFF-06, HAAL-257) | Maintainer decision, 2026-12-14, amends D-157: an iPhone keeps the address of the page an icon is added on (checked on a device: an icon added on To-Do opened To-Do with Kanban as the start page), so icons added on different modules can open different modules. The first "/calendar" of a run of the installed app no longer goes to the start page: every icon opens the address it was added with, an icon added before 1.7.0 opens the calendar again. The start page applies to "/" (the manifest's `start_url`, used by installs that take it) and to signing in without a target page. |
 | D-159 | The note editor after D-156 (FR-TODO-02, FR-X-09, D-43, HAAL-260) | Maintainer decision, 2026-12-16: **Add checklist / Remove checklist** stands right after the checklist, before the text — under the items of a checklist note, at the same place without one, so it does not move. **Ctrl/Cmd+S and Ctrl/Cmd+Enter** save an editor also with the focus on an element around it, such as its dialog after a click on an empty place of it (before, the key did nothing there); the page's body does not count, so with several editors on a page and the focus in none, none saves. |
 | D-160 | The show boxes of the calendar sidebar at quick clicks (FR-CAL-32, D-82, D-122, HAAL-264) | Maintainer decision, 2026-12-17 (was P34): a box that shows or hides a calendar or a layer of due dates shows a click at once and keeps it until the saved setting has it, so every click turns over what the box shows. Before, the box followed the setting read again from the device, and a second click before that read repeated the first: two quick clicks hid the calendar instead of leaving it shown. A refused save still puts the box back with a message (D-82). |
+| D-161 | The folded group of checked items (FR-TODO-02, D-88, D-156, HAAL-267) | Maintainer decision, 2026-12-17: a checklist note keeps whether its "Checked (N)" group is folded, in the note on the server (`note.checked_folded`, migration 0048), so it opens as it was left, on every device. One state for the note: whoever may edit it folds it for everyone; a note only viewed folds for its open window. The fold is written at once, also when nothing else changed, and quietly: no notification, no undo step, no record in the note's history (the column is left out of the audit log), and the last write wins (no conflict). A new note takes it along when it is created. Open by default. |
 
 ### 9.2 Open issues
 | # | Issue | Status |

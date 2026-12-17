@@ -33,6 +33,9 @@ interface ChecklistEditorProps {
   positionOf: (id: string) => string | null;
   /** HAAL-254: told of every checkbox change after onChange (the note editor writes a saved item's tick at once). */
   onCheck?: (id: string, checked: boolean) => void;
+  /** HAAL-267 (D-161): the "Checked (N)" group is folded (the note keeps it); a click tells `onFold`. */
+  folded?: boolean;
+  onFold?: (folded: boolean) => void;
 }
 
 interface RowProps {
@@ -121,9 +124,15 @@ function ItemRow({
   );
 }
 
-export function ChecklistEditor({ entries, onChange, positionOf, onCheck }: ChecklistEditorProps) {
+export function ChecklistEditor({ entries, onChange, positionOf, onCheck, folded, onFold }: ChecklistEditorProps) {
   const { t } = useTranslation();
-  const [showChecked, setShowChecked] = useState(true);
+  const [ownFold, setOwnFold] = useState(false);
+  // +++===+++ 2026-12-17 — Hasan Alizada — HAAL-267. Folded as the note keeps it when the editor tells, else for this window only.
+  const showChecked = !(folded ?? ownFold);
+  const setShowChecked = (show: boolean) => {
+    if (onFold) onFold(!show);
+    else setOwnFold(!show);
+  };
   const [announcement, setAnnouncement] = useState("");
   useShortcut({
     id: "todo:checklist-move",

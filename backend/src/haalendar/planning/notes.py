@@ -26,7 +26,9 @@ from haalendar.planning.models import Item, Note
 log = get_logger(__name__)
 
 # +++===+++ 2026-10-29 — Hasan Alizada — HAAL-101. is_checklist: the note has a checklist (D-88).
-NOTE_FIELDS = ("pinned", "archived_at", "position", "is_checklist", "due_date", "due_time")
+NOTE_FIELDS = ("pinned", "archived_at", "position", "is_checklist", "due_date", "due_time", "checked_folded")
+# +++===+++ 2026-12-17 — Hasan Alizada — HAAL-267 (D-161). A view of the note, not its content: the last write wins, never a conflict.
+LAST_WINS = ("checked_folded",)
 POSITION = re.compile(r"[0-9A-Za-z]{1,64}")
 
 
@@ -52,6 +54,7 @@ def state_of(note: Note) -> dict[str, Any]:
         "archived_at": note.archived_at is not None,
         "position": note.position,
         "is_checklist": note.is_checklist,
+        "checked_folded": note.checked_folded,
         **due.state_of(note),
     }
 
@@ -74,6 +77,8 @@ def apply(note: Note, values: dict[str, Any]) -> None:
             note.pinned = bool(value)
         elif name == "is_checklist":
             note.is_checklist = bool(value)
+        elif name == "checked_folded":
+            note.checked_folded = bool(value)
     due.apply(note, {name: value for name, value in values.items() if name in due.DUE_FIELDS}, _problem)
 
 
@@ -111,6 +116,7 @@ async def create_note(
         container_id=item_id,
         pinned=bool(note_values.get("pinned")),
         is_checklist=bool(note_values.get("is_checklist")),
+        checked_folded=bool(note_values.get("checked_folded")),
         archived_at=datetime.now(UTC) if note_values.get("archived_at") else None,
         position=position,
         due_date=None,

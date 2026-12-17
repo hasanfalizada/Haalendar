@@ -68,7 +68,7 @@ import { ItemLinks } from "@/components/links/ItemLinks";
 
 import { ChecklistEditor } from "./ChecklistEditor";
 import { NoteReminders } from "./NoteReminders";
-import { saveNote, toggleItem } from "./noteWrites";
+import { foldChecked, saveNote, toggleItem } from "./noteWrites";
 
 type Row = Record<string, unknown>;
 
@@ -280,6 +280,16 @@ export function NoteEditor({
     void toggleItem(user, row, note);
   }
 
+  // +++===+++ 2026-12-17 — Hasan Alizada — HAAL-267 (D-161). The folded "Checked (N)" group: a stored note keeps it at once (quietly, also for a
+  // tick-only open), a new one takes it along when it is created; a note only viewed folds for this window.
+  const [foldedHere, setFoldedHere] = useState<boolean | null>(null);
+  const folded = foldedHere ?? (storedNote ?? note)?.checked_folded === true;
+  function fold(next: boolean) {
+    setFoldedHere(next);
+    const row = storedNote ?? note;
+    if (row && !readOnly) void foldChecked(user, row, next);
+  }
+
   async function save(): Promise<boolean> {
     const fields = { title: form.title.trim(), body: form.body, color: form.color, priority: form.priority };
     const items = checklistChanges(id, stored, hasList ? entries : []);
@@ -291,7 +301,14 @@ export function NoteEditor({
     const labelWrites = labelChanges(id, itemLabelRows, JSON.parse(form.labels) as string[], ownLabels);
     const due = { due_date: form.due_date || null, due_time: (form.due_date && form.due_time) || null };
     if (!note) {
-      const data = { ...fields, ...due, is_checklist: hasList, pinned: false, position: topPosition(positions) };
+      const data = {
+        ...fields,
+        ...due,
+        is_checklist: hasList,
+        checked_folded: hasList && folded,
+        pinned: false,
+        position: topPosition(positions),
+      };
       return saveNote(user, id, null, data, items, reminders, labelWrites);
     }
     const changed: Record<string, unknown> = Object.fromEntries([
@@ -369,6 +386,8 @@ export function NoteEditor({
                   set({ checklist: JSON.stringify(next) });
                 }}
                 onCheck={checkNow}
+                folded={folded}
+                onFold={fold}
               />
             ) : null}
             {/* +++===+++ 2026-12-16 — Hasan Alizada — HAAL-260 (maintainer decision, 2026-12-16). Add / Remove checklist

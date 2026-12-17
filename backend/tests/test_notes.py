@@ -169,3 +169,30 @@ def test_delete_takes_the_attachments_and_restore_brings_them_back(people: Peopl
     assert restored["restored"] == 1 and restored["failed"] == []
     assert _row(people, note)["deleted_at"] is None
     assert _as(people, "ada", gone, note) == [(False,)]
+
+
+@pytest.mark.db
+def test_the_folded_checked_group_follows_the_last_write_and_is_no_edit(people: People) -> None:
+    """+++===+++ 2026-12-17 — Hasan Alizada — HAAL-267 (D-161). `checked_folded`: open by default; a write from a stale
+    base still applies (the last write wins, never a conflict) and leaves no record in the note's history."""
+    ada = people.as_("ada")
+    note, result = _create(people, ada, is_checklist=True)
+    assert result["status"] == "applied", result
+    assert _row(people, note)["checked_folded"] is False
+    before = people.api.get(f"/api/v1/items/{note}/history").json()["data"]
+
+    fold = _m("item", note, "update", base={"checked_folded": False}, data={"checked_folded": True})
+    assert _push(people.api, ada, fold)[0]["status"] == "applied"
+    assert _row(people, note)["checked_folded"] is True
+    # Another device still thinks it open and opens it: no conflict, it is open.
+    stale = _m("item", note, "update", base={"checked_folded": True}, data={"checked_folded": False})
+    assert _push(people.api, ada, stale)[0]["status"] == "applied"
+    stale = _m("item", note, "update", base={"checked_folded": False}, data={"checked_folded": True})
+    assert _push(people.api, ada, stale)[0]["status"] == "applied"
+    stale = _m("item", note, "update", base={"checked_folded": False}, data={"checked_folded": False})
+    [result] = _push(people.api, ada, stale)
+    assert result["status"] == "applied", result
+    assert _row(people, note)["checked_folded"] is False
+
+    after = people.api.get(f"/api/v1/items/{note}/history").json()["data"]
+    assert after == before
