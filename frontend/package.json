@@ -1,7 +1,7 @@
 {
   "name": "haalendar-frontend",
   "private": true,
-  "version": "1.7.2",
+  "version": "1.7.3",
   "description": "+++===+++ 2026-10-14 — Hasan Alizada — HAAL-017. Haalendar web app (React + Vite SPA, ADR-0003). The API client is generated from ../api/openapi.yaml before every dev/build/check run.",
   "license": "Apache-2.0",
   "type": "module",
@@ -71,7 +71,7 @@
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3",
     "typescript-eslint": "8.71.1",
-    "vite": "8.3.3",
+    "vite": "8.3.8",
     "vite-plugin-pwa": "2.0.0",
     "vitest": "5.0.3",
     "workbox-build": "7.4.1"

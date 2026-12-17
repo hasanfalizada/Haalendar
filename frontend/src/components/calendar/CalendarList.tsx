@@ -48,6 +48,7 @@ import { FeedDialog } from "./FeedDialog";
 import { IcsImportDialog } from "./IcsImportDialog";
 import { downloadIcs } from "./icsDownload";
 import type { CalendarRow, Calendars } from "./useCalendars";
+import { useClickedBoxes } from "./useClickedBoxes";
 
 const NAME_MAX = 100;
 
@@ -80,9 +81,11 @@ export function CalendarList({ user, calendars, items }: CalendarListProps) {
 
   // +++===+++ 2026-11-12 15:27 +04 — Hasan Alizada — HAAL-174 (UAT finding F16). The box is not disabled while the
   // setting is saved: setHidden shows the change at once and puts it back if the save is refused.
-  async function toggle(row: CalendarRow, show: boolean) {
-    await setHidden(client, user, String(row.id), !show);
-  }
+  // +++===+++ 2026-12-17 — Hasan Alizada — HAAL-264. The box shows the click at once (useClickedBoxes).
+  const boxes = useClickedBoxes((key) => {
+    const [kind, id] = key.split(/:(.*)/s) as [string, string];
+    return !(kind === "layer" ? calendars.hiddenLayers : calendars.hidden).has(id);
+  });
 
   const checkbox = (row: CalendarRow) => {
     const id = String(row.id);
@@ -90,10 +93,11 @@ export function CalendarList({ user, calendars, items }: CalendarListProps) {
       <input
         type="checkbox"
         className="size-4 shrink-0"
-        checked={!calendars.hidden.has(id)}
+        checked={boxes.shown(`calendar:${id}`)}
         aria-label={t("calendars.show", { name: name(row) })}
         onChange={(e) => {
-          void toggle(row, e.target.checked);
+          const show = e.target.checked;
+          void boxes.click(`calendar:${id}`, show, () => setHidden(client, user, id, !show));
         }}
       />
     );
@@ -305,10 +309,11 @@ export function CalendarList({ user, calendars, items }: CalendarListProps) {
                 <input
                   type="checkbox"
                   className="size-4 shrink-0"
-                  checked={!calendars.hiddenLayers.has(layer)}
+                  checked={boxes.shown(`layer:${layer}`)}
                   aria-label={t("calendars.showLayer", { name })}
                   onChange={(e) => {
-                    void setLayerHidden(client, user, layer, !e.target.checked);
+                    const show = e.target.checked;
+                    void boxes.click(`layer:${layer}`, show, () => setLayerHidden(client, user, layer, !show));
                   }}
                 />
                 <Icon className="size-3.5 shrink-0 text-muted" aria-hidden />
