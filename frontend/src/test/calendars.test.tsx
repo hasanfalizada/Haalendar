@@ -2,7 +2,7 @@
 // calendars with the default marked (no Archive / Delete for it), shared ones, the archived group; events of hidden and
 // archived calendars leave the views; hiding saves the setting; new, edit, make default, archive and delete go through
 // the outbox, delete after a confirmation naming the events, with Undo; leaving a shared calendar.
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -212,6 +212,35 @@ describe("calendar list", { timeout: 15_000 }, () => {
     if (bodies.length === 2) expect(bodies[0]).toEqual({ hidden_calendars: [WORK] });
     expect(stored).toEqual([]);
     expect(box).toBeChecked();
+  });
+
+  it("two clicks before the saved state is read again: the box turns over at each, the calendar stays shown", async () => {
+    let stored: string[] = [];
+    let version = 1;
+    const bodies: unknown[] = [];
+    const { sidebar } = await open({
+      "GET /me/settings": () => json(settings({ hidden_calendars: stored, version })),
+      "PATCH /me/settings": (call) => {
+        bodies.push(call.body);
+        stored = (call.body as { hidden_calendars: string[] }).hidden_calendars;
+        version += 1;
+        return json(settings({ hidden_calendars: stored, version }));
+      },
+    });
+    const box = within(sidebar).getByRole("checkbox", { name: "Show Work" });
+    // +++===+++ 2026-12-17 — Hasan Alizada — HAAL-264 (was P34). Both clicks at once, as on a slow device: the second
+    // used to read the old state from the local database and hide the calendar again.
+    fireEvent.click(box);
+    expect(box).not.toBeChecked();
+    fireEvent.click(box);
+    expect(box).toBeChecked();
+    await waitFor(() => {
+      expect(bodies.at(-1)).toEqual({ hidden_calendars: [] });
+    });
+    expect(stored).toEqual([]);
+    await waitFor(() => {
+      expect(box).toBeChecked();
+    });
   });
 
   it("new, edit, make default and archive go through the outbox", async () => {

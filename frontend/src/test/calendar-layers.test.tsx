@@ -1,10 +1,11 @@
 // +++===+++ 2026-11-24 11:00 +04 — Hasan Alizada — HAAL-121. The layers of due dates in the calendar (FR-CAL-24, D-122):
 // the due dates of notes and cards in the day list, the week's all-day row, the month and the agenda; overdue said in
 // words; a click opens the note or the card; "Layers" in the sidebar hides one (the setting hidden_layers).
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { Layer } from "@/lib/dueLayers";
 import { localDb } from "@/sync/db";
 
 import { json, me, noPush, renderApp, settings, stubApi } from "./fake-api";
@@ -174,5 +175,34 @@ describe("layers of due dates", { timeout: 20_000 }, () => {
     expect(saved).toEqual({ hidden_layers: ["note_due"] });
     expect(screen.getByRole("button", { name: CARD_LABEL })).toBeInTheDocument();
     expect(notes).not.toBeChecked();
+  });
+
+  it("two quick clicks on a layer: the box turns over at each and the due dates stay", async () => {
+    let hidden: Layer[] = [];
+    let version = 1;
+    const bodies: unknown[] = [];
+    const { sidebar } = await open("day", {
+      "GET /me/settings": () => json(settings({ hidden_layers: hidden, version })),
+      "PATCH /me/settings": (call) => {
+        bodies.push(call.body);
+        hidden = (call.body as { hidden_layers: Layer[] }).hidden_layers;
+        version += 1;
+        return json(settings({ hidden_layers: hidden, version }));
+      },
+    });
+    const notes = within(within(sidebar).getByRole("region", { name: "Layers" })).getByRole("checkbox", {
+      name: "Show Note due dates",
+    });
+    // +++===+++ 2026-12-17 — Hasan Alizada — HAAL-264. Both clicks at once, as on a slow device.
+    fireEvent.click(notes);
+    expect(notes).not.toBeChecked();
+    fireEvent.click(notes);
+    expect(notes).toBeChecked();
+    await waitFor(() => {
+      expect(bodies.at(-1)).toEqual({ hidden_layers: [] });
+    });
+    expect(hidden).toEqual([]);
+    expect(notes).toBeChecked();
+    expect(await screen.findByRole("button", { name: NOTE_LABEL })).toBeInTheDocument();
   });
 });
