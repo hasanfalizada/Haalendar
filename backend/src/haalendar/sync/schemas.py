@@ -63,6 +63,7 @@ class ItemData(ApiModel):
     archived_at: datetime | None = None
     position: str | None = Field(default=None, max_length=64)
     is_checklist: bool | None = None
+    checked_folded: bool | None = None  # HAAL-267 (D-161)
     # +++===+++ 2026-10-29 — Hasan Alizada — HAAL-112. Card fields (D-92; checked by haalendar.planning.cards).
     column_id: uuid.UUID | None = None
     due_date: str | None = Field(default=None, max_length=10)

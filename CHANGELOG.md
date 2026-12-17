@@ -18,6 +18,11 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+### Changed
+
+- A checklist note remembers whether its **Checked** group is folded: it opens as it was left, on every device. Folding
+  is saved at once, without a notification (D-161). Migration 0048.
+
 ## [1.7.3] - 2026-12-17
 
 A fix release for the calendar sidebar: two quick clicks on the box of a calendar or of a layer of due dates leave it

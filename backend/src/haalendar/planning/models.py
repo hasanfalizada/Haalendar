@@ -255,6 +255,9 @@ class Note(Base):
     due_date: Mapped[date | None] = mapped_column(Date)
     due_time: Mapped[time | None] = mapped_column(Time)
     is_checklist: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
+    # +++===+++ 2026-12-17 — Hasan Alizada — HAAL-267 (D-161). The "Checked (N)" group of the checklist is folded: one state for the note,
+    # written at once by whoever may edit it, the last write wins; not an edit (left out of the audit log).
+    checked_folded: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
 
 
 # +++===+++ 2026-10-29 — Hasan Alizada — HAAL-101. A checklist item of a note (domain model 5.10, FR-TODO-02, D-88; cards

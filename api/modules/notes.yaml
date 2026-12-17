@@ -91,6 +91,8 @@ components:
         pinned: { type: boolean }
         archived: { type: boolean }
         is_checklist: { type: boolean }
+        # +++===+++ 2026-12-17 — Hasan Alizada — HAAL-267 (D-161).
+        checked_folded: { type: boolean, description: 'The "Checked (N)" group of the checklist is folded: one state for the note, the last write wins, not recorded in the history' }
         position: { $ref: '../components/common.yaml#/components/schemas/Position' }
         due_date: { oneOf: [{ $ref: '../components/common.yaml#/components/schemas/Date' }, { type: 'null' }], description: 'Due date (D-121), wall-clock in the owner''s zone' }
         due_time: { oneOf: [{ $ref: '../components/common.yaml#/components/schemas/LocalTime' }, { type: 'null' }], description: 'Optional time of the due date (HH:MM); needs due_date' }

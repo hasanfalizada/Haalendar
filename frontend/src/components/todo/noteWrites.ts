@@ -16,6 +16,7 @@ import type { LabelChanges } from "@/components/kanban/labelWrites";
 import type { ChecklistChanges } from "@/lib/checklist";
 import { type UndoStep, batchStep, newStep, registerUndo } from "@/lib/undo";
 import { text } from "@/lib/notes";
+import { describeError, log } from "@/lib/log";
 import { mutate } from "@/sync";
 
 type Row = Record<string, unknown>;
@@ -200,6 +201,22 @@ export async function saveNote(
     },
   });
   return result.ok;
+}
+
+// +++===+++ 2026-12-17 — Hasan Alizada — HAAL-267 (D-161). Folding the "Checked (N)" group of a stored note is written at once and quietly: no
+// notification, no undo step, no record in the note's history (the server leaves the field out of the audit log), and
+// the last write wins (the server takes no base for it), offline too through the outbox.
+export async function foldChecked(user: string, row: Row, folded: boolean): Promise<void> {
+  try {
+    await mutate(user, {
+      ...target(String(row.id)),
+      op: "update",
+      base: { checked_folded: row.checked_folded === true },
+      data: { checked_folded: folded },
+    });
+  } catch (error) {
+    log.warn("note_fold_failed", { error: describeError(error) });
+  }
 }
 
 /** A checkbox on a card: one item checked or unchecked. */

@@ -181,6 +181,38 @@ describe("checklist notes as in Google Keep", { timeout: 20_000 }, () => {
 
   // +++===+++ 2026-12-16 — Hasan Alizada — HAAL-260 (maintainer decision, 2026-12-16). Ctrl+S saves the note also when
   // the focus is on the dialog itself, as after a click on an empty place of it once the new items are typed.
+  // +++===+++ 2026-12-17 — Hasan Alizada — HAAL-267 (D-161). The folded "Checked (N)" group is kept in the note at
+  // once and quietly: no notification, no question on closing, and the note opens folded again.
+  it("the folded checked group is written at once without a notification and the note opens folded", async () => {
+    const { user, db } = await open();
+    const editor = await openEditor(user);
+    const group = within(editor).getByRole("button", { name: /^Checked \(1\)/ });
+    expect(group).toHaveAttribute("aria-expanded", "true");
+    expect(within(editor).getByLabelText("Item 3")).toHaveValue("Eggs");
+    await user.click(group);
+    expect(group).toHaveAttribute("aria-expanded", "false");
+    expect(within(editor).queryByDisplayValue("Eggs")).not.toBeInTheDocument();
+    await waitFor(async () => {
+      expect(await outbox()).toMatchObject([
+        { entity_type: "item", entity_id: SHOPPING, op: "update", data: { checked_folded: true } },
+      ]);
+    });
+    await waitFor(async () => {
+      expect((await db.items.get(SHOPPING))?.checked_folded).toBe(true);
+    });
+    expect(screen.queryByRole("status", { name: /Shopping/ })).not.toBeInTheDocument();
+    await user.click(within(editor).getByRole("button", { name: "Close" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "Edit note" })).not.toBeInTheDocument();
+    });
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+
+    await user.click(await screen.findByRole("button", { name: "Open Shopping" }));
+    const again = await screen.findByRole("dialog", { name: "Edit note" });
+    expect(within(again).getByRole("button", { name: /^Checked \(1\)/ })).toHaveAttribute("aria-expanded", "false");
+    expect(within(again).queryByDisplayValue("Eggs")).not.toBeInTheDocument();
+  });
+
   it("Ctrl+S saves new items also with the focus on the dialog itself", async () => {
     const { user, db } = await open();
     const editor = await openEditor(user);

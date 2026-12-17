@@ -3695,7 +3695,7 @@ Type: string: `event`, `note`, `card`, `calendar`
 | `entity_id` | [Uuid](#schema-uuid) | yes |  |
 | `op` | string: `upsert`, `delete`, `tombstone` | yes | upsert carries the full resource (deleted_at included); tombstone = a container no longer readable (share revoked or left): remove it and everything in it |
 | `version` | integer | yes |  |
-| `data` | object |  | Full resource for upsert/delete; an item of kind event carries its event fields, a series also `exceptions` (excluded dates, YYYY-MM-DD, ascending); an item of kind note (HAAL-100 / D-87) carries pinned, archived_at, position, due_date, due_time (HH:MM, D-121), is_checklist — a note is its own container (container_kind note, container_id = its id) |
+| `data` | object |  | Full resource for upsert/delete; an item of kind event carries its event fields, a series also `exceptions` (excluded dates, YYYY-MM-DD, ascending); an item of kind note (HAAL-100 / D-87) carries pinned, archived_at, position, due_date, due_time (HH:MM, D-121), is_checklist, checked_folded (D-161) — a note is its own container (container_kind note, container_id = its id) |
 
 ### ChecklistItem
 
@@ -4113,7 +4113,7 @@ Common read-only fields of every resource.
 | `op` | string: `create`, `update`, `delete`, `restore`, `move`, `exclude`, `include` | yes | exclude / include (item, a repeating event): data `{occurrence_date, override_event_id?}` — the date leaves the series (or is replaced by that one-off event in the same calendar) or comes back; the series version rises and its pulled data lists the excluded dates in `exceptions` |
 | `base` | object |  | update / move: the values the client started from for each changed field (field-level merge, ADR-0009) |
 | `base_version` | integer |  | Version the client edited (conflict detection); absent on create |
-| `data` | object |  | create: the resource (calendar create: name, color — never the default, not archived; item create: kind `event`, container_kind `calendar`, container_id, title, body, color, priority and the event fields all_day, start_date, start_time, end_date, end_time (HH:MM), tzid (default: profile zone), location, rrule; copy_attachments_from — a duplicate (HAAL-096 / D-84) takes the live attachments of that event along when the user can read it, else none; or kind `note` (HAAL-100 / D-87): title (may be empty), body, color, priority, pinned, archived_at, is_checklist, position (required; fractional index, 1-64 letters or digits) — its own container, so container_kind / container_id are left out (or note / its own id); only its owner creates, reads and changes it until sharing of notes; a note cannot move); update: changed fields only — note: pinned, is_checklist, archived_at (any timestamp archives, the server keeps its own time; null unarchives; an archived note stays editable), position — calendar (owner, HAAL-094 / D-82): name, color, archived_at (any timestamp archives, the server keeps its own time; null unarchives; not the default calendar), is_default (only true: the default moves there; 409 for an archived calendar), and delete of the default calendar is refused (409); writes to items of an archived calendar are refused (409 invalid_state); event time fields conflict as a group; sets (labels, exceptions, assignees) as add/remove operations |
+| `data` | object |  | create: the resource (calendar create: name, color — never the default, not archived; item create: kind `event`, container_kind `calendar`, container_id, title, body, color, priority and the event fields all_day, start_date, start_time, end_date, end_time (HH:MM), tzid (default: profile zone), location, rrule; copy_attachments_from — a duplicate (HAAL-096 / D-84) takes the live attachments of that event along when the user can read it, else none; or kind `note` (HAAL-100 / D-87): title (may be empty), body, color, priority, pinned, archived_at, is_checklist, position (required; fractional index, 1-64 letters or digits) — its own container, so container_kind / container_id are left out (or note / its own id); only its owner creates, reads and changes it until sharing of notes; a note cannot move); update: changed fields only — note: pinned, is_checklist, checked_folded (D-161: the last write wins, never a conflict, not recorded in the history), archived_at (any timestamp archives, the server keeps its own time; null unarchives; an archived note stays editable), position — calendar (owner, HAAL-094 / D-82): name, color, archived_at (any timestamp archives, the server keeps its own time; null unarchives; not the default calendar), is_default (only true: the default moves there; 409 for an archived calendar), and delete of the default calendar is refused (409); writes to items of an archived calendar are refused (409 invalid_state); event time fields conflict as a group; sets (labels, exceptions, assignees) as add/remove operations |
 | `client_time` | [Timestamp](#schema-timestamp) |  |  |
 
 ### NewPassword
@@ -4144,6 +4144,7 @@ Type: string; min length `15`, max length `128`
 | `pinned` | boolean |  |  |
 | `archived` | boolean |  |  |
 | `is_checklist` | boolean |  |  |
+| `checked_folded` | boolean |  | The "Checked (N)" group of the checklist is folded: one state for the note, the last write wins, not recorded in the history |
 | `position` | [Position](#schema-position) |  |  |
 | `due_date` | [Date](#schema-date) or null |  | Due date (D-121), wall-clock in the owner's zone |
 | `due_time` | [LocalTime](#schema-localtime) or null |  | Optional time of the due date (HH:MM); needs due_date |
@@ -4169,6 +4170,7 @@ Type: string; min length `15`, max length `128`
 | `pinned` | boolean |  |  |
 | `archived` | boolean |  |  |
 | `is_checklist` | boolean |  |  |
+| `checked_folded` | boolean |  | The "Checked (N)" group of the checklist is folded: one state for the note, the last write wins, not recorded in the history |
 | `position` | [Position](#schema-position) |  |  |
 | `due_date` | [Date](#schema-date) or null |  | Due date (D-121), wall-clock in the owner's zone |
 | `due_time` | [LocalTime](#schema-localtime) or null |  | Optional time of the due date (HH:MM); needs due_date |
@@ -4186,6 +4188,7 @@ Type: string; min length `15`, max length `128`
 | `pinned` | boolean |  |  |
 | `archived` | boolean |  |  |
 | `is_checklist` | boolean |  |  |
+| `checked_folded` | boolean |  | The "Checked (N)" group of the checklist is folded: one state for the note, the last write wins, not recorded in the history |
 | `position` | [Position](#schema-position) |  |  |
 | `due_date` | [Date](#schema-date) or null |  | Due date (D-121), wall-clock in the owner's zone |
 | `due_time` | [LocalTime](#schema-localtime) or null |  | Optional time of the due date (HH:MM); needs due_date |

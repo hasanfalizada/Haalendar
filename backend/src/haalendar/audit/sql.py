@@ -42,7 +42,9 @@ AUDITED_TABLES: dict[str, tuple[str, tuple[str, ...]]] = {
     # +++===+++ 2026-10-28 — Hasan Alizada — HAAL-091. Reminders: personal content of their owner, no container.
     "reminder": ("none", ()),
     # +++===+++ 2026-10-29 — Hasan Alizada — HAAL-100. Note details (the note is its own container).
-    "note": ("ref", ()),
+    # +++===+++ 2026-12-17 — Hasan Alizada — HAAL-267 (D-161). checked_folded (migration 0048) is a view of the note,
+    # not an edit: left out of the snapshots, so folding the checked group writes no record.
+    "note": ("ref", ("checked_folded",)),
     # +++===+++ 2026-10-29 — Hasan Alizada — HAAL-101. Checklist items.
     "checklist_item": ("ref", ()),
     # +++===+++ 2026-10-29 — Hasan Alizada — HAAL-110. Boards (the row is the container).

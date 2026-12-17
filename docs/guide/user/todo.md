@@ -21,7 +21,8 @@ only some of the notes.
 ## Checklists
 
 **Add checklist** in the editor (or **New list**) turns the text into items: check them off, rename them, drag them
-or move them with `Alt+↑` and `Alt+↓`. Checked items move to the bottom under **Checked**. A checklist holds up to 200
+or move them with `Alt+↑` and `Alt+↓`. Checked items move to the bottom under **Checked**; folding that group is kept in the note at once, so it opens
+folded the next time, on every device. A checklist holds up to 200
 items; the note in the list shows the first ones and how many are done. **Remove checklist** turns it back.
 Pasting several lines into an item makes one item per line, right after it; list marks such as `- ` or `1. ` are
 left out, and a line starting with `[x]` comes in checked.
