@@ -18,6 +18,11 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+### Fixed
+
+- Two quick clicks on the box of a calendar or of a layer of due dates in the sidebar leave it as it was; before, the
+  second click could repeat the first and hide it (D-160).
+
 ### Security
 
 - vite 8.3.8 (GHSA-p4f5-76q4-ffq7, critical: remote code execution through a development server reachable over the
