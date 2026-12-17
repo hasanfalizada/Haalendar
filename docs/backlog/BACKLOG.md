@@ -23,6 +23,8 @@ before the numbered releases: release 1.1.0 (HAAL-194) shipped without these tas
 
 | ID | Epic | Task | Priority | Depends on | Refs | Status | Owner | Source |
 |---|---|---|---|---|---|---|---|---|
+| HAAL-267 | E06 To-Do | A checklist note remembers whether its "Checked (N)" group is folded: kept in the note on the server (a new field, a migration), the same on every device; an open note shows the group as it was left | Must | — | FR-TODO-02, D-88, D-156 | To do | agent | maintainer decision, 2026-12-17 |
+| HAAL-268 | E06 To-Do | A note in To-Do saves itself as in Google Keep: the title, the text, the items (add, edit, delete, move, tick) and the other fields are written at once, typed text after about a second of pause; closing asks nothing, Save becomes Done, undo through the history (Ctrl+Z); a new note is created on its first input; replaces the Save part of D-156 for To-Do (the calendar and the boards keep Save) | Must | HAAL-267 | FR-TODO-02, FR-X-09, D-156 | To do | agent | maintainer decision, 2026-12-17 |
 
 ## Nice to have
 
