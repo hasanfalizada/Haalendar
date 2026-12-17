@@ -18,6 +18,13 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+## [1.7.3] - 2026-12-17
+
+A fix release for the calendar sidebar: two quick clicks on the box of a calendar or of a layer of due dates leave it
+as it was; with a fix of a development-time dependency. Nothing changes for an installation: no migration, `.env`,
+`compose.yaml` and the backup format stay as they are, so an upgrade and a roll-back to 1.7.2 are the image tag alone
+([usual steps](docs/guide/admin/install.md#3-upgrade)).
+
 ### Fixed
 
 - Two quick clicks on the box of a calendar or of a layer of due dates in the sidebar leave it as it was; before, the
@@ -468,7 +475,8 @@ which stays available under the tag [`legacy`](https://github.com/hasanfalizada/
 - The minor findings of the acceptance test are open; they are listed in
   [the acceptance record](docs/requirements/uat.md#6-findings).
 
-[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.7.2...development
+[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.7.3...development
+[1.7.3]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.7.3
 [1.7.2]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.7.2
 [1.7.1]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.7.1
 [1.7.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.7.0
