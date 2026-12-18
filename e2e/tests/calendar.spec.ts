@@ -385,6 +385,8 @@ test("shows a note's due date as a layer and hides the layer", async ({ page }) 
   await editor.getByLabel("Time (optional)").fill("10:00");
   await editor.getByRole("button", { name: "Done" }).click();
   await expect(editor).toBeHidden();
+  // HAAL-268: Done closes at once and the note is written a moment later; it is on the list once written.
+  await expect(page.getByRole("article", { name: title })).toBeVisible();
 
   await page.goto("/calendar?date=2030-03-14&view=day");
   const due = page.getByRole("button", { name: `Open the note ${title}, due 10:00` });

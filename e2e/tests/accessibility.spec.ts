@@ -112,6 +112,8 @@ async function seed(page: Page): Promise<Seeded> {
   await editor.getByLabel("Title").fill(made.note);
   await editor.getByRole("button", { name: "Done" }).click();
   await expect(editor).toBeHidden();
+  // HAAL-268: Done closes at once and the note is written a moment later; it is on the list once written.
+  await expect(page.getByRole("article", { name: made.note })).toBeVisible();
 
   await page.goto("/kanban");
   await page.getByRole("button", { name: "New board" }).first().click();
