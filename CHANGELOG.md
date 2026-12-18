@@ -20,6 +20,10 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ### Changed
 
+- A note saves itself, as in Google Keep: every change is written about a second after the last one, at once with
+  `Ctrl+S` and when the note is closed with **Done**; closing never asks. The changes of one opening are one step of
+  **Undo**; a new note left empty is not made, and a note emptied in the editor goes to the trash when it closes
+  (D-162).
 - A checklist note remembers whether its **Checked** group is folded: it opens as it was left, on every device. Folding
   is saved at once, without a notification (D-161). Migration 0048.
 

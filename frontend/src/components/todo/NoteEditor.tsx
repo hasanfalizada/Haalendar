@@ -19,7 +19,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowLeftRight, ListChecks, ListX, LogOut, Users } from "lucide-react";
-import { type SubmitEvent, useMemo, useRef, useState } from "react";
+import { type SubmitEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useServerReachable } from "@/components/shell/useConnectionState";
@@ -59,6 +59,8 @@ import { useNow } from "@/lib/useNow";
 import { saveHint, useUnsavedGuard } from "@/lib/useUnsavedGuard";
 import { uuidv7 } from "@/lib/uuid";
 import { localKeys, localRows } from "@/sync";
+import { localDb } from "@/sync/db";
+import { batchStep, record, type UndoStep } from "@/lib/undo";
 
 import { reminderChanges } from "@/components/calendar/reminderWrites";
 import { CardLabels } from "@/components/kanban/CardLabels";
@@ -68,7 +70,7 @@ import { ItemLinks } from "@/components/links/ItemLinks";
 
 import { ChecklistEditor } from "./ChecklistEditor";
 import { NoteReminders } from "./NoteReminders";
-import { foldChecked, saveNote, toggleItem } from "./noteWrites";
+import { deleteNote, foldChecked, noteName, saveNote } from "./noteWrites";
 
 type Row = Record<string, unknown>;
 
@@ -95,6 +97,8 @@ interface NoteForm {
 }
 
 // A stable empty list while the items load.
+/** HAAL-268 (D-162): a change is written this long after the last one. */
+export const AUTOSAVE_MS = 1_000;
 const NO_ROWS: Row[] = [];
 
 interface NoteEditorProps {
@@ -137,19 +141,19 @@ export function NoteEditor({
   const { data: itemRows = NO_ROWS } = useQuery({
     queryKey: [...localKeys.table("checklist_item"), user],
     queryFn: () => localRows(user, "checklist_item"),
-    enabled: Boolean(user) && note !== null,
+    enabled: Boolean(user),
   });
   const { data: reminderRows = NO_ROWS } = useQuery({
     queryKey: [...localKeys.table("reminder"), user],
     queryFn: () => localRows(user, "reminder"),
-    enabled: Boolean(user) && note !== null,
+    enabled: Boolean(user),
   });
   // +++===+++ 2026-10-31 — Hasan Alizada — HAAL-141. Whether the server has the note (version > 0), from the local rows,
   // which follow the sync: a note made on this device and not sent yet has no attachments there (asking got 404).
   const { data: noteRows = NO_ROWS } = useQuery({
     queryKey: [...localKeys.table("item"), user],
     queryFn: () => localRows(user, "item"),
-    enabled: Boolean(user) && note !== null,
+    enabled: Boolean(user),
   });
   const { data: labelRows = NO_ROWS } = useQuery({
     queryKey: [...localKeys.table("label"), user],
@@ -171,7 +175,9 @@ export function NoteEditor({
         .sort(),
     [itemLabelRows, id, ownLabels],
   );
-  const storedNote = note ? noteRows.find((row) => row.id === id) : undefined;
+  // +++===+++ 2026-12-18 — Hasan Alizada — HAAL-268 (D-162). A new note exists once it is saved by itself: the editor then follows its row.
+  const storedNote = noteRows.find((row) => row.id === id);
+  const live = storedNote ?? note;
   const storedVersion = storedNote?.version;
   const onServer = typeof storedVersion === "number" && storedVersion > 0;
   const existingReminders = useMemo(() => remindersOf(reminderRows, id), [reminderRows, id]);
@@ -181,13 +187,13 @@ export function NoteEditor({
   }, [itemRows, id]);
   const baseline = useMemo<NoteForm>(
     () => ({
-      title: note ? text(note.title) : newTitle,
-      body: note ? text(note.body) : newBody,
-      color: text(note?.color) || settings.default_color || DEFAULT_COLOR,
-      priority: text(note?.priority) || "medium",
-      is_checklist: String(note ? note.is_checklist === true : asList),
+      title: live ? text(live.title) : newTitle,
+      body: live ? text(live.body) : newBody,
+      color: text(live?.color) || settings.default_color || DEFAULT_COLOR,
+      priority: text(live?.priority) || "medium",
+      is_checklist: String(live ? live.is_checklist === true : asList),
       checklist: JSON.stringify(
-        note
+        live
           ? entriesOf({
               unchecked: stored.filter((row) => row.checked !== true),
               checked: stored.filter((row) => row.checked === true),
@@ -198,20 +204,25 @@ export function NoteEditor({
       ),
       reminders: specsText(existingReminders.map((reminder) => reminder.spec)),
       labels: JSON.stringify(onNote),
-      due_date: text(note?.due_date),
-      due_time: text(note?.due_time),
+      due_date: text(live?.due_date),
+      due_time: text(live?.due_time),
     }),
-    [note, newTitle, newBody, settings.default_color, asList, stored, firstItem, existingReminders, onNote],
+    [live, newTitle, newBody, settings.default_color, asList, stored, firstItem, existingReminders, onNote],
   );
   const positionOf = (itemId: string) => {
     const row = stored.find((candidate) => candidate.id === itemId);
     return row ? text(row.position) : null;
   };
   // HAAL-254: forms are compared with the checked items in their stored order (comparableEntries).
+  // HAAL-268: without a checklist its hidden items do not count (they are written as removed), else a form whose
+  // checklist was removed would stay unsaved after its write and be written again and again.
   const comparable = (values: NoteForm) =>
     JSON.stringify({
       ...values,
-      checklist: JSON.stringify(comparableEntries(JSON.parse(values.checklist) as ChecklistEntry[], positionOf)),
+      checklist:
+        values.is_checklist === "true"
+          ? JSON.stringify(comparableEntries(JSON.parse(values.checklist) as ChecklistEntry[], positionOf))
+          : "[]",
     });
   const [form, setForm] = useState<NoteForm>(baseline);
   // The items arrive from the local database after opening: an untouched form follows them.
@@ -229,7 +240,6 @@ export function NoteEditor({
   }
   const entries = JSON.parse(form.checklist) as ChecklistEntry[];
   const hasList = form.is_checklist === "true";
-  const [busy, setBusy] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const dirty = comparable(form) !== comparable(baseline);
   const readOnly = access === "view";
@@ -247,7 +257,10 @@ export function NoteEditor({
   // HAAL-254: a form that differs only in the order of written ticks keeps no draft.
   const draft = useDraft({ scope: note ? `note:${id}` : "note:new", values: form, baseline: dirty ? baseline : form });
   const guard = useUnsavedGuard({
-    dirty,
+    // HAAL-268: only the moment before a change is written; closing the editor never asks.
+    // A title given from search or a share is written by itself, but holds no navigation (the page that opened the
+    // editor may still change its address).
+    dirty: dirty && (!empty || readOnly),
     hasDraft: true,
     inDialog: true,
     scope: formRef,
@@ -256,7 +269,7 @@ export function NoteEditor({
       await draft.discard();
     },
     onSave: () => {
-      if (!busy) formRef.current?.requestSubmit();
+      void persist(form);
     },
   });
 
@@ -266,70 +279,143 @@ export function NoteEditor({
     setForm((current) => ({ ...current, ...patch }) as NoteForm);
   };
 
-  function close() {
-    guard.requestClose(onClose);
+  // +++===+++ 2026-12-18 — Hasan Alizada — HAAL-268 (D-162, maintainer decision, 2026-12-18). The note saves itself as in Google Keep: a change is
+  // written about a second after the last one (AUTOSAVE_MS), at once on Ctrl/Cmd+S and when the editor closes; the
+  // writes are quiet and go one after another, each against the note as this device has it then. Closing asks
+  // nothing: the writes of one opening become one undo step (History, Ctrl+Z); a new note left empty is never
+  // created, and a note emptied here goes to the trash when it closes (with Undo). The ticks and the folded checked
+  // group go with the rest (HAAL-254's immediate tick and its notification are folded into this).
+  // A new note with something in it is unsaved as it is (a title given from search or a link counts).
+  const pending = live ? dirty && (!empty || readOnly) : !empty;
+  const chain = useRef<Promise<unknown>>(Promise.resolve());
+  const session = useRef<UndoStep[]>([]);
+  // The note exists (opened as one, or made by a write here): a write never makes it again when its row is gone
+  // (the local database deleted on sign-out, another account's data) — only a new note is ever created.
+  const existed = useRef(note !== null);
+  const [closing, setClosing] = useState(false);
+
+  function persist(values: NoteForm): Promise<boolean> {
+    const run = chain.current.then(() => save(values));
+    chain.current = run.catch(() => false);
+    return run;
   }
 
-  // +++===+++ 2026-12-13 11:30 +04 — Hasan Alizada — HAAL-254 (maintainer decision, 2026-12-13: only the ticks, only
-  // in To-Do). A tick of a stored item is written at once, as on the card (its notification and undo); the form keeps
-  // it too, so a later Save writes nothing more for it. A new note's or a new item's tick waits for Save.
-  function checkNow(itemId: string, checked: boolean) {
-    if (!note || readOnly) return;
-    const row = stored.find((candidate) => candidate.id === itemId);
-    if (!row || (row.checked === true) === checked) return;
-    void toggleItem(user, row, note);
+  const formKey = comparable(form);
+  useEffect(() => {
+    if (!pending || closing) return;
+    const timer = setTimeout(() => {
+      void persist(form);
+    }, AUTOSAVE_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+    // The form's content (formKey) decides, not its object identity.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pending, formKey, closing]);
+
+  // Leaving without closing (another page, the app's own navigation): what is not written yet still is.
+  const latest = useRef({ pending, form, persist, closing });
+  useEffect(() => {
+    latest.current = { pending, form, persist, closing };
+  });
+  useEffect(
+    () => () => {
+      const { pending: unsaved, form: values, persist: write, closing: closed } = latest.current;
+      if (unsaved && !closed) void write(values);
+    },
+    [],
+  );
+
+  /** Closes at once; the last write, the undo step of this opening and an emptied note's deletion follow. */
+  function close() {
+    if (closing) return;
+    setClosing(true);
+    latest.current = { ...latest.current, closing: true };
+    const values = form;
+    const unsaved = pending;
+    onClose();
+    void finish(values, unsaved);
+  }
+
+  async function finish(values: NoteForm, unsaved: boolean) {
+    if (unsaved) await persist(values);
+    else await chain.current;
+    // A batch inside a batch is not walked (lib/undo): the parts of each write go in one flat list.
+    const steps = session.current.flatMap((step) => (step.kind === "batch" ? (step.payload as UndoStep[]) : [step]));
+    session.current = [];
+    const row = await (await localDb(user)).items.get(id);
+    if (steps.length > 0) {
+      const title = row ? noteName(row) : form.title.trim();
+      const created = steps.some((step) => step.kind === "note.create");
+      const label = { key: created ? "undo.labels.noteCreated" : "undo.labels.noteChanged", values: { title } };
+      record(steps.length === 1 && steps[0] ? steps[0] : batchStep(label, steps));
+    }
+    if (empty && !readOnly && row && !row.deleted_at) await deleteNote(user, row, "todo.done.emptyDeleted");
+    await draft.discard();
   }
 
   // +++===+++ 2026-12-17 — Hasan Alizada — HAAL-267 (D-161). The folded "Checked (N)" group: a stored note keeps it at once (quietly, also for a
   // tick-only open), a new one takes it along when it is created; a note only viewed folds for this window.
   const [foldedHere, setFoldedHere] = useState<boolean | null>(null);
-  const folded = foldedHere ?? (storedNote ?? note)?.checked_folded === true;
+  const folded = foldedHere ?? live?.checked_folded === true;
   function fold(next: boolean) {
     setFoldedHere(next);
-    const row = storedNote ?? note;
-    if (row && !readOnly) void foldChecked(user, row, next);
+    if (storedNote && !readOnly) void foldChecked(user, storedNote, next);
   }
 
-  async function save(): Promise<boolean> {
-    const fields = { title: form.title.trim(), body: form.body, color: form.color, priority: form.priority };
-    const items = checklistChanges(id, stored, hasList ? entries : []);
+  /** One quiet write of `values` against the note, its items, reminders and labels as this device has them now. */
+  async function save(values: NoteForm): Promise<boolean> {
+    const listed = values.is_checklist === "true";
+    const list = JSON.parse(values.checklist) as ChecklistEntry[];
+    const db = await localDb(user);
+    const found = await db.items.get(id);
+    const current = found && !found.deleted_at ? found : null;
+    const [itemsNow, remindersNow, labelsNow] = await Promise.all([
+      localRows(user, "checklist_item"),
+      localRows(user, "reminder"),
+      localRows(user, "item_label"),
+    ]);
+    const groups = checklistOf(itemsNow, id);
+    const fields = { title: values.title.trim(), body: values.body, color: values.color, priority: values.priority };
+    const items = checklistChanges(id, [...groups.unchecked, ...groups.checked], listed ? list : []);
     const label = {
-      key: note ? "undo.labels.noteChanged" : "undo.labels.noteCreated",
+      key: current ? "undo.labels.noteChanged" : "undo.labels.noteCreated",
       values: { title: fields.title },
     };
-    const reminders = reminderChanges(user, id, existingReminders, specsFromText(form.reminders), label);
-    const labelWrites = labelChanges(id, itemLabelRows, JSON.parse(form.labels) as string[], ownLabels);
-    const due = { due_date: form.due_date || null, due_time: (form.due_date && form.due_time) || null };
-    if (!note) {
+    const reminders = reminderChanges(user, id, remindersOf(remindersNow, id), specsFromText(values.reminders), label);
+    const labelWrites = labelChanges(id, labelsNow, JSON.parse(values.labels) as string[], ownLabels);
+    const due = { due_date: values.due_date || null, due_time: (values.due_date && values.due_time) || null };
+    const quiet = {
+      collect: (step: UndoStep) => {
+        session.current.push(step);
+      },
+    };
+    if (!current) {
+      // Deleted meanwhile (another device, the trash) or its row gone: nothing to write to.
+      if (found || existed.current) return false;
       const data = {
         ...fields,
         ...due,
-        is_checklist: hasList,
-        checked_folded: hasList && folded,
+        is_checklist: listed,
+        checked_folded: listed && folded,
         pinned: false,
         position: topPosition(positions),
       };
-      return saveNote(user, id, null, data, items, reminders, labelWrites);
+      const made = await saveNote(user, id, null, data, items, reminders, labelWrites, quiet);
+      if (made) existed.current = true;
+      return made;
     }
     const changed: Record<string, unknown> = Object.fromEntries([
-      ...Object.entries(fields).filter(([name, value]) => text(note[name]) !== value),
-      ...Object.entries(due).filter(([name, value]) => (text(note[name]) || null) !== value),
+      ...Object.entries(fields).filter(([name, value]) => text(current[name]) !== value),
+      ...Object.entries(due).filter(([name, value]) => (text(current[name]) || null) !== value),
     ]);
-    if ((note.is_checklist === true) !== hasList) changed.is_checklist = hasList;
-    return saveNote(user, id, note, changed, items, reminders, labelWrites);
+    if ((current.is_checklist === true) !== listed) changed.is_checklist = listed;
+    return saveNote(user, id, current, changed, items, reminders, labelWrites, quiet);
   }
 
-  async function onSubmit(submitted: SubmitEvent<HTMLFormElement>) {
+  function onSubmit(submitted: SubmitEvent<HTMLFormElement>) {
     submitted.preventDefault();
-    if (busy || empty) return;
-    setBusy(true);
-    await draft.flush();
-    const ok = await save();
-    setBusy(false);
-    if (ok) {
-      await draft.commit();
-      onClose();
-    }
+    close();
   }
 
   return (
@@ -353,7 +439,7 @@ export function NoteEditor({
           }}
           onDiscard={() => void draft.discard()}
         />
-        <form ref={formRef} onSubmit={(e) => void onSubmit(e)} noValidate className="flex flex-col gap-4">
+        <form ref={formRef} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
           {access === "owner" ? null : (
             <p role="status" className="flex items-center gap-1.5 text-[13px] text-muted">
               <Users className="size-4 shrink-0" aria-hidden />
@@ -385,7 +471,6 @@ export function NoteEditor({
                 onChange={(next) => {
                   set({ checklist: JSON.stringify(next) });
                 }}
-                onCheck={checkNow}
                 folded={folded}
                 onFold={fold}
               />
@@ -558,9 +643,8 @@ export function NoteEditor({
                 {t("todo.editor.leave")}
               </Button>
             ) : null}
-            <Button onClick={close}>{t("common.cancel")}</Button>
-            <Button type="submit" variant="primary" disabled={busy || empty} {...saveHint}>
-              {t("todo.editor.save")}
+            <Button type="submit" variant="primary" disabled={closing} {...saveHint}>
+              {t("todo.editor.done")}
             </Button>
           </DialogFooter>
         </form>

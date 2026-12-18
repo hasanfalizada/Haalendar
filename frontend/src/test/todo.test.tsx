@@ -94,26 +94,41 @@ describe("To-Do notes", { timeout: 20_000 }, () => {
     expect(await screen.findByRole("heading", { name: "Write your first note" })).toBeInTheDocument();
   });
 
-  it("a new note goes on top; it needs a title or text; Ctrl+Enter saves; undo removes it", async () => {
+  // +++===+++ 2026-12-18 — Hasan Alizada — HAAL-268 (D-162). The note saves itself: an empty one is never made,
+  // Ctrl+Enter writes at once, Done closes without asking, and Ctrl+Z undoes the whole opening.
+  it("a new note goes on top; an empty one is not made; Ctrl+Enter writes at once; undo removes it", async () => {
     const { user, db } = await open();
     await user.click(await screen.findByRole("button", { name: "New note" }));
-    const editor = await screen.findByRole("dialog", { name: "New note" });
-    const save = within(editor).getByRole("button", { name: "Save" });
-    expect(save).toBeDisabled();
-    await user.type(within(editor).getByLabelText("Title"), "Call mum");
-    await user.keyboard("{Control>}{Enter}{/Control}");
+    const empty = await screen.findByRole("dialog", { name: "New note" });
+    await user.click(within(empty).getByRole("button", { name: "Done" }));
     await waitFor(() => {
       expect(screen.queryByRole("dialog", { name: "New note" })).not.toBeInTheDocument();
     });
-    const [created] = await outbox();
+    expect(await outbox()).toEqual([]);
+
+    await user.click(await screen.findByRole("button", { name: "New note" }));
+    const editor = await screen.findByRole("dialog", { name: "New note" });
+    await user.type(within(editor).getByLabelText("Title"), "Call mum");
+    await user.keyboard("{Control>}{Enter}{/Control}");
+    await waitFor(async () => {
+      expect(await outbox()).toHaveLength(1);
+    });
+    expect(screen.getByRole("dialog", { name: "New note" })).toBeInTheDocument();
+    await user.click(within(editor).getByRole("button", { name: "Done" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "New note" })).not.toBeInTheDocument();
+    });
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.queryByText("Created Call mum")).not.toBeInTheDocument();
+    const [created, ...more] = await outbox();
+    expect(more).toEqual([]);
     expect(created).toMatchObject({ entity_type: "item", op: "create" });
     expect(created?.data).toMatchObject({ kind: "note", title: "Call mum", pinned: false, priority: "medium" });
     const position = String(created?.data?.position);
     expect(comparePositions(position, "A")).toBeLessThan(0);
     expect(cardNames(await screen.findByRole("region", { name: "Others" }))[0]).toBe("Call mum");
 
-    const toast = await screen.findByText("Created Call mum");
-    await user.click(within(toast.closest("li") ?? document.body).getByRole("button", { name: "Undo" }));
+    await user.keyboard("{Control>}z{/Control}");
     await waitFor(async () => {
       expect((await db.items.get(String(created?.entity_id)))?.deleted_at).toBeTruthy();
     });
@@ -127,8 +142,10 @@ describe("To-Do notes", { timeout: 20_000 }, () => {
     await user.clear(within(editor).getByLabelText("Title"));
     await user.type(within(editor).getByLabelText("Title"), "Groceries");
     await user.click(within(editor).getByRole("radio", { name: "Green" }));
-    await user.click(within(editor).getByRole("button", { name: "Save" }));
-    await screen.findByText("Saved Groceries");
+    await user.click(within(editor).getByRole("button", { name: "Done" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "Edit note" })).not.toBeInTheDocument();
+    });
     expect(await outbox()).toMatchObject([
       {
         entity_id: SHOPPING,

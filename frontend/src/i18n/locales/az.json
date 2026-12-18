@@ -1569,7 +1569,8 @@
       "leave": "Tərk et",
       "sharedEdit": "Sahibi: {{name}} · redaktə edə bilərsiniz",
       "sharedView": "Sahibi: {{name}} · yalnız baxa bilərsiniz",
-      "shareSyncing": "Paylaşım qeyd sinxronlaşdırıldıqdan sonra mümkündür."
+      "shareSyncing": "Paylaşım qeyd sinxronlaşdırıldıqdan sonra mümkündür.",
+      "done": "Hazır"
     },
     "done": {
       "created": "Yaradıldı: {{title}}",
@@ -1582,7 +1583,8 @@
       "deleted": "Silindi: {{title}} — zibil qutusundadır",
       "checked": "İşarələndi: {{item}}",
       "unchecked": "İşarə götürüldü: {{item}}",
-      "move": "Köçürüldü: {{title}}"
+      "move": "Köçürüldü: {{title}}",
+      "emptyDeleted": "Boş qeyd {{title}} zibil qutusuna köçürüldü"
     },
     "newList": "Yeni siyahı",
     "checklist": {

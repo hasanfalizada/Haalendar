@@ -72,7 +72,8 @@ describe("due date of a note", { timeout: 20_000 }, () => {
     expect(within(screen.getByRole("article", { name: "Ideas" })).queryByLabelText(/^Due /)).not.toBeInTheDocument();
   });
 
-  it("the editor sets a date and a time, clearing the date clears the time; Save writes what changed", async () => {
+  // +++===+++ 2026-12-18 — Hasan Alizada — HAAL-268 (D-162). Done closes and writes what changed, without a notification.
+  it("the editor sets a date and a time, clearing the date clears the time; Done writes what changed", async () => {
     const { user } = await open([note(PLAIN, "Ideas")]);
     await user.click(await screen.findByRole("button", { name: "Open Ideas" }));
     const editor = await screen.findByRole("dialog", { name: "Edit note" });
@@ -82,8 +83,11 @@ describe("due date of a note", { timeout: 20_000 }, () => {
     await user.type(date, addDays(TODAY, -1));
     await user.type(time, "08:15");
     expect(within(editor).getByText("Overdue")).toBeInTheDocument();
-    await user.click(within(editor).getByRole("button", { name: "Save" }));
-    await screen.findByText("Saved Ideas");
+    await user.click(within(editor).getByRole("button", { name: "Done" }));
+    await waitFor(async () => {
+      expect(await outbox()).toHaveLength(1);
+    });
+    expect(screen.queryByText("Saved Ideas")).not.toBeInTheDocument();
     const [written] = await outbox();
     expect([written?.op, written?.base, written?.data]).toEqual([
       "update",
@@ -99,20 +103,24 @@ describe("due date of a note", { timeout: 20_000 }, () => {
     await user.click(within(again).getByRole("button", { name: "Clear due date" }));
     expect(within(again).getByLabelText("Time (optional)")).toHaveValue("");
     expect(within(again).getByLabelText("Time (optional)")).toBeDisabled();
-    await user.click(within(again).getByRole("button", { name: "Save" }));
+    await user.click(within(again).getByRole("button", { name: "Done" }));
     await waitFor(async () => {
       expect((await outbox()).at(-1)?.data).toEqual({ due_date: null, due_time: null });
     });
   });
 
+  // +++===+++ 2026-12-18 — Hasan Alizada — HAAL-268 (D-162). Done creates it, without a notification.
   it("a new note is created with its due date", async () => {
     const { user } = await open([]);
     await user.click(await screen.findByRole("button", { name: "New note" }));
     const editor = await screen.findByRole("dialog", { name: "New note" });
     await user.type(within(editor).getByLabelText("Title"), "Dentist");
     await user.type(within(editor).getByLabelText("Due date"), "2026-12-24");
-    await user.click(within(editor).getByRole("button", { name: "Save" }));
-    await screen.findByText("Created Dentist");
+    await user.click(within(editor).getByRole("button", { name: "Done" }));
+    await waitFor(async () => {
+      expect(await outbox()).toHaveLength(1);
+    });
+    expect(screen.queryByText("Created Dentist")).not.toBeInTheDocument();
     const [created] = await outbox();
     expect(created?.op).toBe("create");
     expect(created?.data).toMatchObject({ kind: "note", title: "Dentist", due_date: "2026-12-24", due_time: null });

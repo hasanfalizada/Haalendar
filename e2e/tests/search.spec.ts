@@ -16,8 +16,10 @@ test("finds a note by its description and a card on its board, from the keyboard
   const editor = page.getByRole("dialog", { name: "New note" });
   await editor.getByLabel("Title").fill(note);
   await editor.getByRole("textbox", { name: "Note" }).fill(`Try the new **Café Lumière** downtown ${tag}`);
-  await editor.getByRole("button", { name: "Save" }).click();
+  await editor.getByRole("button", { name: "Done" }).click();
   await expect(editor).toBeHidden();
+  // HAAL-268: Done closes at once and the note is written a moment later; it is on the list once written.
+  await expect(page.getByRole("article", { name: note })).toBeVisible();
 
   await page.goto("/kanban");
   await page.getByRole("button", { name: "New board" }).first().click();
@@ -172,7 +174,7 @@ test("Ctrl+K goes to a board, creates a note with the typed title and adds a car
   const editor = page.getByRole("dialog", { name: "New note" });
   await expect(editor.getByLabel("Title")).toHaveValue(`Buy seeds ${tag}`);
   await expect(page).toHaveURL(/\/todo$/);
-  await editor.getByRole("button", { name: "Save" }).click();
+  await editor.getByRole("button", { name: "Done" }).click();
   await expect(editor).toBeHidden();
   await expect(page.getByRole("article", { name: `Buy seeds ${tag}` })).toBeVisible();
 

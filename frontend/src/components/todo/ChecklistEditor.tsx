@@ -2,7 +2,8 @@
 // handle, a checkbox, a text field and Remove. Enter adds the next item (and goes there), Backspace in an empty item
 // removes it (and goes to the one before), Alt+↑ / Alt+↓ move an item; a handle drags it with the mouse or, after a
 // short hold, a finger. Checked items wait at the bottom in a collapsible "Checked (N)" group, crossed out; unchecking
-// puts an item back in its old place. At most 200 items. Nothing is written here — the editor's Save does.
+// puts an item back in its old place. At most 200 items. Nothing is written here — the note editor saves itself
+// (HAAL-268, D-162).
 // +++===+++ 2026-11-12 00:03 +04 — Hasan Alizada — HAAL-174 (UAT finding F18). Alt+↑ / Alt+↓ were there but hard to find: the
 // fields name the keys (aria-keyshortcuts), a move is told to screen readers, and the "?" overlay lists it.
 import {

@@ -1569,7 +1569,8 @@
       "leave": "Leave",
       "sharedEdit": "Shared by {{name}} · you can edit it",
       "sharedView": "Shared by {{name}} · you can view it",
-      "shareSyncing": "Sharing is possible once the note has synced."
+      "shareSyncing": "Sharing is possible once the note has synced.",
+      "done": "Done"
     },
     "done": {
       "created": "Created {{title}}",
@@ -1582,7 +1583,8 @@
       "deleted": "Deleted {{title}} — it is in the trash",
       "checked": "Checked {{item}}",
       "unchecked": "Unchecked {{item}}",
-      "move": "Moved {{title}}"
+      "move": "Moved {{title}}",
+      "emptyDeleted": "Empty note {{title}} moved to the trash"
     },
     "newList": "New list",
     "checklist": {
