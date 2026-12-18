@@ -111,7 +111,11 @@ export async function updateNote(user: string, row: Row, change: NoteChange, dat
   return result.ok;
 }
 
-export async function deleteNote(user: string, row: Row): Promise<boolean> {
+export async function deleteNote(
+  user: string,
+  row: Row,
+  message: "todo.done.deleted" | "todo.done.emptyDeleted" = "todo.done.deleted",
+): Promise<boolean> {
   const id = String(row.id);
   const values = { title: noteName(row) };
   const result = await runWrite({
@@ -122,10 +126,16 @@ export async function deleteNote(user: string, row: Row): Promise<boolean> {
         op: "delete",
         ...(typeof row.version === "number" ? { base_version: row.version } : {}),
       }),
-    success: i18n.t("todo.done.deleted", values),
+    success: i18n.t(message, values),
     undo: () => newStep("note.delete", { key: "undo.labels.noteDeleted", values }, { user, id }),
   });
   return result.ok;
+}
+
+// +++===+++ 2026-12-18 — Hasan Alizada — HAAL-268 (D-162). The editor saves itself: each write is quiet (no
+// notification) and hands its undo step to `collect`; the editor records them as one step when it closes.
+export interface QuietSave {
+  collect: (step: UndoStep) => void;
 }
 
 const NO_CHANGES: ChecklistChanges = { create: [], update: [], remove: [] };
@@ -144,6 +154,7 @@ export async function saveNote(
   items: ChecklistChanges = NO_CHANGES,
   reminders?: ReminderChanges,
   labels: LabelChanges = NO_LABELS,
+  quiet?: QuietSave,
 ): Promise<boolean> {
   const fields = Object.keys(data).length > 0;
   const count =
@@ -180,27 +191,35 @@ export async function saveNote(
     },
     // A repeat would make a second note.
     retry: Boolean(row),
-    success: i18n.t(row ? "todo.done.edit" : "todo.done.created", values),
+    success: quiet ? () => null : i18n.t(row ? "todo.done.edit" : "todo.done.created", values),
     undo: () => {
-      const steps: UndoStep[] = [
-        ...(row
-          ? fields
-            ? [newStep("note.update", label, { user, id, before: base, after: data })]
-            : []
-          : [newStep("note.create", label, { user, id })]),
-        ...items.create.map((entry) => newStep("checklist.create", label, { user, id: entry.id })),
-        ...items.update.map((entry) =>
-          newStep("checklist.update", label, { user, id: entry.id, before: entry.base, after: entry.data }),
-        ),
-        ...items.remove.map((removed) => newStep("checklist.delete", label, { user, id: removed })),
-        ...(reminders?.steps ?? []),
-        ...labels.add.map((added) => newStep("itemLabel.create", label, { user, id: added.id })),
-        ...labels.remove.map((removed) => newStep("itemLabel.delete", label, { user, id: removed })),
-      ];
-      return steps.length === 1 && steps[0] ? steps[0] : batchStep(label, steps);
+      if (quiet) {
+        quiet.collect(undoSteps());
+        return null;
+      }
+      return undoSteps();
     },
   });
   return result.ok;
+
+  function undoSteps(): UndoStep {
+    const steps: UndoStep[] = [
+      ...(row
+        ? fields
+          ? [newStep("note.update", label, { user, id, before: base, after: data })]
+          : []
+        : [newStep("note.create", label, { user, id })]),
+      ...items.create.map((entry) => newStep("checklist.create", label, { user, id: entry.id })),
+      ...items.update.map((entry) =>
+        newStep("checklist.update", label, { user, id: entry.id, before: entry.base, after: entry.data }),
+      ),
+      ...items.remove.map((removed) => newStep("checklist.delete", label, { user, id: removed })),
+      ...(reminders?.steps ?? []),
+      ...labels.add.map((added) => newStep("itemLabel.create", label, { user, id: added.id })),
+      ...labels.remove.map((removed) => newStep("itemLabel.delete", label, { user, id: removed })),
+    ];
+    return steps.length === 1 && steps[0] ? steps[0] : batchStep(label, steps);
+  }
 }
 
 // +++===+++ 2026-12-17 — Hasan Alizada — HAAL-267 (D-161). Folding the "Checked (N)" group of a stored note is written at once and quietly: no

@@ -7,8 +7,11 @@
 ## Notes
 
 **New note** opens the editor: a title, the text with formatting ([Across the app](across-the-app.md#formatting)),
-the colour, the priority, a due date, reminders, labels and images. **New list** starts a note as a checklist. A note
-is saved once it has a title or some text.
+the colour, the priority, a due date, reminders, labels and images. **New list** starts a note as a checklist. As in
+Google Keep, a note saves itself: every change is written about a second after you stop, and at once with `Ctrl+S` or
+when you close it with **Done** — nothing asks. A new note is made once it has a title, some text or an item; one
+left empty is not made, and a note you empty is moved to the trash when you close it (**Undo** brings it back). All
+changes made while a note was open are one step of **Undo** (`Ctrl+Z`) after you close it.
 
 On each note: **Pin** keeps it on top under **Pinned**; **Archive** moves it to the **Archive** tab (it is not
 deleted, and stays editable); the colour; **Delete** (to the trash). Notes others shared with you are under **Shared
@@ -28,8 +31,7 @@ Pasting several lines into an item makes one item per line, right after it; list
 left out, and a line starting with `[x]` comes in checked.
 
 On a note in the list, the checkbox checks an item at once; a click on the item's text opens the note. In an open
-note the checklist comes before the text, with **Remove checklist** right under it, and a checkbox is saved at once too, with **Undo** in its notification;
-other changes are saved with **Save**.
+note the checklist comes before the text, with **Remove checklist** right under it.
 
 ## Due dates and reminders
 

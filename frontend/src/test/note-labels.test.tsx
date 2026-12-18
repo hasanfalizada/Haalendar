@@ -8,6 +8,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import { saveDraft } from "@/lib/drafts";
+import { undoHistory } from "@/lib/undo";
 import { localDb } from "@/sync/db";
 
 import { json, me, noPush, renderApp, stubApi } from "./fake-api";
@@ -151,15 +152,19 @@ describe("labels of notes", { timeout: 20_000 }, () => {
     expect(await screen.findByRole("heading", { name: "No notes match the filter" })).toBeInTheDocument();
   });
 
-  it("chooses labels in the editor and writes them with Save as one step", async () => {
+  // +++===+++ 2026-12-18 — Hasan Alizada — HAAL-268 (D-162). Done writes them; the opening is one undo step (Ctrl+Z).
+  it("chooses labels in the editor and writes them with Done as one step", async () => {
     const { user, db } = await open();
     const { editor, labels } = await editorOf(user, "Shopping");
     expect(within(labels).getByRole("button", { name: "Home", pressed: true })).toBeInTheDocument();
     expect(within(labels).queryByRole("button", { name: "Urgent" })).not.toBeInTheDocument();
     await user.click(within(labels).getByRole("button", { name: "Home" }));
     await user.click(within(labels).getByRole("button", { name: "Work" }));
-    await user.click(within(editor).getByRole("button", { name: "Save" }));
-    const toast = await screen.findByText("Saved Shopping");
+    await user.click(within(editor).getByRole("button", { name: "Done" }));
+    await waitFor(async () => {
+      expect(await outbox()).toHaveLength(2);
+    });
+    expect(screen.queryByText("Saved Shopping")).not.toBeInTheDocument();
     expect((await outbox()).map((entry) => [entry.entity_type, entry.op, entry.entity_id, entry.data])).toEqual([
       ["item_label", "create", expect.any(String) as unknown, { item_id: SHOPPING, label_id: WORK }],
       ["item_label", "delete", "il1", undefined],
@@ -168,13 +173,17 @@ describe("labels of notes", { timeout: 20_000 }, () => {
       expect(screen.getByRole("button", { name: "Open Shopping" })).toHaveTextContent("Labels: WorkShopping");
     });
 
-    await user.click(within(toast.closest("li") ?? document.body).getByRole("button", { name: "Undo" }));
+    await waitFor(() => {
+      expect(undoHistory().done.at(-1)?.kind).toBe("batch");
+    });
+    await user.keyboard("{Control>}z{/Control}");
     await waitFor(async () => {
       expect((await db.itemLabels.get("il1"))?.deleted_at).toBeFalsy();
     });
   });
 
-  it("a new label has no board and goes on the note with Save", async () => {
+  // +++===+++ 2026-12-18 — Hasan Alizada — HAAL-268 (D-162). The label goes on the note with Done.
+  it("a new label has no board and goes on the note with Done", async () => {
     const { user } = await open();
     const { editor, labels } = await editorOf(user, "Ideas");
     await user.click(within(labels).getByRole("button", { name: "New label…" }));
@@ -189,8 +198,10 @@ describe("labels of notes", { timeout: 20_000 }, () => {
     expect(created).toMatchObject({ entity_type: "label", op: "create", data: { name: "Trips", color: "blue" } });
     expect(created?.data).not.toHaveProperty("board_id");
     expect(await within(labels).findByRole("button", { name: "Trips", pressed: true })).toBeInTheDocument();
-    await user.click(within(editor).getByRole("button", { name: "Save" }));
-    await screen.findByText("Saved Ideas");
+    await user.click(within(editor).getByRole("button", { name: "Done" }));
+    await waitFor(async () => {
+      expect(await outbox()).toHaveLength(2);
+    });
     expect((await outbox())[1]).toMatchObject({
       entity_type: "item_label",
       op: "create",
@@ -198,6 +209,7 @@ describe("labels of notes", { timeout: 20_000 }, () => {
     });
   });
 
+  // +++===+++ 2026-12-18 — Hasan Alizada — HAAL-268 (D-162). Written with Done on a view share too.
   it("labels a note shared for viewing: nobody else sees them", async () => {
     const { user } = await open("/todo", async (db) => {
       await db.items.put(note(SHARED, "Their trip", { owner_id: "someone-else", position: "C" }));
@@ -214,8 +226,10 @@ describe("labels of notes", { timeout: 20_000 }, () => {
     const { editor, labels } = await editorOf(user, "Their trip");
     expect(within(editor).getByLabelText("Title")).toBeDisabled();
     await user.click(within(labels).getByRole("button", { name: "Work" }));
-    await user.click(within(editor).getByRole("button", { name: "Save" }));
-    await screen.findByText("Saved Their trip");
+    await user.click(within(editor).getByRole("button", { name: "Done" }));
+    await waitFor(async () => {
+      expect(await outbox()).toHaveLength(1);
+    });
     expect((await outbox()).map((entry) => [entry.entity_type, entry.op, entry.data])).toEqual([
       ["item_label", "create", { item_id: SHARED, label_id: WORK }],
     ]);
@@ -237,6 +251,10 @@ describe("labels of notes", { timeout: 20_000 }, () => {
     // One taken off frees a place.
     await user.click(within(labels).getByRole("button", { name: "L00" }));
     expect(within(labels).getByRole("button", { name: "L20" })).toBeEnabled();
+    // +++===+++ 2026-12-18 — Hasan Alizada — HAAL-268 (D-162). Put back, so nothing is left to save itself after the
+    // test (the write would land in the next test's database).
+    await user.click(within(labels).getByRole("button", { name: "L00" }));
+    expect(within(labels).getByRole("button", { name: "L20" })).toBeDisabled();
   });
 
   it("Manage labels renames one and deletes one with Undo", async () => {
@@ -288,5 +306,12 @@ describe("labels of notes", { timeout: 20_000 }, () => {
     await user.click(await within(editor).findByRole("button", { name: "Restore" }));
     expect(within(editor).getByLabelText("Title")).toHaveValue("Shopping list");
     expect(within(labels).getByRole("button", { name: "Home", pressed: true })).toBeInTheDocument();
+    // +++===+++ 2026-12-18 — Hasan Alizada — HAAL-268 (D-162). The restored draft saves itself; the test ends once written.
+    await waitFor(
+      async () => {
+        expect((await (await localDb(USER)).items.get(SHOPPING))?.title).toBe("Shopping list");
+      },
+      { timeout: 3000 },
+    );
   });
 });

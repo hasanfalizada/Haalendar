@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 
 import { addDays, todayIn } from "@/lib/datetime";
 import { atFromLocal } from "@/lib/reminders";
+import { undoHistory } from "@/lib/undo";
 import { localDb } from "@/sync/db";
 
 import { json, me, noPush, renderApp, stubApi } from "./fake-api";
@@ -78,7 +79,8 @@ describe("reminders on notes", { timeout: 20_000 }, () => {
     expect(await within(card).findByText("Tomorrow, 09:00")).toBeInTheDocument();
   });
 
-  it("the editor adds one ahead, refuses a passed or a doubled time, removes one; Save writes them in one step", async () => {
+  // +++===+++ 2026-12-18 — Hasan Alizada — HAAL-268 (D-162). Done writes them; the opening is one undo step (Ctrl+Z).
+  it("the editor adds one ahead, refuses a passed or a doubled time, removes one; Done writes them in one step", async () => {
     const { user, db } = await open();
     await user.click(await screen.findByRole("button", { name: "Open Shopping" }));
     const editor = await screen.findByRole("dialog", { name: "Edit note" });
@@ -103,9 +105,12 @@ describe("reminders on notes", { timeout: 20_000 }, () => {
     await user.click(within(section).getByRole("button", { name: "Add reminder" }));
     expect(within(section).getByText("Tomorrow, 18:30")).toBeInTheDocument();
     await user.click(within(section).getByRole("button", { name: "Remove the reminder Tomorrow, 09:00" }));
-    await user.click(within(editor).getByRole("button", { name: "Save" }));
+    await user.click(within(editor).getByRole("button", { name: "Done" }));
 
-    const toast = await screen.findByText("Saved Shopping");
+    await waitFor(async () => {
+      expect(await outbox()).toHaveLength(2);
+    });
+    expect(screen.queryByText("Saved Shopping")).not.toBeInTheDocument();
     const writes = (await outbox()).map((entry) => [entry.entity_type, entry.op, entry.entity_id, entry.data]);
     expect(writes).toEqual([
       ["reminder", "delete", "r-next", undefined],
@@ -115,7 +120,10 @@ describe("reminders on notes", { timeout: 20_000 }, () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog", { name: "Edit note" })).not.toBeInTheDocument();
     });
-    await user.click(within(toast.closest("li") ?? document.body).getByRole("button", { name: "Undo" }));
+    await waitFor(() => {
+      expect(undoHistory().done.at(-1)?.kind).toBe("batch");
+    });
+    await user.keyboard("{Control>}z{/Control}");
     await waitFor(async () => {
       expect((await db.reminders.get("r-next"))?.deleted_at).toBeFalsy();
     });

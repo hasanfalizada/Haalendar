@@ -1569,7 +1569,8 @@
       "leave": "Ayrıl",
       "sharedEdit": "Sahibi: {{name}} · düzenleyebilirsiniz",
       "sharedView": "Sahibi: {{name}} · görüntüleyebilirsiniz",
-      "shareSyncing": "Paylaşım, not senkronize edildikten sonra mümkün olur."
+      "shareSyncing": "Paylaşım, not senkronize edildikten sonra mümkün olur.",
+      "done": "Bitti"
     },
     "done": {
       "created": "Oluşturuldu: {{title}}",
@@ -1582,7 +1583,8 @@
       "deleted": "Silindi: {{title}} — çöp kutusunda",
       "checked": "İşaretlendi: {{item}}",
       "unchecked": "İşaret kaldırıldı: {{item}}",
-      "move": "Taşındı: {{title}}"
+      "move": "Taşındı: {{title}}",
+      "emptyDeleted": "Boş not {{title}} çöp kutusuna taşındı"
     },
     "newList": "Yeni liste",
     "checklist": {

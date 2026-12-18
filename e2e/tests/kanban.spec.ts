@@ -134,7 +134,7 @@ test("converts a note to a card and back", async ({ page }) => {
   await page.getByRole("button", { name: "New note" }).first().click();
   const created = page.getByRole("dialog", { name: "New note" });
   await created.getByLabel("Title").fill(title);
-  await created.getByRole("button", { name: "Save" }).click();
+  await created.getByRole("button", { name: "Done" }).click();
   await expect(created).toBeHidden();
   await page.getByRole("button", { name: `Open ${title}` }).click();
   const editor = page.getByRole("dialog", { name: "Edit note" });

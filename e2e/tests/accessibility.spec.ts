@@ -110,7 +110,7 @@ async function seed(page: Page): Promise<Seeded> {
   await page.getByRole("button", { name: "New note" }).first().click();
   const editor = page.getByRole("dialog", { name: "New note" });
   await editor.getByLabel("Title").fill(made.note);
-  await editor.getByRole("button", { name: "Save" }).click();
+  await editor.getByRole("button", { name: "Done" }).click();
   await expect(editor).toBeHidden();
 
   await page.goto("/kanban");

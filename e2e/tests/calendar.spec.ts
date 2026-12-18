@@ -383,7 +383,7 @@ test("shows a note's due date as a layer and hides the layer", async ({ page }) 
   await editor.getByLabel("Title").fill(title);
   await editor.getByLabel("Due date").fill("2030-03-14");
   await editor.getByLabel("Time (optional)").fill("10:00");
-  await editor.getByRole("button", { name: "Save" }).click();
+  await editor.getByRole("button", { name: "Done" }).click();
   await expect(editor).toBeHidden();
 
   await page.goto("/calendar?date=2030-03-14&view=day");
