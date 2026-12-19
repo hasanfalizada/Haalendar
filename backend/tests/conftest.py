@@ -159,7 +159,8 @@ def clean_db(owner_db_url: str, db_url: str) -> Iterator[str]:
         conn.execute("SET session_replication_role = replica")
         # +++===+++ 2026-12-06 — Hasan Alizada — HAAL-240. calendar_feed refers to calendar.
         conn.execute(
-            "TRUNCATE session, auth_token, recovery_code, share, calendar_feed, calendar RESTART IDENTITY"
+            "TRUNCATE session, auth_token, recovery_code, share, calendar_feed, calendar_subscription, calendar "
+            "RESTART IDENTITY"
         )
         # +++===+++ 2026-10-18 — Hasan Alizada — HAAL-043. Items, attachments, exports and queued jobs as well.
         conn.execute(

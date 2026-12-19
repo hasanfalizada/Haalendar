@@ -10,14 +10,20 @@ archived note stays writable (archive ≠ delete, only hidden from the main list
 found, so its delete can repeat and its restore can run (the note row says it is deleted).
 +++===+++ 2026-10-29 — Hasan Alizada — HAAL-110. Boards are containers like calendars (D-90): shared the same way, and
 an archived board is read-only in the same way.
++++===+++ 2026-12-19 — Hasan Alizada — HAAL-269 (D-163). The events of a subscribed calendar come only from its link:
+writing its items is refused with 409 invalid_state for everyone, the owner too; only the refresh writes them, inside
+`subscription_writer()`. Reading, sharing for viewing, personal reminders, renaming and archiving stay.
 """
 
 from __future__ import annotations
 
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 
-from sqlalchemy import func, select
+from sqlalchemy import false, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from haalendar.atoms.authz.check import Action, Decision, SharePermission, check
@@ -32,11 +38,25 @@ log = get_logger(__name__)
 CONTAINERS: dict[ContainerKind, type[Calendar] | type[Board]] = {"calendar": Calendar, "board": Board}
 
 
+_REFRESHING: ContextVar[bool] = ContextVar("haalendar_subscription_refresh", default=False)
+
+
+@contextmanager
+def subscription_writer() -> Iterator[None]:
+    """The refresh of a subscribed calendar writes its events (D-163); nobody else may."""
+    token = _REFRESHING.set(True)
+    try:
+        yield
+    finally:
+        _REFRESHING.reset(token)
+
+
 @dataclass(frozen=True, slots=True)
 class ContainerAccess:
     owner_id: uuid.UUID
     share_permission: SharePermission | None
     archived: bool = False
+    subscription: bool = False
 
 
 async def container_access(
@@ -48,21 +68,23 @@ async def container_access(
     model = CONTAINERS.get(kind)
     if model is None:
         return None
+    subscribed = Calendar.is_subscription if model is Calendar else false()
     found = (
         await db.execute(
-            select(model.owner_id, model.archived_at).where(
+            select(model.owner_id, model.archived_at, subscribed).where(
                 model.id == container_id, model.deleted_at.is_(None)
             )
         )
     ).first()
     if found is None:
         return None
-    owner_id, archived_at = found
+    owner_id, archived_at, subscription = found
     permission = await db.scalar(select(func.haalendar_share_permission(kind, container_id)))
     return ContainerAccess(
         owner_id=owner_id,
         share_permission=permission if permission in ("view", "edit") else None,
         archived=archived_at is not None,
+        subscription=bool(subscription),
     )
 
 
@@ -92,6 +114,13 @@ async def require(
                 "authz_archived", user_id=str(user_id), container_kind=kind, container_id=str(container_id)
             )
             raise ProblemError(409, ProblemCode.INVALID_STATE, f"This {kind} is archived")
+        if action == "write_items" and access is not None and access.subscription and not _REFRESHING.get():
+            log.info("authz_subscription", user_id=str(user_id), container_id=str(container_id))
+            raise ProblemError(
+                409,
+                ProblemCode.INVALID_STATE,
+                "This calendar is a subscription: its events come from its link",
+            )
         return decision
     log.info(
         "authz_denied",

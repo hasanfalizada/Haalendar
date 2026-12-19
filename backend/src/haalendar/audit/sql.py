@@ -100,6 +100,9 @@ AUDIT_EXEMPT_TABLES = frozenset(
         # +++===+++ 2026-12-06 — Hasan Alizada — HAAL-240 (D-154). Subscription links hold a secret, like sessions and
         # push subscriptions; the structured logs record each link created, replaced and turned off (ids only).
         "calendar_feed",
+        # +++===+++ 2026-12-19 — Hasan Alizada — HAAL-269 (D-163). The link of a subscribed calendar is a secret too;
+        # the structured logs record each refresh (ids and host only).
+        "calendar_subscription",
     }
 )
 # +++===+++ 2026-10-21 — Hasan Alizada — HAAL-053. sync_xid (writing transaction) is bookkeeping too; the function is

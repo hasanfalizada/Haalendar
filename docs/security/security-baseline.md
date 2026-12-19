@@ -54,7 +54,7 @@ Findings fixed during HAAL-020: 6 high / 4 moderate advisories in development to
 
 | Risk | Mitigation |
 |---|---|
-| A01 Broken Access Control | ✅ authz atom + RLS + least-privilege DB role + permission/isolation tests (HAAL-165), per-operation isolation over the whole contract (HAAL-144); CSRF layers 1–2 ✅; SSRF: no server-side fetch of user URLs in v1.0 |
+| A01 Broken Access Control | ✅ authz atom + RLS + least-privilege DB role + permission/isolation tests (HAAL-165), per-operation isolation over the whole contract (HAAL-144); CSRF layers 1–2 ✅; SSRF: the only server-side fetch of user URLs is the ICS link of a subscribed calendar (HAAL-269, D-163) — public addresses only, checked after resolving and pinned for the connection, redirects checked again, size and time limits, off in demo mode (`security/fetch.py`, `tests/test_fetch.py`) |
 | A02 Security Misconfiguration | ✅ secure defaults, production guards, headers, docs disabled outside dev, Host allow-list, first-run wizard closed once an admin exists and token-protected in production (HAAL-163) |
 | A03 Software Supply Chain Failures | ✅ pins, lockfiles, 7-day release age, blocked install scripts, audits; temporary audit exceptions only with reason and expiry in `backend/audit-ignores.json`, enforced by a test for pip-audit and pnpm audit (open on 2026-11-17: deepmerge 4.3.1, build time only, no fix published, review due 2026-12-11; picomatch 4.0.7, build and development time only, no fix published, review due 2026-12-17, HAAL-184; the backlog lists them under Deadlines); licence gate ✅ HAAL-144; SBOM per release image and signed provenance ✅ HAAL-151 |
 | A04 Cryptographic Failures | ✅ TLS + HSTS; Argon2id passwords, tokens stored hashed (HAAL-160..161) |
