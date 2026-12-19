@@ -24,9 +24,18 @@ interface ShareDialogProps {
   containerKind: ContainerKind;
   containerId: string;
   containerName: string;
+  /** +++===+++ 2026-12-19 — Hasan Alizada — HAAL-269 (D-163). A subscribed calendar is shared for viewing only. */
+  viewOnly?: boolean;
 }
 
-export function ShareDialog({ open, onClose, containerKind, containerId, containerName }: ShareDialogProps) {
+export function ShareDialog({
+  open,
+  onClose,
+  containerKind,
+  containerId,
+  containerName,
+  viewOnly = false,
+}: ShareDialogProps) {
   const { t } = useTranslation();
   const actions = useShareActions("inline");
   const shares = useQuery({
@@ -125,7 +134,7 @@ export function ShareDialog({ open, onClose, containerKind, containerId, contain
                 }}
               >
                 <option value="view">{t("sharing.permission.view")}</option>
-                <option value="edit">{t("sharing.permission.edit")}</option>
+                {viewOnly ? null : <option value="edit">{t("sharing.permission.edit")}</option>}
               </Select>
             )}
           </Field>
@@ -155,7 +164,7 @@ export function ShareDialog({ open, onClose, containerKind, containerId, contain
                   title={share.grantee_name}
                   subtitle={share.grantee_email}
                   mode="owner"
-                  onChangePermission={(s, p) => report(actions.changePermission(s, p))}
+                  onChangePermission={viewOnly ? undefined : (s, p) => report(actions.changePermission(s, p))}
                   onRemove={(s) => report(actions.revoke(s, "owner"))}
                 />
               ))}

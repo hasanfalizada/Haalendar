@@ -11,10 +11,13 @@
 // ones, shared with "edit") and "Export .ics" for every calendar listed, archived ones too (D-83).
 // +++===+++ 2026-12-06 15:30 +04 — Hasan Alizada — HAAL-240 (D-154). "Subscription link…" beside the export, for every
 // calendar the user can read.
+// +++===+++ 2026-12-19 — Hasan Alizada — HAAL-269 (D-163). "Subscribe by link…" beside "+ New calendar" while
+// subscribing is on here; a subscribed calendar is marked as such, its menu has "Subscription…" (SubscriptionDialog)
+// instead of the import and no "Make default", and it is shared for viewing only.
 // +++===+++ 2026-11-24 11:00 +04 — Hasan Alizada — HAAL-121. "Layers" (D-122): the due dates of notes and of cards, a
 // checkbox each, shown by default; hiding one is the user setting `hidden_layers`, saved as the hidden calendars.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Columns3, ListChecks, MoreHorizontal, Plus } from "lucide-react";
+import { Columns3, Link2, ListChecks, MoreHorizontal, Plus } from "lucide-react";
 import { type ReactNode, type SubmitEvent, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -47,8 +50,10 @@ import {
 import { FeedDialog } from "./FeedDialog";
 import { IcsImportDialog } from "./IcsImportDialog";
 import { downloadIcs } from "./icsDownload";
+import { SubscribeDialog, SubscriptionDialog } from "./SubscriptionDialogs";
 import type { CalendarRow, Calendars } from "./useCalendars";
 import { useClickedBoxes } from "./useClickedBoxes";
+import { useSubscriptions } from "./useSubscriptions";
 
 const NAME_MAX = 100;
 
@@ -69,6 +74,9 @@ export function CalendarList({ user, calendars, items }: CalendarListProps) {
   const [importing, setImporting] = useState<CalendarRow | null>(null);
   const [feeding, setFeeding] = useState<CalendarRow | null>(null);
   const [deleting, setDeleting] = useState<CalendarRow | null>(null);
+  const [subscribing, setSubscribing] = useState(false);
+  const [subscription, setSubscription] = useState<CalendarRow | null>(null);
+  const subscriptions = useSubscriptions();
   const shareActions = useShareActions();
   const received = useQuery({
     ...sharesQuery({ direction: "received", containerKind: "calendar" }),
@@ -134,6 +142,8 @@ export function CalendarList({ user, calendars, items }: CalendarListProps) {
           ) : null
         ) : row.is_default === true ? (
           <span className="ml-1 text-xs text-muted">{t("calendars.defaultMark")}</span>
+        ) : row.is_subscription === true ? (
+          <span className="ml-1 text-xs text-muted">{t("subscriptions.mark")}</span>
         ) : null}
       </span>
       {extra}
@@ -145,8 +155,8 @@ export function CalendarList({ user, calendars, items }: CalendarListProps) {
   return (
     <div className="mt-4 flex flex-col gap-4 border-t border-line pt-3">
       <section aria-labelledby="calendars-own" className="flex flex-col gap-1">
-        <div className="flex items-center justify-between">
-          <h2 id="calendars-own" className={heading}>
+        <div className="flex items-center">
+          <h2 id="calendars-own" className={`${heading} me-auto`}>
             {t("calendars.own")}
           </h2>
           <Button
@@ -161,6 +171,20 @@ export function CalendarList({ user, calendars, items }: CalendarListProps) {
           >
             <Plus className="size-4" aria-hidden />
           </Button>
+          {subscriptions.data?.enabled ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-7"
+              aria-label={t("subscriptions.subscribeItem")}
+              title={t("subscriptions.subscribeItem")}
+              onClick={() => {
+                setSubscribing(true);
+              }}
+            >
+              <Link2 className="size-4" aria-hidden />
+            </Button>
+          ) : null}
         </div>
         <ul className="flex flex-col">
           {calendars.own.map((row) =>
@@ -184,13 +208,23 @@ export function CalendarList({ user, calendars, items }: CalendarListProps) {
                   >
                     {t("calendars.share")}
                   </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onSelect={() => {
-                      setImporting(row);
-                    }}
-                  >
-                    {t("ics.importItem")}
-                  </DropdownMenuItem>
+                  {row.is_subscription === true ? (
+                    <DropdownMenuItem
+                      onSelect={() => {
+                        setSubscription(row);
+                      }}
+                    >
+                      {t("subscriptions.item")}
+                    </DropdownMenuItem>
+                  ) : (
+                    <DropdownMenuItem
+                      onSelect={() => {
+                        setImporting(row);
+                      }}
+                    >
+                      {t("ics.importItem")}
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem
                     onSelect={() => {
                       downloadIcs(row);
@@ -207,13 +241,15 @@ export function CalendarList({ user, calendars, items }: CalendarListProps) {
                   </DropdownMenuItem>
                   {row.is_default === true ? null : (
                     <>
-                      <DropdownMenuItem
-                        onSelect={() => {
-                          void setDefaultCalendar(user, row, calendars.defaultId);
-                        }}
-                      >
-                        {t("calendars.makeDefault")}
-                      </DropdownMenuItem>
+                      {row.is_subscription === true ? null : (
+                        <DropdownMenuItem
+                          onSelect={() => {
+                            void setDefaultCalendar(user, row, calendars.defaultId);
+                          }}
+                        >
+                          {t("calendars.makeDefault")}
+                        </DropdownMenuItem>
+                      )}
                       <DropdownMenuItem
                         onSelect={() => {
                           void updateCalendar(user, row, "archive", { archived_at: new Date().toISOString() });
@@ -410,6 +446,23 @@ export function CalendarList({ user, calendars, items }: CalendarListProps) {
           containerKind="calendar"
           containerId={String(sharing.id)}
           containerName={name(sharing)}
+          viewOnly={sharing.is_subscription === true}
+        />
+      ) : null}
+      {subscribing && subscriptions.data ? (
+        <SubscribeDialog
+          intervals={subscriptions.data.intervals}
+          onClose={() => {
+            setSubscribing(false);
+          }}
+        />
+      ) : null}
+      {subscription ? (
+        <SubscriptionDialog
+          calendar={subscription}
+          onClose={() => {
+            setSubscription(null);
+          }}
         />
       ) : null}
       <ConfirmDialog
