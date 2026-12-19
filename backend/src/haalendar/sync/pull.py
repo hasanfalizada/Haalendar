@@ -60,7 +60,9 @@ ENTITIES: dict[str, tuple[str, str, tuple[str, ...]]] = {
 # the derived UTC columns and the copied container stay on the server). Read under the same row-level security.
 EVENT_FIELDS_SQL = (
     # +++===+++ 2026-10-29 — Hasan Alizada — HAAL-095. The UID of an imported event stays on the server too (D-83).
-    "coalesce((SELECT (to_jsonb(e) - 'id' - 'container_kind' - 'container_id' - 'start_utc' - 'end_utc' - 'ics_uid') "
+    # +++===+++ 2026-12-19 — Hasan Alizada — HAAL-269. So do the source group and fingerprint of a subscribed one (D-163).
+    "coalesce((SELECT (to_jsonb(e) - 'id' - 'container_kind' - 'container_id' - 'start_utc' - 'end_utc' - 'ics_uid' "
+    "- 'ics_group' - 'ics_hash') "
     "|| jsonb_build_object('start_time', to_char(e.start_time, 'HH24:MI'), "
     "'end_time', to_char(e.end_time, 'HH24:MI'), "
     # +++===+++ 2026-10-23 — Hasan Alizada — HAAL-067. The excluded dates of a series (active exceptions), ascending.

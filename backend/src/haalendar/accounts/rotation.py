@@ -40,6 +40,7 @@ class Rotation:
     push_key: str = "unchanged"  # unchanged | reencrypted | replaced | none
     subscriptions_revoked: int = 0
     unreadable_feeds: int = 0
+    unreadable_subscriptions: int = 0
 
 
 def _new_push_key(current: str) -> tuple[str, str]:
@@ -104,6 +105,21 @@ def rotate(conn: psycopg.Connection, keys: list[str]) -> Rotation:
                         (crypto.encrypt_secret(plain, current), feed_id),
                     )
                     done.reencrypted += 1
+        # +++===+++ 2026-12-19 — Hasan Alizada — HAAL-269 (D-163). The links of subscribed calendars, the same way; one no
+        # key opens stays (its refresh fails with "unreadable" until its owner gives the link again).
+        links = conn.execute("SELECT id, url_enc FROM calendar_subscription").fetchall()
+        for link_id, stored in links:
+            try:
+                plain, index = crypto.read_secret(stored, keys)
+            except crypto.UnreadableSecretError:
+                done.unreadable_subscriptions += 1
+            else:
+                if index > 0:
+                    conn.execute(
+                        "UPDATE calendar_subscription SET url_enc = %s WHERE id = %s",
+                        (crypto.encrypt_secret(plain, current), link_id),
+                    )
+                    done.reencrypted += 1
         row = conn.execute("SELECT private_key_enc FROM push_key WHERE id = 1").fetchone()
         if row is None:
             done.push_key = "none"
@@ -145,6 +161,7 @@ def run(settings: Settings) -> Rotation:
         reencrypted=done.reencrypted,
         two_factor_unreadable=len(done.unreadable_totp),
         feeds_unreadable=done.unreadable_feeds,
+        subscriptions_unreadable=done.unreadable_subscriptions,
         pending_cleared=done.pending_cleared,
         push_key=done.push_key,
         previous_key=len(settings.secret_keys) > 1,

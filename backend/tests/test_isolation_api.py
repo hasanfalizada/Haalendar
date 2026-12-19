@@ -23,6 +23,7 @@ from . import contract
 from .account_helpers import create_user, sql
 from .test_attachments import png
 from .test_push import Browser, FakePushService, push_service  # noqa: F401 (fixture)
+from .test_reminders import _as
 from .test_sharing import People
 from .test_sync import _m, _pull, _push
 
@@ -78,6 +79,8 @@ EXEMPT: dict[tuple[str, str], str] = {
     ("post", "/me/totp/disable"): OWN,
     ("post", "/me/totp/recovery-codes"): OWN,
     ("post", "/me/push-subscriptions"): OWN,
+    # +++===+++ 2026-12-19 — Hasan Alizada — HAAL-269. Makes a calendar of the caller's own.
+    ("post", "/calendar-subscriptions"): OWN,
     ("get", "/users/{id}/avatar"): AVATAR,
     ("get", "/stream"): STREAM,
     ("post", "/exports"): OWN + "; the archive holds only what the user owns: test_exports.py "
@@ -121,6 +124,7 @@ class Ada:
         "share",
         "export",
         "subscription",
+        "calendar_link",
     )
 
     def __init__(self, people: People, push: FakePushService) -> None:
@@ -217,6 +221,18 @@ class Ada:
         )
         assert subscribed.status_code == 201, subscribed.text
         self.subscription = subscribed.json()["id"]
+        # +++===+++ 2026-12-19 — Hasan Alizada — HAAL-269 (D-163). A subscribed calendar's link (written directly: the
+        # API would read the link first, and this test has no source to serve).
+        self.calendar_link = str(uuid.uuid7())
+        _as(
+            people,
+            "ada",
+            "INSERT INTO calendar_subscription (id, owner_id, calendar_id, url_enc, url_host) "
+            "VALUES (%s, %s, %s, 'x', 'calendar.example.org') RETURNING id",
+            self.calendar_link,
+            people.ids["ada"],
+            self.calendar,
+        )
         self.sessions = [s["id"] for s in api.get("/api/v1/me/sessions").json()["data"]]
         # Bob is told about the share: a notification that is not Cid's either.
         people.as_("bob")
@@ -272,6 +288,13 @@ def _probes(ada: Ada, h: dict[str, str]) -> dict[tuple[str, str], Callable[[Test
     a = "/api/v1"
     return {
         ("get", "/calendars/{id}/export.ics"): lambda c: c.get(f"{a}/calendars/{ada.calendar}/export.ics"),
+        # +++===+++ 2026-12-19 — Hasan Alizada — HAAL-269. Another user's subscribed calendar.
+        ("patch", "/calendar-subscriptions/{id}"): lambda c: c.patch(
+            f"{a}/calendar-subscriptions/{ada.calendar_link}", json={"interval_minutes": 15}, headers=h
+        ),
+        ("post", "/calendar-subscriptions/{id}/refresh"): lambda c: c.post(
+            f"{a}/calendar-subscriptions/{ada.calendar_link}/refresh", headers=h
+        ),
         # +++===+++ 2026-12-06 — Hasan Alizada — HAAL-240. The subscription link of a calendar the stranger cannot read.
         ("get", "/calendars/{id}/feed"): lambda c: c.get(f"{a}/calendars/{ada.calendar}/feed"),
         ("post", "/calendars/{id}/feed"): lambda c: c.post(f"{a}/calendars/{ada.calendar}/feed"),
@@ -348,6 +371,7 @@ def _lists(ada: Ada) -> dict[tuple[str, str], list[str]]:
         ("get", "/notifications"): ["/api/v1/notifications"],
         ("get", "/sync/pull"): ["/api/v1/sync/pull?limit=500"],
         ("get", "/me/sessions"): ["/api/v1/me/sessions"],
+        ("get", "/calendar-subscriptions"): ["/api/v1/calendar-subscriptions"],
     }
 
 

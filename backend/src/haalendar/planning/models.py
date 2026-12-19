@@ -48,6 +48,9 @@ class Calendar(Base):
         CheckConstraint(f"color in ({', '.join(repr(c) for c in COLORS)})", name="color_valid"),
         # +++===+++ 2026-10-29 — Hasan Alizada — HAAL-094. Migration 0020 (D-82).
         CheckConstraint("NOT (is_default AND archived_at IS NOT NULL)", name="default_not_archived"),
+        # +++===+++ 2026-12-19 — Hasan Alizada — HAAL-269. Migration 0049 (D-163): a subscribed calendar takes no new
+        # events, so it is never the default one.
+        CheckConstraint("NOT (is_default AND is_subscription)", name="default_not_subscription"),
         Index(
             "uq_calendar_default_per_owner",
             "owner_id",
@@ -62,6 +65,9 @@ class Calendar(Base):
     color: Mapped[str] = mapped_column(String(10), default="blue", server_default="blue")
     is_default: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # +++===+++ 2026-12-19 — Hasan Alizada — HAAL-269 (D-163). Its events come from an ICS link (calendar_subscription)
+    # and are read-only for everyone; set when the calendar is made, never changed.
+    is_subscription: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
@@ -72,6 +78,34 @@ class Calendar(Base):
     delete_batch_id: Mapped[uuid.UUID | None] = mapped_column()
     version: Mapped[int] = mapped_column(BigInteger, default=1, server_default="1")
     sync_seq: Mapped[int | None] = mapped_column(BigInteger)
+
+
+class CalendarSubscription(Base):
+    """+++===+++ 2026-12-19 — Hasan Alizada — HAAL-269 (D-163). The ICS link a subscribed calendar is read from
+    (migration 0049): one per calendar, owned by the calendar's owner. The link is a secret (`url_enc`, encrypted with
+    HAALENDAR_SECRET_KEY; `url_host` alone is shown and logged). The worker reads it again when `next_at` has come;
+    `failures` stretches the pause after errors. Never deleted: it ends with its calendar."""
+
+    __tablename__ = "calendar_subscription"
+    __table_args__ = (CheckConstraint("interval_minutes BETWEEN 1 AND 1440", name="interval_valid"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=_uuid7)
+    owner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("user_account.id"), index=True)
+    calendar_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("calendar.id"), unique=True)
+    url_enc: Mapped[str] = mapped_column(Text)
+    url_host: Mapped[str] = mapped_column(String(255))
+    interval_minutes: Mapped[int] = mapped_column(SmallInteger, default=60, server_default="60")
+    next_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    last_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_success_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_error: Mapped[str | None] = mapped_column(String(40))
+    failures: Mapped[int] = mapped_column(SmallInteger, default=0, server_default="0")
+    etag: Mapped[str | None] = mapped_column(String(500))
+    last_modified: Mapped[str | None] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
 
 
 class CalendarFeed(Base):
@@ -181,6 +215,11 @@ class Event(Base):
     # +++===+++ 2026-10-29 — Hasan Alizada — HAAL-095. The UID of an event imported from an .ics file (D-83): a second
     # import of the same file into the same calendar skips it.
     ics_uid: Mapped[str | None] = mapped_column(String(255))
+    # +++===+++ 2026-12-19 — Hasan Alizada — HAAL-269 (D-163). An event of a subscribed calendar: the group it came from
+    # (SHA-256 of the source UID, or of the event itself without one: a series with its replaced dates and extra dates
+    # is one group) and the fingerprint of that group as last read, so a refresh touches only what changed. Not synced.
+    ics_group: Mapped[str | None] = mapped_column(String(64))
+    ics_hash: Mapped[str | None] = mapped_column(String(64))
 
 
 class RecurrenceException(Base):

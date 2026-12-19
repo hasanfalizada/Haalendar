@@ -143,6 +143,12 @@ class Settings(BaseSettings):
     # default; off in demo mode. The address can point to a mirror that answers in the same format.
     update_check: bool = True
     update_check_url: str = "https://api.github.com/repos/hasanfalizada/Haalendar/releases/latest"
+    # +++===+++ 2026-12-19 — Hasan Alizada — HAAL-269 (D-163). Calendars subscribed by their ICS link: the server fetches
+    # the links its users give (public addresses only; development and test also reach private ones and http). On by
+    # default; off in demo mode. The shortest refresh interval a user may choose (the choices are 15 min, 1 h, 6 h and
+    # 24 h; a lower minimum adds itself as a choice).
+    ics_subscriptions: bool = True
+    ics_subscription_min_minutes: int = Field(default=15, ge=1, le=1440)
 
     @field_validator("security_contact")
     @classmethod

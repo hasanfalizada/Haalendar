@@ -40,7 +40,11 @@ REMINDER_QUEUE = "reminders"
 CHECK_REMINDERS = "check_reminders"
 UPDATE_QUEUE = "updates"
 CHECK_UPDATE = "check_update"
-WORKER_QUEUES = [EXPORT_QUEUE, REMINDER_QUEUE, UPDATE_QUEUE]
+# +++===+++ 2026-12-19 — Hasan Alizada — HAAL-269 (D-163). Subscribed calendars: every minute the links due are read
+# again, on their own queue, one run at a time (haalendar.planning.subscriptions.refresh_due).
+SUBSCRIPTION_QUEUE = "subscriptions"
+REFRESH_SUBSCRIPTIONS = "refresh_subscriptions"
+WORKER_QUEUES = [EXPORT_QUEUE, REMINDER_QUEUE, UPDATE_QUEUE, SUBSCRIPTION_QUEUE]
 # +++===+++ 2026-11-01 — Hasan Alizada — HAAL-150. A worker updates its heartbeat every 10 s (Procrastinate default).
 HEARTBEAT_MAX_AGE_SECONDS = 60
 # +++===+++ 2026-12-02 — Hasan Alizada — HAAL-204. Pauses before starting a stopped worker again; back to the first
@@ -78,6 +82,16 @@ def make_job_app(settings: Settings, pool_size: int = 4) -> App:
         if not sessions:
             sessions.append(create_session_factory(create_engine(settings)))
         await run(sessions[0], settings=settings)
+
+    @app.periodic(cron="* * * * *")
+    @app.task(name=REFRESH_SUBSCRIPTIONS, queue=SUBSCRIPTION_QUEUE, queueing_lock=REFRESH_SUBSCRIPTIONS)
+    async def refresh_subscriptions(timestamp: int) -> None:
+        from haalendar.db import create_engine, create_session_factory
+        from haalendar.planning.subscriptions import refresh_due
+
+        if not sessions:
+            sessions.append(create_session_factory(create_engine(settings)))
+        await refresh_due(sessions[0], settings)
 
     # Once a day at a quiet hour (UTC); the worker also queues one check when it starts (serve).
     @app.periodic(cron="17 4 * * *")
