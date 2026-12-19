@@ -23,7 +23,9 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 - Subscribing to an external calendar by its ICS link (Zoho, a calendar server, a holiday list): the server keeps a
   read-only calendar in line with the link on an interval of 15 min, 1 h, 6 h or 24 h and on request; the links are
   read from public addresses only and stored encrypted; operators can turn it off (`HAALENDAR_ICS_SUBSCRIPTIONS`), and
-  it is off in demo mode (D-163, migration 0049). This part is the server and its API; the web app follows.
+  it is off in demo mode (D-163, migration 0049). In the calendar list: **Subscribe to a calendar by link**, a
+  subscribed calendar marked and read only, **Subscription settings…** with the last read, the interval and **Refresh
+  now**.
 
 ### Changed
 
