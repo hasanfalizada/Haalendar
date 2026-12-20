@@ -198,6 +198,9 @@ async def update_calendar(
     default = apply.get("is_default", calendar.is_default)
     if apply.get("is_default") is False:
         raise _invalid_state("Make another calendar the default instead")
+    # +++===+++ 2026-12-19 — Hasan Alizada — HAAL-269 (D-163). A subscribed calendar takes no new events.
+    if apply.get("is_default") and calendar.is_subscription:
+        raise _invalid_state("A subscribed calendar cannot be the default")
     if archived and default:
         raise _invalid_state(
             "An archived calendar cannot be the default"
@@ -420,6 +423,9 @@ async def update_item(
     if card is not None:
         current.update(cards.state_of(card))
         new, base = cards.normalize(new), cards.normalize(base)
+    if note is not None:
+        # +++===+++ 2026-12-17 — Hasan Alizada — HAAL-267 (D-161). The folded checked group follows the last write: its base is the current value.
+        base = {**base, **{name: current.get(name) for name in notes.LAST_WINS if name in new}}
     apply, conflicts = merge(current, base, new)
     if event is not None:
         changed = [name for name, value in new.items() if current.get(name) != value]

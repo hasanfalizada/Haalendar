@@ -2,7 +2,8 @@
 // handle, a checkbox, a text field and Remove. Enter adds the next item (and goes there), Backspace in an empty item
 // removes it (and goes to the one before), Alt+↑ / Alt+↓ move an item; a handle drags it with the mouse or, after a
 // short hold, a finger. Checked items wait at the bottom in a collapsible "Checked (N)" group, crossed out; unchecking
-// puts an item back in its old place. At most 200 items. Nothing is written here — the editor's Save does.
+// puts an item back in its old place. At most 200 items. Nothing is written here — the note editor saves itself
+// (HAAL-268, D-162).
 // +++===+++ 2026-11-12 00:03 +04 — Hasan Alizada — HAAL-174 (UAT finding F18). Alt+↑ / Alt+↓ were there but hard to find: the
 // fields name the keys (aria-keyshortcuts), a move is told to screen readers, and the "?" overlay lists it.
 import {
@@ -33,6 +34,9 @@ interface ChecklistEditorProps {
   positionOf: (id: string) => string | null;
   /** HAAL-254: told of every checkbox change after onChange (the note editor writes a saved item's tick at once). */
   onCheck?: (id: string, checked: boolean) => void;
+  /** HAAL-267 (D-161): the "Checked (N)" group is folded (the note keeps it); a click tells `onFold`. */
+  folded?: boolean;
+  onFold?: (folded: boolean) => void;
 }
 
 interface RowProps {
@@ -121,9 +125,15 @@ function ItemRow({
   );
 }
 
-export function ChecklistEditor({ entries, onChange, positionOf, onCheck }: ChecklistEditorProps) {
+export function ChecklistEditor({ entries, onChange, positionOf, onCheck, folded, onFold }: ChecklistEditorProps) {
   const { t } = useTranslation();
-  const [showChecked, setShowChecked] = useState(true);
+  const [ownFold, setOwnFold] = useState(false);
+  // +++===+++ 2026-12-17 — Hasan Alizada — HAAL-267. Folded as the note keeps it when the editor tells, else for this window only.
+  const showChecked = !(folded ?? ownFold);
+  const setShowChecked = (show: boolean) => {
+    if (onFold) onFold(!show);
+    else setOwnFold(!show);
+  };
   const [announcement, setAnnouncement] = useState("");
   useShortcut({
     id: "todo:checklist-move",

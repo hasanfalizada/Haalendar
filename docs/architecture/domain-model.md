@@ -189,6 +189,7 @@ Effective series start (FR-CAL-14) and overdue counter (FR-CAL-17) are computed 
 | due_date | date | optional; shown in calendar layer (FR-TODO-06) |
 | due_time | time | optional, needs `due_date`; wall-clock in the owner's zone |
 | is_checklist | bool NN | checklist mode (FR-TODO-02) |
+| checked_folded | bool NN | default false; the "Checked (N)" group is folded (D-161, migration 0048): the last write wins, left out of the audit log |
 
 ### 5.8 `card` (subtype)
 <!-- +++===+++ 2026-10-29 — Hasan Alizada — HAAL-112. As built (migration 0027, D-92): id = item id; the board copied as container_kind / container_id; `due_at` is `due_date` (date) + `due_time` (time, needs the date), wall-clock in the board owner's zone; no `archived_at` so far. -->

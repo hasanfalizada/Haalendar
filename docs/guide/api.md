@@ -2,9 +2,9 @@
 
 <!-- Generated from api/openapi.yaml by backend/tests/api_reference.py: do not edit by hand. After a change of the contract, run `cd backend && uv run python -m tests.api_reference`. -->
 
-Haalendar API 1.7.3: Calendar, To-Do and Kanban — self-hosted, multi-user, offline-first. The contract is [`api/openapi.yaml`](../../api/openapi.yaml) (OpenAPI 3.1); this page is written from it, and a test fails when the two differ. How to call the API from a script: [api-usage.md](api-usage.md).
+Haalendar API 1.8.0: Calendar, To-Do and Kanban — self-hosted, multi-user, offline-first. The contract is [`api/openapi.yaml`](../../api/openapi.yaml) (OpenAPI 3.1); this page is written from it, and a test fails when the two differ. How to call the API from a script: [api-usage.md](api-usage.md).
 
-Base path: `/api/v1`, on the address of the installation. 130 operations, 74 of them served by the server; the others are described for completeness and say how their data is reached instead (most through offline sync).
+Base path: `/api/v1`, on the address of the installation. 134 operations, 78 of them served by the server; the others are described for completeness and say how their data is reached instead (most through offline sync).
 
 ## Conventions
 
@@ -32,7 +32,7 @@ Operations marked **Public** need neither.
 - [auth](#tag-auth) — Login, registration, password reset, re-authentication, OIDC (13)
 - [account](#tag-account) — Current user, settings, sessions, 2FA, push (18)
 - [admin](#tag-admin) — Account administration (no content access) (11)
-- [calendar](#tag-calendar) — Calendars, events, occurrences (20)
+- [calendar](#tag-calendar) — Calendars, events, occurrences (24)
 - [todo](#tag-todo) — Notes (5)
 - [kanban](#tag-kanban) — Boards, columns, cards (16)
 - [items](#tag-items) — Sub-resources shared by events, notes and cards (26)
@@ -1351,6 +1351,90 @@ Events that ended at most a year ago, every repeating series, as the owner of th
 |---|---|---|
 | 200 | iCalendar feed | `text/calendar` string |
 | 404 | Resource does not exist or is not visible to the user (no existence leak). | `application/problem+json` [Problem](#schema-problem) |
+
+### GET /calendar-subscriptions
+
+<a id="op-listcalendarsubscriptions"></a>
+
+The caller's subscribed calendars, whether subscribing is on here, and the intervals offered — FR-CAL-38
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| 200 | Subscriptions | `application/json` [CalendarSubscriptionList](#schema-calendarsubscriptionlist) |
+| 401 | Not authenticated or session expired (`session_expired`). | `application/problem+json` [Problem](#schema-problem) |
+
+### POST /calendar-subscriptions
+
+<a id="op-createcalendarsubscription"></a>
+
+Subscribe to a calendar by its link (https:// or webcal://)
+
+The link is read at once (public addresses only, at most 5 MB and 5000 events, 20 s); then a new calendar is made with its events (name: the one given, else the source's own, else the link's host). 422 with the reason when the link cannot be read (errors[0].code: scheme, credentials, url, address, unreachable, timeout, too_large, redirects, not_found, denied, http, not_calendar); 409 when subscriptions are turned off here or the caller has 20 already.
+
+**Request body** `application/json`
+
+Type: [CalendarSubscriptionInput](#schema-calendarsubscriptioninput)
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| 201 | The subscription and what was read | `application/json` [CalendarSubscriptionResult](#schema-calendarsubscriptionresult) |
+| 401 | Not authenticated or session expired (`session_expired`). | `application/problem+json` [Problem](#schema-problem) |
+| 409 | State conflict (`duplicate`, `invalid_state`). | `application/problem+json` [Problem](#schema-problem) |
+| 422 | Body is well-formed but invalid (`validation_failed`); see `errors`. | `application/problem+json` [Problem](#schema-problem) |
+
+### PATCH /calendar-subscriptions/{id}
+
+<a id="op-updatecalendarsubscription"></a>
+
+Change the refresh interval, or replace the link (read at once, as on subscribing)
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | [Uuid](#schema-uuid) | yes |  |
+
+**Request body** `application/json`
+
+Type: [CalendarSubscriptionPatch](#schema-calendarsubscriptionpatch)
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| 200 | The subscription (and what was read for a new link) | `application/json` [CalendarSubscriptionResult](#schema-calendarsubscriptionresult) |
+| 401 | Not authenticated or session expired (`session_expired`). | `application/problem+json` [Problem](#schema-problem) |
+| 404 | Resource does not exist or is not visible to the user (no existence leak). | `application/problem+json` [Problem](#schema-problem) |
+| 409 | State conflict (`duplicate`, `invalid_state`). | `application/problem+json` [Problem](#schema-problem) |
+| 422 | Body is well-formed but invalid (`validation_failed`); see `errors`. | `application/problem+json` [Problem](#schema-problem) |
+
+### POST /calendar-subscriptions/{id}/refresh
+
+<a id="op-refreshcalendarsubscription"></a>
+
+Read the link now
+
+At most once a minute (429). A failed read is no error of the request: `report` is null and the subscription says why in `last_error`. 409 when subscriptions are turned off here or the calendar is archived.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | [Uuid](#schema-uuid) | yes |  |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| 200 | The subscription and what was read | `application/json` [CalendarSubscriptionResult](#schema-calendarsubscriptionresult) |
+| 401 | Not authenticated or session expired (`session_expired`). | `application/problem+json` [Problem](#schema-problem) |
+| 404 | Resource does not exist or is not visible to the user (no existence leak). | `application/problem+json` [Problem](#schema-problem) |
+| 409 | State conflict (`duplicate`, `invalid_state`). | `application/problem+json` [Problem](#schema-problem) |
+| 429 | Rate limit or temporary account lock (`rate_limited`, `account_locked`). | `application/problem+json` [Problem](#schema-problem) |
 
 ### POST /events
 
@@ -3586,6 +3670,7 @@ Type: string: `event`, `note`, `card`, `calendar`
 | `color` | [Color](#schema-color) | yes |  |
 | `is_default` | boolean | yes |  |
 | `archived_at` | [Timestamp](#schema-timestamp) or null |  |  |
+| `is_subscription` | boolean |  | Its events come from an ICS link: read-only for everyone (409 invalid_state), shared for viewing only, never the default |
 | `permission` | string: `owner`, `edit`, `view` | yes | Current user's access |
 
 ### CalendarFeed
@@ -3619,6 +3704,76 @@ Type: string: `event`, `note`, `card`, `calendar`
 | `color` | [Color](#schema-color) |  |  |
 | `archived` | boolean |  |  |
 | `is_default` | boolean: `True` |  | Make this the default calendar |
+
+### CalendarSubscription
+
+<a id="schema-calendarsubscription"></a>
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | [Uuid](#schema-uuid) | yes |  |
+| `calendar_id` | [Uuid](#schema-uuid) | yes |  |
+| `host` | string | yes | The host of the link (the link itself is never sent back) |
+| `interval_minutes` | integer | yes | min `1`, max `1440` |
+| `next_at` | [Timestamp](#schema-timestamp) | yes |  |
+| `last_attempt_at` | [Timestamp](#schema-timestamp) or null | yes |  |
+| `last_success_at` | [Timestamp](#schema-timestamp) or null | yes |  |
+| `last_error` | string or null | yes | The reason of the last failed read (the codes of the create errors, unreadable), null after a good one |
+
+### CalendarSubscriptionInput
+
+<a id="schema-calendarsubscriptioninput"></a>
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `url` | string | yes | min length `1`, max length `2000` |
+| `name` | string or null |  | max length `100` |
+| `color` | [Color](#schema-color) |  |  |
+| `interval_minutes` | integer |  | One of the intervals offered; min `1`, max `1440`, default `60` |
+
+### CalendarSubscriptionList
+
+<a id="schema-calendarsubscriptionlist"></a>
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | boolean | yes | Subscribing is on here (off by the operator, and always in demo mode) |
+| `intervals` | array of integer | yes | The refresh intervals offered, in minutes |
+| `max` | integer | yes | How many subscriptions a user may have |
+| `subscriptions` | array of [CalendarSubscription](#schema-calendarsubscription) | yes |  |
+
+### CalendarSubscriptionPatch
+
+<a id="schema-calendarsubscriptionpatch"></a>
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `url` | string |  | min length `1`, max length `2000` |
+| `interval_minutes` | integer |  | min `1`, max `1440` |
+
+### CalendarSubscriptionReport
+
+<a id="schema-calendarsubscriptionreport"></a>
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `added` | integer | yes |  |
+| `changed` | integer | yes |  |
+| `removed` | integer | yes | Events gone from the source, moved to the trash |
+| `unchanged` | boolean | yes | The source said nothing changed (ETag / Last-Modified) |
+| `skipped` | integer | yes |  |
+| `skipped_events` | array of object | yes |  |
+| `skipped_events[].title` | string | yes |  |
+| `skipped_events[].reason` | string | yes |  |
+
+### CalendarSubscriptionResult
+
+<a id="schema-calendarsubscriptionresult"></a>
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `subscription` | [CalendarSubscription](#schema-calendarsubscription) | yes |  |
+| `report` | [CalendarSubscriptionReport](#schema-calendarsubscriptionreport) or null |  |  |
 
 ### Card
 
@@ -3695,7 +3850,7 @@ Type: string: `event`, `note`, `card`, `calendar`
 | `entity_id` | [Uuid](#schema-uuid) | yes |  |
 | `op` | string: `upsert`, `delete`, `tombstone` | yes | upsert carries the full resource (deleted_at included); tombstone = a container no longer readable (share revoked or left): remove it and everything in it |
 | `version` | integer | yes |  |
-| `data` | object |  | Full resource for upsert/delete; an item of kind event carries its event fields, a series also `exceptions` (excluded dates, YYYY-MM-DD, ascending); an item of kind note (HAAL-100 / D-87) carries pinned, archived_at, position, due_date, due_time (HH:MM, D-121), is_checklist — a note is its own container (container_kind note, container_id = its id) |
+| `data` | object |  | Full resource for upsert/delete; an item of kind event carries its event fields, a series also `exceptions` (excluded dates, YYYY-MM-DD, ascending); an item of kind note (HAAL-100 / D-87) carries pinned, archived_at, position, due_date, due_time (HH:MM, D-121), is_checklist, checked_folded (D-161) — a note is its own container (container_kind note, container_id = its id) |
 
 ### ChecklistItem
 
@@ -4113,7 +4268,7 @@ Common read-only fields of every resource.
 | `op` | string: `create`, `update`, `delete`, `restore`, `move`, `exclude`, `include` | yes | exclude / include (item, a repeating event): data `{occurrence_date, override_event_id?}` — the date leaves the series (or is replaced by that one-off event in the same calendar) or comes back; the series version rises and its pulled data lists the excluded dates in `exceptions` |
 | `base` | object |  | update / move: the values the client started from for each changed field (field-level merge, ADR-0009) |
 | `base_version` | integer |  | Version the client edited (conflict detection); absent on create |
-| `data` | object |  | create: the resource (calendar create: name, color — never the default, not archived; item create: kind `event`, container_kind `calendar`, container_id, title, body, color, priority and the event fields all_day, start_date, start_time, end_date, end_time (HH:MM), tzid (default: profile zone), location, rrule; copy_attachments_from — a duplicate (HAAL-096 / D-84) takes the live attachments of that event along when the user can read it, else none; or kind `note` (HAAL-100 / D-87): title (may be empty), body, color, priority, pinned, archived_at, is_checklist, position (required; fractional index, 1-64 letters or digits) — its own container, so container_kind / container_id are left out (or note / its own id); only its owner creates, reads and changes it until sharing of notes; a note cannot move); update: changed fields only — note: pinned, is_checklist, archived_at (any timestamp archives, the server keeps its own time; null unarchives; an archived note stays editable), position — calendar (owner, HAAL-094 / D-82): name, color, archived_at (any timestamp archives, the server keeps its own time; null unarchives; not the default calendar), is_default (only true: the default moves there; 409 for an archived calendar), and delete of the default calendar is refused (409); writes to items of an archived calendar are refused (409 invalid_state); event time fields conflict as a group; sets (labels, exceptions, assignees) as add/remove operations |
+| `data` | object |  | create: the resource (calendar create: name, color — never the default, not archived; item create: kind `event`, container_kind `calendar`, container_id, title, body, color, priority and the event fields all_day, start_date, start_time, end_date, end_time (HH:MM), tzid (default: profile zone), location, rrule; copy_attachments_from — a duplicate (HAAL-096 / D-84) takes the live attachments of that event along when the user can read it, else none; or kind `note` (HAAL-100 / D-87): title (may be empty), body, color, priority, pinned, archived_at, is_checklist, position (required; fractional index, 1-64 letters or digits) — its own container, so container_kind / container_id are left out (or note / its own id); only its owner creates, reads and changes it until sharing of notes; a note cannot move); update: changed fields only — note: pinned, is_checklist, checked_folded (D-161: the last write wins, never a conflict, not recorded in the history), archived_at (any timestamp archives, the server keeps its own time; null unarchives; an archived note stays editable), position — calendar (owner, HAAL-094 / D-82): name, color, archived_at (any timestamp archives, the server keeps its own time; null unarchives; not the default calendar), is_default (only true: the default moves there; 409 for an archived calendar), and delete of the default calendar is refused (409); writes to items of an archived calendar are refused (409 invalid_state); writes to items of a subscribed calendar (is_subscription, HAAL-269 / D-163) are refused for everyone (409 invalid_state) and it cannot be the default; event time fields conflict as a group; sets (labels, exceptions, assignees) as add/remove operations |
 | `client_time` | [Timestamp](#schema-timestamp) |  |  |
 
 ### NewPassword
@@ -4144,6 +4299,7 @@ Type: string; min length `15`, max length `128`
 | `pinned` | boolean |  |  |
 | `archived` | boolean |  |  |
 | `is_checklist` | boolean |  |  |
+| `checked_folded` | boolean |  | The "Checked (N)" group of the checklist is folded: one state for the note, the last write wins, not recorded in the history |
 | `position` | [Position](#schema-position) |  |  |
 | `due_date` | [Date](#schema-date) or null |  | Due date (D-121), wall-clock in the owner's zone |
 | `due_time` | [LocalTime](#schema-localtime) or null |  | Optional time of the due date (HH:MM); needs due_date |
@@ -4169,6 +4325,7 @@ Type: string; min length `15`, max length `128`
 | `pinned` | boolean |  |  |
 | `archived` | boolean |  |  |
 | `is_checklist` | boolean |  |  |
+| `checked_folded` | boolean |  | The "Checked (N)" group of the checklist is folded: one state for the note, the last write wins, not recorded in the history |
 | `position` | [Position](#schema-position) |  |  |
 | `due_date` | [Date](#schema-date) or null |  | Due date (D-121), wall-clock in the owner's zone |
 | `due_time` | [LocalTime](#schema-localtime) or null |  | Optional time of the due date (HH:MM); needs due_date |
@@ -4186,6 +4343,7 @@ Type: string; min length `15`, max length `128`
 | `pinned` | boolean |  |  |
 | `archived` | boolean |  |  |
 | `is_checklist` | boolean |  |  |
+| `checked_folded` | boolean |  | The "Checked (N)" group of the checklist is folded: one state for the note, the last write wins, not recorded in the history |
 | `position` | [Position](#schema-position) |  |  |
 | `due_date` | [Date](#schema-date) or null |  | Due date (D-121), wall-clock in the owner's zone |
 | `due_time` | [LocalTime](#schema-localtime) or null |  | Optional time of the due date (HH:MM); needs due_date |

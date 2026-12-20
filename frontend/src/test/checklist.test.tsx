@@ -10,6 +10,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import { comparePositions } from "@/lib/position";
+import { undoHistory } from "@/lib/undo";
 import { localDb } from "@/sync/db";
 
 import { json, me, noPush, renderApp, stubApi } from "./fake-api";
@@ -99,7 +100,8 @@ describe("checklists", { timeout: 20_000 }, () => {
     });
   });
 
-  it("New list: Enter adds the next item, Backspace removes an empty one, Alt+↑ moves one; Save writes them in order", async () => {
+  // +++===+++ 2026-12-18 — Hasan Alizada — HAAL-268 (D-162). Done closes and writes; no notification; Ctrl+Z undoes the opening.
+  it("New list: Enter adds the next item, Backspace removes an empty one, Alt+↑ moves one; Done writes them in order", async () => {
     const { user, db } = await open();
     await user.click(await screen.findByRole("button", { name: "New list" }));
     const editor = await screen.findByRole("dialog", { name: "New note" });
@@ -115,8 +117,15 @@ describe("checklists", { timeout: 20_000 }, () => {
     // UAT finding F18: the keys are named to assistive technology, and the move is told.
     expect(within(editor).getByLabelText("Item 2")).toHaveAttribute("aria-keyshortcuts", "Alt+ArrowUp Alt+ArrowDown");
     expect(within(editor).getByText("“Socks” moved to place 2 of 3")).toBeInTheDocument();
-    await user.click(within(editor).getByRole("button", { name: "Save" }));
-    await screen.findByText("Created Packing");
+    await user.click(within(editor).getByRole("button", { name: "Done" }));
+    await waitFor(async () => {
+      expect(await outbox()).toHaveLength(4);
+    });
+    // The modal editor blocks the page until it has closed.
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "New note" })).not.toBeInTheDocument();
+    });
+    expect(screen.queryByText("Created Packing")).not.toBeInTheDocument();
 
     const writes = await outbox();
     expect(writes[0]).toMatchObject({ entity_type: "item", op: "create", data: { kind: "note", is_checklist: true } });
@@ -129,17 +138,16 @@ describe("checklists", { timeout: 20_000 }, () => {
     const positions = writes.slice(1).map((entry) => String(entry.data?.position));
     expect([...positions].sort(comparePositions)).toEqual(positions);
 
-    const toast = await screen.findByText("Created Packing");
-    // The modal editor blocks the page until it has closed.
     await waitFor(() => {
-      expect(screen.queryByRole("dialog", { name: "New note" })).not.toBeInTheDocument();
+      expect(undoHistory().done.at(-1)?.kind).toBe("batch");
     });
-    await user.click(within(toast.closest("li") ?? document.body).getByRole("button", { name: "Undo" }));
+    await user.keyboard("{Control>}z{/Control}");
     await waitFor(async () => {
       expect((await db.items.get(String(writes[0]?.entity_id)))?.deleted_at).toBeTruthy();
     });
   });
 
+  // +++===+++ 2026-12-18 — Hasan Alizada — HAAL-268 (D-162). The tick goes with the note's own write, without a notification.
   it("checking in the editor sends an item to Checked; Remove checklist deletes the items", async () => {
     const { user } = await open();
     await user.click(await screen.findByRole("button", { name: "Open Shopping" }));
@@ -148,21 +156,22 @@ describe("checklists", { timeout: 20_000 }, () => {
     await user.click(within(editor).getByRole("checkbox", { name: "Milk" }));
     expect(within(editor).getByRole("button", { name: "Checked (2)" })).toHaveAttribute("aria-expanded", "true");
     expect(within(editor).getByLabelText("Item 1")).toHaveValue("Thing 1");
-    // HAAL-254: the tick of a stored item is written at once; Save has nothing more to write for it.
-    await screen.findByText("Checked Milk");
-    await user.click(within(editor).getByRole("button", { name: "Save" }));
+    await user.click(within(editor).getByRole("button", { name: "Done" }));
     await waitFor(() => {
       expect(screen.queryByRole("dialog", { name: "Edit note" })).not.toBeInTheDocument();
     });
-    expect(await outbox()).toMatchObject([
-      { entity_type: "checklist_item", entity_id: ITEMS[0]?.id, op: "update", data: { checked: true } },
-    ]);
+    await waitFor(async () => {
+      expect(await outbox()).toMatchObject([
+        { entity_type: "checklist_item", entity_id: ITEMS[0]?.id, op: "update", data: { checked: true } },
+      ]);
+    });
+    expect(screen.queryByText("Checked Milk")).not.toBeInTheDocument();
 
     await user.click(await screen.findByRole("button", { name: "Open Shopping" }));
     const again = await screen.findByRole("dialog", { name: "Edit note" });
     await user.click(within(again).getByRole("button", { name: "Remove checklist" }));
     await user.type(within(again).getByLabelText("Note"), "Just text now");
-    await user.click(within(again).getByRole("button", { name: "Save" }));
+    await user.click(within(again).getByRole("button", { name: "Done" }));
     await waitFor(async () => {
       const writes = await outbox();
       expect(writes.filter((entry) => entry.entity_type === "checklist_item" && entry.op === "delete")).toHaveLength(

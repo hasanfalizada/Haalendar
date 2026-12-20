@@ -3,9 +3,10 @@
 // checklist comes before the text; a tick of a stored item in the editor is written at once (notification, undo, no
 // question on closing), a new item's tick waits for Save, and an undone tick goes back in a form with other changes.
 import { screen, waitFor, within } from "@testing-library/react";
-import userEvent, { PointerEventsCheckLevel } from "@testing-library/user-event";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
+import { undoHistory } from "@/lib/undo";
 import { localDb } from "@/sync/db";
 
 import { json, me, noPush, renderApp, stubApi } from "./fake-api";
@@ -113,75 +114,122 @@ describe("checklist notes as in Google Keep", { timeout: 20_000 }, () => {
     await user.click(remove);
     const add = within(editor).getByRole("button", { name: "Add checklist" });
     expect(add.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // HAAL-268: the change saves itself; the test ends once it is written.
+    await waitFor(
+      async () => {
+        expect(await outbox()).toHaveLength(4); // the note and its three items
+      },
+      { timeout: 3000 },
+    );
   });
 
-  it("a tick in the editor is written at once and closing asks nothing; a new item's tick waits for Save", async () => {
+  // +++===+++ 2026-12-18 — Hasan Alizada — HAAL-268 (D-162). A tick goes with the note's own save a moment later,
+  // without a notification; closing asks nothing; a new item and its tick go the same way.
+  it("a tick in the editor saves itself without a notification and closing asks nothing; a new item too", async () => {
     const { user, db } = await open();
     const editor = await openEditor(user);
     await user.click(within(editor).getByRole("checkbox", { name: "Milk" }));
-    await screen.findByText("Checked Milk");
-    expect(await outbox()).toMatchObject([
-      {
-        entity_type: "checklist_item",
-        entity_id: MILK.id,
-        op: "update",
-        base: { checked: false },
-        data: { checked: true },
+    await waitFor(
+      async () => {
+        expect(await outbox()).toMatchObject([
+          {
+            entity_type: "checklist_item",
+            entity_id: MILK.id,
+            op: "update",
+            base: { checked: false },
+            data: { checked: true },
+          },
+        ]);
       },
-    ]);
-    await waitFor(async () => {
-      expect((await db.checklistItems.get(MILK.id))?.checked).toBe(true);
-    });
+      { timeout: 3000 },
+    );
+    expect(screen.queryByText("Checked Milk")).not.toBeInTheDocument();
+    expect((await db.checklistItems.get(MILK.id))?.checked).toBe(true);
     await user.click(within(editor).getByRole("button", { name: "Close" }));
     await waitFor(() => {
       expect(screen.queryByRole("dialog", { name: "Edit note" })).not.toBeInTheDocument();
     });
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
 
-    // A new item is not stored yet: its tick goes with Save, together with the item.
     await user.click(await screen.findByRole("button", { name: "Open Shopping" }));
     const again = await screen.findByRole("dialog", { name: "Edit note" });
-    await user.click(within(again).getByLabelText("Item 1"));
+    await user.click(await within(again).findByLabelText("Item 1"));
     await user.keyboard("{End}{Enter}Butter");
     await user.click(within(again).getByRole("checkbox", { name: "Butter" }));
-    expect(await outbox()).toHaveLength(1);
-    await user.click(within(again).getByRole("button", { name: "Save" }));
-    await screen.findByText("Saved Shopping");
-    const created = (await outbox()).filter((entry) => entry.entity_type === "checklist_item" && entry.op === "create");
-    expect(created).toMatchObject([{ data: { text: "Butter", checked: true } }]);
+    await user.click(within(again).getByRole("button", { name: "Done" }));
+    await waitFor(async () => {
+      const created = (await outbox()).filter(
+        (entry) => entry.entity_type === "checklist_item" && entry.op === "create",
+      );
+      expect(created).toMatchObject([{ data: { text: "Butter", checked: true } }]);
+    });
   });
 
-  it("an undone tick goes back in a form with other changes, and Save writes only those", async () => {
+  // +++===+++ 2026-12-18 — Hasan Alizada — HAAL-268 (D-162). The writes of one opening are one undo step.
+  it("one opening is one undo step: Ctrl+Z after closing brings the note back as it was", async () => {
     const { user, db } = await open();
     const editor = await openEditor(user);
     await user.type(within(editor).getByLabelText("Title"), " list");
     await user.click(within(editor).getByRole("checkbox", { name: "Bread" }));
-    const toast = await screen.findByText("Checked Bread");
+    await waitFor(
+      async () => {
+        expect((await db.items.get(SHOPPING))?.title).toBe("Shopping list");
+      },
+      { timeout: 3000 },
+    );
+    await user.type(within(editor).getByLabelText("Note"), " too");
+    await user.click(within(editor).getByRole("button", { name: "Done" }));
     await waitFor(async () => {
-      expect((await db.checklistItems.get(BREAD.id))?.checked).toBe(true);
+      expect((await db.items.get(SHOPPING))?.body).toBe("For the weekend too");
     });
-    // The open dialog turns pointer events off around it; styles.css turns them on for the toasts, but jsdom loads no
-    // CSS (the live check clicks Undo in a browser).
-    const past = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
-    await past.click(within(toast.closest("li") ?? document.body).getByRole("button", { name: "Undo" }));
-    await waitFor(async () => {
-      expect((await db.checklistItems.get(BREAD.id))?.checked).toBe(false);
-    });
+    expect((await db.checklistItems.get(BREAD.id))?.checked).toBe(true);
     await waitFor(() => {
-      expect(within(editor).getByRole("checkbox", { name: "Bread" })).not.toBeChecked();
+      expect(undoHistory().done.at(-1)?.kind).toBe("batch");
     });
-    expect(within(editor).getByLabelText("Title")).toHaveValue("Shopping list");
 
-    await user.click(within(editor).getByRole("button", { name: "Save" }));
-    await screen.findByText("Saved Shopping list");
-    const note = (await outbox()).filter((entry) => entry.entity_type === "item");
-    expect(note).toMatchObject([{ op: "update", data: { title: "Shopping list" } }]);
+    await user.keyboard("{Control>}z{/Control}");
+    await waitFor(async () => {
+      expect((await db.items.get(SHOPPING))?.title).toBe("Shopping");
+    });
+    expect((await db.items.get(SHOPPING))?.body).toBe("For the weekend");
     expect((await db.checklistItems.get(BREAD.id))?.checked).toBe(false);
   });
 
   // +++===+++ 2026-12-16 — Hasan Alizada — HAAL-260 (maintainer decision, 2026-12-16). Ctrl+S saves the note also when
   // the focus is on the dialog itself, as after a click on an empty place of it once the new items are typed.
-  it("Ctrl+S saves new items also with the focus on the dialog itself", async () => {
+  // +++===+++ 2026-12-17 — Hasan Alizada — HAAL-267 (D-161). The folded "Checked (N)" group is kept in the note at
+  // once and quietly: no notification, no question on closing, and the note opens folded again.
+  it("the folded checked group is written at once without a notification and the note opens folded", async () => {
+    const { user, db } = await open();
+    const editor = await openEditor(user);
+    const group = within(editor).getByRole("button", { name: /^Checked \(1\)/ });
+    expect(group).toHaveAttribute("aria-expanded", "true");
+    expect(within(editor).getByLabelText("Item 3")).toHaveValue("Eggs");
+    await user.click(group);
+    expect(group).toHaveAttribute("aria-expanded", "false");
+    expect(within(editor).queryByDisplayValue("Eggs")).not.toBeInTheDocument();
+    await waitFor(async () => {
+      expect(await outbox()).toMatchObject([
+        { entity_type: "item", entity_id: SHOPPING, op: "update", data: { checked_folded: true } },
+      ]);
+    });
+    await waitFor(async () => {
+      expect((await db.items.get(SHOPPING))?.checked_folded).toBe(true);
+    });
+    expect(screen.queryByRole("status", { name: /Shopping/ })).not.toBeInTheDocument();
+    await user.click(within(editor).getByRole("button", { name: "Close" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "Edit note" })).not.toBeInTheDocument();
+    });
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+
+    await user.click(await screen.findByRole("button", { name: "Open Shopping" }));
+    const again = await screen.findByRole("dialog", { name: "Edit note" });
+    expect(within(again).getByRole("button", { name: /^Checked \(1\)/ })).toHaveAttribute("aria-expanded", "false");
+    expect(within(again).queryByDisplayValue("Eggs")).not.toBeInTheDocument();
+  });
+
+  it("Ctrl+S writes new items at once also with the focus on the dialog itself, and the note stays open", async () => {
     const { user, db } = await open();
     const editor = await openEditor(user);
     await user.click(within(editor).getByLabelText("Item 2"));
@@ -189,10 +237,10 @@ describe("checklist notes as in Google Keep", { timeout: 20_000 }, () => {
     editor.focus();
     expect(document.activeElement).toBe(editor);
     await user.keyboard("{Control>}s{/Control}");
-    await waitFor(() => {
-      expect(screen.queryByRole("dialog", { name: "Edit note" })).toBeNull();
+    await waitFor(async () => {
+      const texts = (await db.checklistItems.where("item_id").equals(SHOPPING).toArray()).map((row) => row.text);
+      expect(texts).toContain("Butter");
     });
-    const texts = (await db.checklistItems.where("item_id").equals(SHOPPING).toArray()).map((row) => row.text);
-    expect(texts).toContain("Butter");
+    expect(screen.getByRole("dialog", { name: "Edit note" })).toBeInTheDocument();
   });
 });

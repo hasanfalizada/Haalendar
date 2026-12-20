@@ -52,6 +52,7 @@ from haalendar.planning.boards_api import router as boards_router
 from haalendar.planning.convert_api import router as convert_router
 from haalendar.planning.feeds_api import router as feeds_router
 from haalendar.planning.ics_api import router as ics_router
+from haalendar.planning.subscriptions_api import router as subscriptions_router
 from haalendar.preferences.api import router as settings_router
 from haalendar.push.api import router as push_router
 from haalendar.security.guards import BodyGuard, CsrfOriginGuard, DemoGuard, HostGuard, RateLimitGuard
@@ -169,6 +170,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(sync_router, prefix=API_PREFIX)
     app.include_router(ics_router, prefix=API_PREFIX)  # +++===+++ 2026-10-29 — Hasan Alizada — HAAL-095
     app.include_router(feeds_router, prefix=API_PREFIX)  # +++===+++ 2026-12-06 — Hasan Alizada — HAAL-240
+    app.include_router(
+        subscriptions_router, prefix=API_PREFIX
+    )  # +++===+++ 2026-12-19 — Hasan Alizada — HAAL-269
     app.include_router(boards_router, prefix=API_PREFIX)  # +++===+++ 2026-10-30 — Hasan Alizada — HAAL-119
     # +++===+++ 2026-11-25 13:10 +04 — Hasan Alizada — HAAL-122. Converting items (D-125).
     app.include_router(convert_router, prefix=API_PREFIX)

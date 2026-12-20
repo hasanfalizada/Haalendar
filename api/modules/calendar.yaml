@@ -184,6 +184,66 @@ paths:
       responses:
         '200': { description: iCalendar feed, content: { text/calendar: { schema: { type: string } } } }
         '404': { $ref: '../components/common.yaml#/components/responses/NotFound' }
+  # +++===+++ 2026-12-19 — Hasan Alizada — HAAL-269 (D-163). A calendar subscribed by its ICS link: a read-only calendar
+  # of its own whose events the server reads from the link on a schedule. The link is never sent back (it is a secret).
+  calendar_subscriptions:
+    get:
+      tags: [calendar]
+      operationId: listCalendarSubscriptions
+      summary: The caller's subscribed calendars, whether subscribing is on here, and the intervals offered — FR-CAL-38
+      responses:
+        '200': { description: Subscriptions, content: { application/json: { schema: { $ref: '#/components/schemas/CalendarSubscriptionList' } } } }
+        '401': { $ref: '../components/common.yaml#/components/responses/Unauthorized' }
+    post:
+      tags: [calendar]
+      operationId: createCalendarSubscription
+      summary: Subscribe to a calendar by its link (https:// or webcal://)
+      description: >-
+        The link is read at once (public addresses only, at most 5 MB and 5000 events, 20 s); then a new calendar is
+        made with its events (name: the one given, else the source's own, else the link's host). 422 with the reason
+        when the link cannot be read (errors[0].code: scheme, credentials, url, address, unreachable, timeout,
+        too_large, redirects, not_found, denied, http, not_calendar); 409 when subscriptions are turned off here or the
+        caller has 20 already.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CalendarSubscriptionInput' } } }
+      responses:
+        '201': { description: The subscription and what was read, content: { application/json: { schema: { $ref: '#/components/schemas/CalendarSubscriptionResult' } } } }
+        '401': { $ref: '../components/common.yaml#/components/responses/Unauthorized' }
+        '409': { $ref: '../components/common.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components/common.yaml#/components/responses/ValidationFailed' }
+  calendar_subscription:
+    patch:
+      tags: [calendar]
+      operationId: updateCalendarSubscription
+      summary: Change the refresh interval, or replace the link (read at once, as on subscribing)
+      parameters:
+        - $ref: '../components/common.yaml#/components/parameters/Id'
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CalendarSubscriptionPatch' } } }
+      responses:
+        '200': { description: The subscription (and what was read for a new link), content: { application/json: { schema: { $ref: '#/components/schemas/CalendarSubscriptionResult' } } } }
+        '401': { $ref: '../components/common.yaml#/components/responses/Unauthorized' }
+        '404': { $ref: '../components/common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components/common.yaml#/components/responses/Conflict' }
+        '422': { $ref: '../components/common.yaml#/components/responses/ValidationFailed' }
+  calendar_subscription_refresh:
+    post:
+      tags: [calendar]
+      operationId: refreshCalendarSubscription
+      summary: Read the link now
+      description: >-
+        At most once a minute (429). A failed read is no error of the request: `report` is null and the subscription
+        says why in `last_error`. 409 when subscriptions are turned off here or the calendar is archived.
+      parameters:
+        - $ref: '../components/common.yaml#/components/parameters/Id'
+      responses:
+        '200': { description: The subscription and what was read, content: { application/json: { schema: { $ref: '#/components/schemas/CalendarSubscriptionResult' } } } }
+        '401': { $ref: '../components/common.yaml#/components/responses/Unauthorized' }
+        '404': { $ref: '../components/common.yaml#/components/responses/NotFound' }
+        '409': { $ref: '../components/common.yaml#/components/responses/Conflict' }
+        '429': { $ref: '../components/common.yaml#/components/responses/TooManyRequests' }
 
   events:
     post:
@@ -354,6 +414,59 @@ components:
   schemas:
     # +++===+++ 2026-12-06 14:30 +04 — Hasan Alizada — HAAL-240 (D-154). A subscription link: `url` is the https address,
     # `webcal_url` the same for calendar apps that open webcal: links (an iPhone subscribes from it).
+    CalendarSubscription:
+      type: object
+      required: [id, calendar_id, host, interval_minutes, next_at, last_attempt_at, last_success_at, last_error]
+      properties:
+        id: { $ref: '../components/common.yaml#/components/schemas/Uuid' }
+        calendar_id: { $ref: '../components/common.yaml#/components/schemas/Uuid' }
+        host: { type: string, description: 'The host of the link (the link itself is never sent back)' }
+        interval_minutes: { type: integer, minimum: 1, maximum: 1440 }
+        next_at: { $ref: '../components/common.yaml#/components/schemas/Timestamp' }
+        last_attempt_at: { oneOf: [{ $ref: '../components/common.yaml#/components/schemas/Timestamp' }, { type: 'null' }] }
+        last_success_at: { oneOf: [{ $ref: '../components/common.yaml#/components/schemas/Timestamp' }, { type: 'null' }] }
+        last_error: { type: [string, 'null'], description: 'The reason of the last failed read (the codes of the create errors, unreadable), null after a good one' }
+    CalendarSubscriptionList:
+      type: object
+      required: [enabled, intervals, max, subscriptions]
+      properties:
+        enabled: { type: boolean, description: 'Subscribing is on here (off by the operator, and always in demo mode)' }
+        intervals: { type: array, items: { type: integer }, description: 'The refresh intervals offered, in minutes' }
+        max: { type: integer, description: 'How many subscriptions a user may have' }
+        subscriptions: { type: array, items: { $ref: '#/components/schemas/CalendarSubscription' } }
+    CalendarSubscriptionInput:
+      type: object
+      additionalProperties: false
+      required: [url]
+      properties:
+        url: { type: string, minLength: 1, maxLength: 2000 }
+        name: { type: [string, 'null'], maxLength: 100 }
+        color: { $ref: '../components/common.yaml#/components/schemas/Color' }
+        interval_minutes: { type: integer, minimum: 1, maximum: 1440, default: 60, description: 'One of the intervals offered' }
+    CalendarSubscriptionPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        url: { type: string, minLength: 1, maxLength: 2000 }
+        interval_minutes: { type: integer, minimum: 1, maximum: 1440 }
+    CalendarSubscriptionReport:
+      type: object
+      required: [added, changed, removed, unchanged, skipped, skipped_events]
+      properties:
+        added: { type: integer }
+        changed: { type: integer }
+        removed: { type: integer, description: 'Events gone from the source, moved to the trash' }
+        unchanged: { type: boolean, description: 'The source said nothing changed (ETag / Last-Modified)' }
+        skipped: { type: integer }
+        skipped_events:
+          type: array
+          items: { type: object, required: [title, reason], properties: { title: { type: string }, reason: { type: string } } }
+    CalendarSubscriptionResult:
+      type: object
+      required: [subscription]
+      properties:
+        subscription: { $ref: '#/components/schemas/CalendarSubscription' }
+        report: { oneOf: [{ $ref: '#/components/schemas/CalendarSubscriptionReport' }, { type: 'null' }] }
     CalendarFeed:
       type: object
       required: [active]
@@ -375,6 +488,8 @@ components:
             color: { $ref: '../components/common.yaml#/components/schemas/Color' }
             is_default: { type: boolean }
             archived_at: { oneOf: [{ $ref: '../components/common.yaml#/components/schemas/Timestamp' }, { type: 'null' }] }
+            # +++===+++ 2026-12-19 — Hasan Alizada — HAAL-269 (D-163).
+            is_subscription: { type: boolean, description: 'Its events come from an ICS link: read-only for everyone (409 invalid_state), shared for viewing only, never the default' }
             permission: { type: string, enum: [owner, edit, view], description: Current user's access }
     CalendarInput:
       type: object

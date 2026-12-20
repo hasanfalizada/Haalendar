@@ -1509,6 +1509,55 @@
     "hidden": "Link işləyir, lakin serverin açarı dəyişdikdən sonra onun ünvanını göstərmək mümkün deyil. Ünvanı görmək üçün yeni link yaradın.",
     "secret": "Ünvanı bilən hər kəs tədbirləri görür. Onu heç kimə verməyin; əgər yayılıbsa, yeni link yaradın — əvvəlki dərhal işləməyəcək."
   },
+  "subscriptions": {
+    "subscribeItem": "Keçidlə təqvimə abunə ol",
+    "subscribeTitle": "Keçidlə təqvimə abunə",
+    "intro": "Təqvim xidmətinin abunə üçün verdiyi keçidi yapışdırın (ICS və ya webcal, məsələn Zoho-nun şəxsi ünvanı, təqvim serveri, bayramlar siyahısı). Haalendar onu indi oxuyacaq və sonra özü yenidən oxuyacaq.",
+    "link": "Keçid",
+    "name": "Ad (istəyə bağlı: əks halda təqvimin öz adı)",
+    "interval": "Yenidən oxu",
+    "everyMinutes_one": "hər {{count}} dəqiqədən bir",
+    "everyMinutes_other": "hər {{count}} dəqiqədən bir",
+    "everyHours_one": "hər saat",
+    "everyHours_other": "hər {{count}} saatdan bir",
+    "readOnly": "Onun tədbirləri burada yalnız oxunur: onları təqvimin gəldiyi yerdə dəyişin. Onlara qoyduğunuz xatırlatmalar işləyir.",
+    "secret": "Keçid şifrələnmiş saxlanılır və bir daha göstərilmir — yalnız ünvanının hostu görünür.",
+    "subscribe": "Abunə ol",
+    "reading": "Keçid oxunur…",
+    "subscribed_one": "Abunə oldunuz: {{count}} tədbir",
+    "subscribed_other": "Abunə oldunuz: {{count}} tədbir",
+    "mark": "· abunə",
+    "item": "Abunə ayarları…",
+    "title": "Abunə: {{name}}",
+    "source": "Mənbə",
+    "lastRead": "Son oxunma",
+    "nextRead": "Növbəti oxunma",
+    "off": "Bu quraşdırmada söndürülüb",
+    "lastFailed": "{{when}} oxunmadı: {{reason}}",
+    "refreshNow": "İndi yenilə",
+    "replaceLink": "Keçidi dəyiş…",
+    "newLink": "Yeni keçid",
+    "saveLink": "Oxu və saxla",
+    "intervalSaved": "Saxlanıldı",
+    "unchanged": "Mənbədə heç nə dəyişməyib",
+    "refreshed": "Oxundu: {{added}} yeni, {{changed}} dəyişib, {{removed}} silinib",
+    "tooSoon": "Keçid indicə oxundu: bir dəqiqədən sonra yenidən cəhd edin",
+    "error": {
+      "scheme": "https:// və ya webcal:// keçidi lazımdır",
+      "credentials": "İstifadəçi adı və parolu olmayan keçid lazımdır",
+      "url": "Bu keçid deyil",
+      "address": "Keçid ictimai olmayan ünvana aparır",
+      "unreachable": "Keçidin serverinə çatmaq mümkün deyil",
+      "timeout": "Keçidin serveri vaxtında cavab vermədi",
+      "too_large": "Təqvim 5 MB-dan böyükdür",
+      "redirects": "Keçid çox tez-tez və ya təhlükəli ünvana yönləndirir",
+      "not_found": "Server bu keçiddə heç nə olmadığını deyir",
+      "denied": "Server keçidi rədd edir: giriş tələb oluna və ya keçid dəyişdirilmiş ola bilər",
+      "http": "Server xəta ilə cavab verdi",
+      "not_calendar": "Bu keçiddə təqvim yoxdur (ən çox 5000 tədbir)",
+      "unreadable": "Keçid burada artıq oxunmur: onu dəyişin"
+    }
+  },
   "todo": {
     "untitled": "Adsız qeyd",
     "newButton": "Yeni qeyd",
@@ -1569,7 +1618,8 @@
       "leave": "Tərk et",
       "sharedEdit": "Sahibi: {{name}} · redaktə edə bilərsiniz",
       "sharedView": "Sahibi: {{name}} · yalnız baxa bilərsiniz",
-      "shareSyncing": "Paylaşım qeyd sinxronlaşdırıldıqdan sonra mümkündür."
+      "shareSyncing": "Paylaşım qeyd sinxronlaşdırıldıqdan sonra mümkündür.",
+      "done": "Hazır"
     },
     "done": {
       "created": "Yaradıldı: {{title}}",
@@ -1582,7 +1632,8 @@
       "deleted": "Silindi: {{title}} — zibil qutusundadır",
       "checked": "İşarələndi: {{item}}",
       "unchecked": "İşarə götürüldü: {{item}}",
-      "move": "Köçürüldü: {{title}}"
+      "move": "Köçürüldü: {{title}}",
+      "emptyDeleted": "Boş qeyd {{title}} zibil qutusuna köçürüldü"
     },
     "newList": "Yeni siyahı",
     "checklist": {

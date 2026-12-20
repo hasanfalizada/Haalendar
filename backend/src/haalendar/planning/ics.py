@@ -67,6 +67,9 @@ class Draft:
     # A replaced occurrence: the date of its series it replaces.
     recurrence_of: date | None = None
     cancelled: bool = False
+    # +++===+++ 2026-12-19 — Hasan Alizada — HAAL-269. An extra date (RDATE) made into a one-off event: the UID of its
+    # series, so a subscription keeps them together (D-163).
+    series_uid: str | None = None
 
 
 @dataclass
@@ -363,7 +366,7 @@ def parse(raw: bytes, profile_zone: str, color: str) -> Parsed:
                     draft.data["start_date"]
                 )
                 copy["start_date"], copy["end_date"] = day.isoformat(), (day + span).isoformat()
-                parsed.events.append(Draft(uid=None, title=draft.title, data=copy))
+                parsed.events.append(Draft(uid=None, title=draft.title, data=copy, series_uid=draft.uid))
     if others:
         parsed.warnings.append(f"{others} tasks or journal entries were left out: only events are imported")
     if alarms:

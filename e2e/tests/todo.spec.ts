@@ -8,7 +8,7 @@ test("creates a note that is still there after a reload", async ({ page }) => {
   await page.getByRole("button", { name: "New note" }).first().click();
   const editor = page.getByRole("dialog", { name: "New note" });
   await editor.getByLabel("Title").fill(title);
-  await editor.getByRole("button", { name: "Save" }).click();
+  await editor.getByRole("button", { name: "Done" }).click();
   await expect(editor).toBeHidden();
   await expect(page.getByRole("article", { name: title })).toBeVisible();
 
@@ -35,7 +35,7 @@ test("labels a note and filters by the label", async ({ page }) => {
       await expect(dialog).toBeHidden();
       await expect(editor.getByRole("button", { name, pressed: true })).toBeVisible();
     }
-    await editor.getByRole("button", { name: "Save" }).click();
+    await editor.getByRole("button", { name: "Done" }).click();
     await expect(editor).toBeHidden();
   }
   await expect(page.getByRole("article", { name: title })).toContainText(name);
@@ -60,7 +60,7 @@ test("orders notes by keyboard and by dragging, and keeps the list layout", asyn
     await page.getByRole("button", { name: "New note" }).first().click();
     const editor = page.getByRole("dialog", { name: "New note" });
     await editor.getByLabel("Title").fill(title);
-    await editor.getByRole("button", { name: "Save" }).click();
+    await editor.getByRole("button", { name: "Done" }).click();
     await expect(editor).toBeHidden();
   }
   // Both are in the same section (the user's unpinned notes), whatever its heading.
@@ -122,7 +122,7 @@ test("gives a note a due date that is still there after a reload", async ({ page
   await editor.getByLabel("Due date").fill("2020-01-15");
   await editor.getByLabel("Time (optional)").fill("09:30");
   const pushed = page.waitForResponse((r) => r.url().endsWith("/api/v1/sync/push") && r.ok());
-  await editor.getByRole("button", { name: "Save" }).click();
+  await editor.getByRole("button", { name: "Done" }).click();
   await expect(editor).toBeHidden();
   const card = page.getByRole("article", { name: title });
   await expect(card.getByLabel(/^Overdue, due .*2020/)).toBeVisible();

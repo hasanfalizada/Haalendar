@@ -18,6 +18,34 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-20
+
+New: subscribe to a calendar kept elsewhere (Zoho, a calendar server, a list of holidays) by its ICS link — a read-only
+calendar that follows the source on an interval of your choice — and notes that save themselves as in Google Keep,
+with a checklist that remembers its folded **Checked** group. The database gets two new migrations that run by
+themselves on start. `.env`, `compose.yaml` and the backup format stay as they are (the two new settings
+`HAALENDAR_ICS_SUBSCRIPTIONS` and `HAALENDAR_ICS_SUBSCRIPTION_MIN_MINUTES` are optional), so an upgrade is the image tag
+alone ([usual steps](docs/guide/admin/install.md#3-upgrade)). Going back to 1.7.3 needs the backup made before the
+upgrade together with the previous image ([roll back](docs/guide/admin/install.md#roll-back-an-upgrade)).
+
+### Added
+
+- Subscribing to an external calendar by its ICS link (Zoho, a calendar server, a holiday list): the server keeps a
+  read-only calendar in line with the link on an interval of 15 min, 1 h, 6 h or 24 h and on request; the links are
+  read from public addresses only and stored encrypted; operators can turn it off (`HAALENDAR_ICS_SUBSCRIPTIONS`), and
+  it is off in demo mode (D-163, migration 0049). In the calendar list: **Subscribe to a calendar by link**, a
+  subscribed calendar marked and read only, **Subscription settings…** with the last read, the interval and **Refresh
+  now**.
+
+### Changed
+
+- A note saves itself, as in Google Keep: every change is written about a second after the last one, at once with
+  `Ctrl+S` and when the note is closed with **Done**; closing never asks. The changes of one opening are one step of
+  **Undo**; a new note left empty is not made, and a note emptied in the editor goes to the trash when it closes
+  (D-162).
+- A checklist note remembers whether its **Checked** group is folded: it opens as it was left, on every device. Folding
+  is saved at once, without a notification (D-161). Migration 0048.
+
 ## [1.7.3] - 2026-12-17
 
 A fix release for the calendar sidebar: two quick clicks on the box of a calendar or of a layer of due dates leave it
@@ -475,7 +503,8 @@ which stays available under the tag [`legacy`](https://github.com/hasanfalizada/
 - The minor findings of the acceptance test are open; they are listed in
   [the acceptance record](docs/requirements/uat.md#6-findings).
 
-[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.7.3...development
+[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.8.0...development
+[1.8.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.8.0
 [1.7.3]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.7.3
 [1.7.2]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.7.2
 [1.7.1]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.7.1

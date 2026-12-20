@@ -1509,6 +1509,55 @@
     "hidden": "The link works, but its address cannot be shown after a change of the server's key. Create a new link to see it.",
     "secret": "Anyone who has the address sees the events. Give it to nobody; if it got out, create a new link: the previous one stops at once."
   },
+  "subscriptions": {
+    "subscribeItem": "Subscribe to a calendar by link",
+    "subscribeTitle": "Subscribe to a calendar by link",
+    "intro": "Paste the link a calendar service gives for subscribing (an ICS or webcal link, e.g. Zoho's private address, a calendar server, a holiday list). Haalendar reads it now and then again on its own.",
+    "link": "Link",
+    "name": "Name (optional: else the calendar's own)",
+    "interval": "Read it again",
+    "everyMinutes_one": "every {{count}} minute",
+    "everyMinutes_other": "every {{count}} minutes",
+    "everyHours_one": "every hour",
+    "everyHours_other": "every {{count}} hours",
+    "readOnly": "Its events are read only here: change them where the calendar comes from. Your own reminders on them work.",
+    "secret": "The link is kept encrypted and never shown again — only its address's host.",
+    "subscribe": "Subscribe",
+    "reading": "Reading the link…",
+    "subscribed_one": "Subscribed: {{count}} event",
+    "subscribed_other": "Subscribed: {{count}} events",
+    "mark": "· subscribed",
+    "item": "Subscription settings…",
+    "title": "Subscription: {{name}}",
+    "source": "Source",
+    "lastRead": "Last read",
+    "nextRead": "Next read",
+    "off": "Turned off on this installation",
+    "lastFailed": "Reading it on {{when}} failed: {{reason}}",
+    "refreshNow": "Refresh now",
+    "replaceLink": "Replace link…",
+    "newLink": "New link",
+    "saveLink": "Read and save",
+    "intervalSaved": "Saved",
+    "unchanged": "Nothing changed at the source",
+    "refreshed": "Read: {{added}} new, {{changed}} changed, {{removed}} removed",
+    "tooSoon": "It was read a moment ago: try again in a minute",
+    "error": {
+      "scheme": "Use an https:// or webcal:// link",
+      "credentials": "Use a link with no user name or password in it",
+      "url": "This is not a link",
+      "address": "The link leads to an address that is not public",
+      "unreachable": "The server of the link cannot be reached",
+      "timeout": "The server of the link did not answer in time",
+      "too_large": "The calendar is larger than 5 MB",
+      "redirects": "The link redirects too often or to an unsafe address",
+      "not_found": "The server says there is nothing at this link",
+      "denied": "The server refuses this link: it may need a sign-in or have been replaced",
+      "http": "The server answered with an error",
+      "not_calendar": "There is no calendar with at most 5000 events at this link",
+      "unreadable": "The link can no longer be read here: replace it"
+    }
+  },
   "todo": {
     "untitled": "Untitled note",
     "newButton": "New note",
@@ -1569,7 +1618,8 @@
       "leave": "Leave",
       "sharedEdit": "Shared by {{name}} · you can edit it",
       "sharedView": "Shared by {{name}} · you can view it",
-      "shareSyncing": "Sharing is possible once the note has synced."
+      "shareSyncing": "Sharing is possible once the note has synced.",
+      "done": "Done"
     },
     "done": {
       "created": "Created {{title}}",
@@ -1582,7 +1632,8 @@
       "deleted": "Deleted {{title}} — it is in the trash",
       "checked": "Checked {{item}}",
       "unchecked": "Unchecked {{item}}",
-      "move": "Moved {{title}}"
+      "move": "Moved {{title}}",
+      "emptyDeleted": "Empty note {{title}} moved to the trash"
     },
     "newList": "New list",
     "checklist": {

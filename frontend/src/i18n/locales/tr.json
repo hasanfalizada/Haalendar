@@ -1509,6 +1509,55 @@
     "hidden": "Bağlantı çalışıyor, ancak sunucunun anahtarı değiştikten sonra adresi gösterilemiyor. Adresi görmek için yeni bir bağlantı oluşturun.",
     "secret": "Adresi bilen herkes etkinlikleri görür. Kimseye vermeyin; başkalarının eline geçtiyse yeni bir bağlantı oluşturun — önceki hemen çalışmaz."
   },
+  "subscriptions": {
+    "subscribeItem": "Bağlantıyla takvime abone ol",
+    "subscribeTitle": "Bağlantıyla takvime abonelik",
+    "intro": "Takvim hizmetinin abonelik için verdiği bağlantıyı yapıştırın (ICS veya webcal, örneğin Zoho'nun özel adresi, bir takvim sunucusu, bir tatil listesi). Haalendar onu şimdi okur ve sonra kendisi yeniden okur.",
+    "link": "Bağlantı",
+    "name": "Ad (isteğe bağlı: yoksa takvimin kendi adı)",
+    "interval": "Yeniden oku",
+    "everyMinutes_one": "her {{count}} dakikada bir",
+    "everyMinutes_other": "her {{count}} dakikada bir",
+    "everyHours_one": "her saat",
+    "everyHours_other": "her {{count}} saatte bir",
+    "readOnly": "Etkinlikleri burada salt okunurdur: onları takvimin geldiği yerde değiştirin. Onlara koyduğunuz hatırlatıcılar çalışır.",
+    "secret": "Bağlantı şifreli saklanır ve bir daha gösterilmez — yalnızca adresinin ana makinesi görünür.",
+    "subscribe": "Abone ol",
+    "reading": "Bağlantı okunuyor…",
+    "subscribed_one": "Abone olundu: {{count}} etkinlik",
+    "subscribed_other": "Abone olundu: {{count}} etkinlik",
+    "mark": "· abonelik",
+    "item": "Abonelik ayarları…",
+    "title": "Abonelik: {{name}}",
+    "source": "Kaynak",
+    "lastRead": "Son okuma",
+    "nextRead": "Sonraki okuma",
+    "off": "Bu kurulumda kapalı",
+    "lastFailed": "{{when}} okunamadı: {{reason}}",
+    "refreshNow": "Şimdi yenile",
+    "replaceLink": "Bağlantıyı değiştir…",
+    "newLink": "Yeni bağlantı",
+    "saveLink": "Oku ve kaydet",
+    "intervalSaved": "Kaydedildi",
+    "unchanged": "Kaynakta hiçbir şey değişmedi",
+    "refreshed": "Okundu: {{added}} yeni, {{changed}} değişti, {{removed}} kaldırıldı",
+    "tooSoon": "Bağlantı az önce okundu: bir dakika sonra yeniden deneyin",
+    "error": {
+      "scheme": "https:// veya webcal:// bağlantısı kullanın",
+      "credentials": "Kullanıcı adı ve parola içermeyen bir bağlantı kullanın",
+      "url": "Bu bir bağlantı değil",
+      "address": "Bağlantı herkese açık olmayan bir adrese gidiyor",
+      "unreachable": "Bağlantının sunucusuna ulaşılamıyor",
+      "timeout": "Bağlantının sunucusu zamanında yanıt vermedi",
+      "too_large": "Takvim 5 MB'tan büyük",
+      "redirects": "Bağlantı çok sık ya da güvensiz bir adrese yönlendiriyor",
+      "not_found": "Sunucu bu bağlantıda bir şey olmadığını söylüyor",
+      "denied": "Sunucu bağlantıyı reddediyor: oturum açmak gerekebilir ya da bağlantı değiştirilmiş olabilir",
+      "http": "Sunucu bir hatayla yanıt verdi",
+      "not_calendar": "Bu bağlantıda takvim yok (en fazla 5000 etkinlik)",
+      "unreadable": "Bağlantı burada artık okunamıyor: değiştirin"
+    }
+  },
   "todo": {
     "untitled": "Başlıksız not",
     "newButton": "Yeni not",
@@ -1569,7 +1618,8 @@
       "leave": "Ayrıl",
       "sharedEdit": "Sahibi: {{name}} · düzenleyebilirsiniz",
       "sharedView": "Sahibi: {{name}} · görüntüleyebilirsiniz",
-      "shareSyncing": "Paylaşım, not senkronize edildikten sonra mümkün olur."
+      "shareSyncing": "Paylaşım, not senkronize edildikten sonra mümkün olur.",
+      "done": "Bitti"
     },
     "done": {
       "created": "Oluşturuldu: {{title}}",
@@ -1582,7 +1632,8 @@
       "deleted": "Silindi: {{title}} — çöp kutusunda",
       "checked": "İşaretlendi: {{item}}",
       "unchecked": "İşaret kaldırıldı: {{item}}",
-      "move": "Taşındı: {{title}}"
+      "move": "Taşındı: {{title}}",
+      "emptyDeleted": "Boş not {{title}} çöp kutusuna taşındı"
     },
     "newList": "Yeni liste",
     "checklist": {

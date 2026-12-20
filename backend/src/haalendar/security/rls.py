@@ -49,6 +49,7 @@ PROTECTED_TABLES: dict[str, Literal["container", "share", "audit", "content", "s
     "link": "link",  # HAAL-120: link_policies (either end reads, both read and one writes to change)
     "comment": "content",  # HAAL-114: content_policies (author: author_id)
     "calendar_feed": "self",  # HAAL-240: self_policies (the public feed finds its link through CALENDAR_FEED_FUNCTION_0046)
+    "calendar_subscription": "self",  # HAAL-269: self_policies (the worker finds the due ones through SUBSCRIPTIONS_DUE_FUNCTION_0049)
 }
 
 CURRENT_USER_FUNCTION = """
@@ -257,5 +258,20 @@ AS $$
   SELECT f.owner_id, f.calendar_id FROM calendar_feed f
   WHERE f.token_hash = hash AND f.revoked_at IS NULL
   LIMIT 1
+$$
+"""
+
+
+# +++===+++ 2026-12-19 — Hasan Alizada — HAAL-269 (D-163). The subscribed calendars due for a refresh, before any user is
+# known: ids only, of live calendars that are not archived; the worker then reads each as its owner.
+SUBSCRIPTIONS_DUE_FUNCTION_0049 = """
+CREATE OR REPLACE FUNCTION haalendar_subscriptions_due(at timestamptz, max_rows integer)
+RETURNS TABLE (subscription_id uuid, owner_id uuid)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, public
+AS $$
+  SELECT s.id, s.owner_id FROM calendar_subscription s JOIN calendar c ON c.id = s.calendar_id
+  WHERE s.next_at <= at AND c.deleted_at IS NULL AND c.archived_at IS NULL
+  ORDER BY s.next_at
+  LIMIT max_rows
 $$
 """

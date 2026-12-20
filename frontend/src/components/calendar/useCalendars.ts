@@ -62,7 +62,11 @@ export function useCalendars(user: string | undefined): Calendars {
     );
     const visible = calendars.filter((c) => !c.deleted_at);
     const live = visible.filter((c) => !c.archived_at);
-    const writableIds = new Set(live.filter((c) => c.owner_id === user || editable.has(c.id)).map((c) => c.id));
+    // +++===+++ 2026-12-19 — Hasan Alizada — HAAL-269 (D-163). A subscribed calendar's events come from its link: it is
+    // written by nobody here, its owner included.
+    const writableIds = new Set(
+      live.filter((c) => c.is_subscription !== true && (c.owner_id === user || editable.has(c.id))).map((c) => c.id),
+    );
     const defaultRow = live.find((c) => c.owner_id === user && c.is_default === true);
     const defaultFirst = (a: CalendarRow, b: CalendarRow) =>
       Number(b === defaultRow) - Number(a === defaultRow) || byName(a, b);

@@ -140,6 +140,7 @@ async def create_share(
 ) -> ShareOut:
     kind = _supported(container_kind)
     await require(db, user_id, "share", kind, container_id)
+    await _view_only_subscription(db, kind, container_id, permission)
     grantee = await db.scalar(
         select(UserAccount).where(
             func.lower(UserAccount.email) == grantee_email.strip().lower(),
@@ -202,6 +203,20 @@ async def _active_share(db: AsyncSession, share_id: uuid.UUID) -> Share:
     return share
 
 
+async def _view_only_subscription(
+    db: AsyncSession, kind: ContainerKind, container_id: uuid.UUID, permission: Permission
+) -> None:
+    """+++===+++ 2026-12-19 — Hasan Alizada — HAAL-269 (D-163). A subscribed calendar is shared for viewing only."""
+    if (
+        kind == "calendar"
+        and permission == "edit"
+        and await db.scalar(select(Calendar.is_subscription).where(Calendar.id == container_id))
+    ):
+        raise _validation(
+            "/permission", "subscription", "A subscribed calendar can be shared for viewing only"
+        )
+
+
 async def update_share(
     db: AsyncSession,
     user_id: uuid.UUID,
@@ -212,6 +227,7 @@ async def update_share(
 ) -> ShareOut:
     share = await _active_share(db, share_id)
     await require(db, user_id, "share", _kind_of(share), share.container_id)
+    await _view_only_subscription(db, _kind_of(share), share.container_id, permission)
     if share.version != expected_version:
         current = await _load_view(db, share)
         raise ProblemError(

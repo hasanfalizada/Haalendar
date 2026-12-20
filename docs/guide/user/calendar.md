@@ -90,6 +90,26 @@ Sharing: [Across the app](across-the-app.md#sharing).
 5 MB) to the calendar; importing the same file again skips the events already there, and what cannot be imported is
 listed with the reason. The whole import can be undone. **Export .ics** downloads the calendar for another app.
 
+### Calendars from elsewhere: subscribe by link
+
+The link button beside **+** (**Subscribe to a calendar by link**) brings in a calendar kept somewhere else — Zoho, a
+calendar server (Nextcloud, Fastmail…), a list of public holidays — by the link that service gives for subscribing (an
+ICS or `webcal://` link with its secret inside; a link that needs a user name and password does not work). Give it a
+name if you like (else the calendar's own name is used) and choose how often it is read again: every 15 minutes, every
+hour, every 6 hours or once a day. Haalendar reads the link at once and makes a calendar of its own, marked
+**· subscribed**; then it reads it again on its own, and the events changed, added and removed there follow here
+(removed ones go to the trash). A calendar kept only on your computer, as Thunderbird's local calendars are, has no such
+link: export it to an `.ics` file there and use **Import .ics…** instead.
+
+- The events of a subscribed calendar are **read only**: change them where the calendar comes from. Your own
+  reminders on them work; you can rename it, change its colour, hide it, archive it, delete it and share it — for
+  viewing only.
+- **Subscription settings…** in its menu shows where it comes from (the host only — the link itself is kept encrypted
+  and never shown again), when it was last read and, if a read failed, why; there you change how often it is read,
+  **Refresh now** (at most once a minute) and **Replace link…** when the service gives you a new one.
+- After a failed read the calendar keeps its events and tries again later (in 15 minutes, then an hour, then every 6
+  hours). The administrator of your Haalendar can turn subscribing off; on the public demo it is off.
+
 ### On your phone: the subscription link
 
 **Subscription link…** gives a calendar a read-only address, so that the calendar of your phone, its widgets and your
