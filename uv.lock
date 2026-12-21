@@ -715,7 +715,7 @@ wheels = [
 
 [[package]]
 name = "haalendar-backend"
-version = "1.8.0"
+version = "1.8.1"
 source = { editable = "backend" }
 dependencies = [
     { name = "alembic" },
