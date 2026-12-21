@@ -69,7 +69,7 @@ points to it with ports 80 and 443 open. The bundled Caddy then obtains the HTTP
 DOMAIN=calendar.example.org   # your domain
 
 mkdir haalendar && cd haalendar
-BASE=https://raw.githubusercontent.com/hasanfalizada/Haalendar/v1.8.0
+BASE=https://raw.githubusercontent.com/hasanfalizada/Haalendar/v1.8.1
 curl -fsSLO "$BASE/compose.yaml"
 curl -fsSLO "$BASE/Caddyfile"
 curl -fsSLO "$BASE/scripts/backup.sh"
@@ -79,7 +79,7 @@ chmod 600 .env
 chmod +x backup.sh restore.sh
 
 sed -i \
-  -e "s|^HAALENDAR_IMAGE=.*|HAALENDAR_IMAGE=ghcr.io/hasanfalizada/haalendar:1.8.0|" \
+  -e "s|^HAALENDAR_IMAGE=.*|HAALENDAR_IMAGE=ghcr.io/hasanfalizada/haalendar:1.8.1|" \
   -e "s|^HAALENDAR_PUBLIC_URL=.*|HAALENDAR_PUBLIC_URL=https://$DOMAIN|" \
   -e "s|^HAALENDAR_DOMAIN=.*|HAALENDAR_DOMAIN=$DOMAIN|" \
   -e "s|^HAALENDAR_SECRET_KEY=.*|HAALENDAR_SECRET_KEY=$(openssl rand -hex 32)|" \
@@ -180,6 +180,12 @@ release in the same pull request as the changelog (DEVELOPMENT.md, Releases). --
   users, backups and upgrades.
 
 Haalendar is a personal project: questions are answered as time allows, without guaranteed response times.
+
+## Support the project
+
+Haalendar is free and stays free. If it is useful to you, you can support its development with a donation on
+[Ko-fi](https://ko-fi.com/hasanalizada) — the **Sponsor** button of this repository leads there too, and so does
+**About Haalendar** in the app. Bug reports, ideas and a star on GitHub help as well.
 
 ## License
 

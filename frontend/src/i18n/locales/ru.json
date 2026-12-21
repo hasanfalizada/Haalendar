@@ -1271,7 +1271,8 @@
     "license": "Лицензия: {{name}}",
     "author": "Сайт автора",
     "repository": "Исходный код на GitHub",
-    "licenseText": "Текст лицензии"
+    "licenseText": "Текст лицензии",
+    "donate": "Поддержать проект (Ko-fi)"
   },
   "preferences": {
     "title": "Параметры",

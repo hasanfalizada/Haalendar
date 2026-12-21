@@ -18,6 +18,18 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-21
+
+A small release: a link to support the project on Ko-fi, in **About Haalendar**, in README and as the **Sponsor**
+button of the repository. Nothing changes for an installation: no migration, `.env`, `compose.yaml` and the backup
+format stay as they are, so an upgrade and a roll-back to 1.8.0 are the image tag alone
+([usual steps](docs/guide/admin/install.md#3-upgrade)).
+
+### Added
+
+- Supporting the project: a donation link on Ko-fi in **About Haalendar**, in README and as the **Sponsor** button of
+  the repository; no reminders in the app (D-164).
+
 ## [1.8.0] - 2026-12-20
 
 New: subscribe to a calendar kept elsewhere (Zoho, a calendar server, a list of holidays) by its ICS link — a read-only
@@ -503,7 +515,8 @@ which stays available under the tag [`legacy`](https://github.com/hasanfalizada/
 - The minor findings of the acceptance test are open; they are listed in
   [the acceptance record](docs/requirements/uat.md#6-findings).
 
-[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.8.0...development
+[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.8.1...development
+[1.8.1]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.8.1
 [1.8.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.8.0
 [1.7.3]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.7.3
 [1.7.2]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.7.2

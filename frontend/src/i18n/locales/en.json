@@ -1183,7 +1183,8 @@
     "license": "Licence: {{name}}",
     "author": "Author's website",
     "repository": "Source code on GitHub",
-    "licenseText": "Licence text"
+    "licenseText": "Licence text",
+    "donate": "Support the project (Ko-fi)"
   },
   "preferences": {
     "title": "Preferences",
