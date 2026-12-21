@@ -18,6 +18,11 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+### Added
+
+- Supporting the project: a donation link on Ko-fi in **About Haalendar**, in README and as the **Sponsor** button of
+  the repository; no reminders in the app (D-164).
+
 ## [1.8.0] - 2026-12-20
 
 New: subscribe to a calendar kept elsewhere (Zoho, a calendar server, a list of holidays) by its ICS link — a read-only

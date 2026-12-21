@@ -10,7 +10,16 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { APP_VERSION, AUTHOR_URL, DOCS_URL, ISSUES_URL, LICENSE_NAME, LICENSE_URL, REPOSITORY_URL } from "@/lib/about";
+import {
+  APP_VERSION,
+  AUTHOR_URL,
+  DOCS_URL,
+  DONATE_URL,
+  ISSUES_URL,
+  LICENSE_NAME,
+  LICENSE_URL,
+  REPOSITORY_URL,
+} from "@/lib/about";
 import { isIosBrowser } from "@/lib/pwa";
 import { openShortcutsOverlay } from "@/lib/shortcutsOverlay";
 
@@ -125,6 +134,7 @@ export function AboutDialog({ open, onOpenChange, returnFocus }: MenuDialogProps
           <OutLink href={AUTHOR_URL}>{t("about.author")}</OutLink>
           <OutLink href={REPOSITORY_URL}>{t("about.repository")}</OutLink>
           <OutLink href={LICENSE_URL}>{t("about.licenseText")}</OutLink>
+          <OutLink href={DONATE_URL}>{t("about.donate")}</OutLink>
         </div>
       </DialogContent>
     </Dialog>

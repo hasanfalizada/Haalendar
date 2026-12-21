@@ -1183,7 +1183,8 @@
     "license": "Lisenziya: {{name}}",
     "author": "Müəllifin saytı",
     "repository": "GitHub-da mənbə kodu",
-    "licenseText": "Lisenziyanın mətni"
+    "licenseText": "Lisenziyanın mətni",
+    "donate": "Layihəyə dəstək ol (Ko-fi)"
   },
   "preferences": {
     "title": "Parametrlər",

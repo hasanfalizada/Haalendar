@@ -181,6 +181,12 @@ release in the same pull request as the changelog (DEVELOPMENT.md, Releases). --
 
 Haalendar is a personal project: questions are answered as time allows, without guaranteed response times.
 
+## Support the project
+
+Haalendar is free and stays free. If it is useful to you, you can support its development with a donation on
+[Ko-fi](https://ko-fi.com/hasanalizada) — the **Sponsor** button of this repository leads there too, and so does
+**About Haalendar** in the app. Bug reports, ideas and a star on GitHub help as well.
+
 ## License
 
 [Apache License 2.0](LICENSE), see [NOTICE](NOTICE). Copyright 2019-2026 Hasan Alizada.

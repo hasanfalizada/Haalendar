@@ -6,7 +6,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { APP_VERSION, AUTHOR_URL, DOCS_URL, ISSUES_URL, LICENSE_URL, REPOSITORY_URL } from "@/lib/about";
+import { APP_VERSION, AUTHOR_URL, DOCS_URL, DONATE_URL, ISSUES_URL, LICENSE_URL, REPOSITORY_URL } from "@/lib/about";
 import { allowDrafts, saveDraft } from "@/lib/drafts";
 
 import { json, me, noContent, problem, renderApp, stubApi } from "./fake-api";
@@ -156,6 +156,7 @@ describe("user menu", () => {
     expect(within(about).getByRole("link", { name: /Author's website/ })).toHaveAttribute("href", AUTHOR_URL);
     expect(within(about).getByRole("link", { name: /Source code on GitHub/ })).toHaveAttribute("href", REPOSITORY_URL);
     expect(within(about).getByRole("link", { name: /Licence text/ })).toHaveAttribute("href", LICENSE_URL);
+    expect(within(about).getByRole("link", { name: /Support the project/ })).toHaveAttribute("href", DONATE_URL);
     for (const link of within(about).getAllByRole("link")) {
       expect(link).toHaveAttribute("rel", "noopener noreferrer");
     }
