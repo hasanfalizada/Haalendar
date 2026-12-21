@@ -1183,7 +1183,8 @@
     "license": "Lisans: {{name}}",
     "author": "Yazarın web sitesi",
     "repository": "GitHub'daki kaynak kodu",
-    "licenseText": "Lisans metni"
+    "licenseText": "Lisans metni",
+    "donate": "Projeyi destekle (Ko-fi)"
   },
   "preferences": {
     "title": "Tercihler",

@@ -6,6 +6,9 @@ export const LICENSE_NAME = "Apache-2.0";
 
 // +++===+++ 2026-11-10 — Hasan Alizada — The author's website moved to its own domain (the old address redirects there).
 export const AUTHOR_URL = "https://hasanalizada.net/";
+// +++===+++ 2026-12-21 — Hasan Alizada — HAAL-271. Donations to the project go through Ko-fi (maintainer decision,
+// 2026-12-21); About links it quietly, without reminders. The same page is in .github/FUNDING.yml and README.
+export const DONATE_URL = "https://ko-fi.com/hasanalizada";
 export const REPOSITORY_URL = "https://github.com/hasanfalizada/Haalendar";
 export const LICENSE_URL = `${REPOSITORY_URL}/blob/master/LICENSE`;
 // +++===+++ 2026-11-26 23:58 +04 — Hasan Alizada — HAAL-153 (D-129). Help → Documentation opens the user guide (it led to
