@@ -16,7 +16,7 @@
     "mock:api": "pnpm --filter haalendar-frontend mock:api",
     "e2e": "pnpm --filter haalendar-e2e test",
     "backend:check": "cd backend && uv run ruff check . ../scripts/dev && uv run ruff format --check . ../scripts/dev && uv run mypy src tests ../scripts/dev && uv run pytest --cov",
-    "security:audit": "pnpm audit --audit-level low && cd backend && uv export --no-emit-project --format requirements-txt -q | uv run pip-audit -r /dev/stdin --require-hashes --disable-pip --strict --progress-spinner off",
+    "security:audit": "pnpm audit --audit-level low && cd backend && uv export --no-emit-project --format requirements-txt -q | uv run pip-audit -r /dev/stdin --require-hashes --disable-pip --strict --progress-spinner off --ignore-vuln CVE-2026-137940 --ignore-vuln GHSA-rr9w-vmjp-9cg9",
     "security:licences": "cd backend && uv run python -I ../scripts/dev/licences.py"
   }
 }

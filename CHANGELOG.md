@@ -18,6 +18,13 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+### Security
+
+- parse5 8.1.1 (GHSA-wp8c-jm64-5g84, high: denial of service through malformed text): used only by the frontend tests,
+  never shipped in the image or the browser bundle.
+- Pillow 13.0.0 (GHSA-rr9w-vmjp-9cg9, medium, no fixed version yet): the flaw is in `ImageMath`, which Haalendar never
+  uses (pictures are only read, turned and resized); the audit exception expires on 2027-01-25.
+
 ## [1.8.1] - 2026-12-21
 
 A small release: a link to support the project on Ko-fi, in **About Haalendar**, in README and as the **Sponsor**
