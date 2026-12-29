@@ -14,6 +14,7 @@ import { log } from "@/lib/log";
 
 import { ENTITY_TABLE, type EntityType, type OutboxEntry, type Row, deleteLocalDb, localDb } from "./db";
 import { SyncEngine, type SyncStatus } from "./engine";
+import { announce } from "./hold";
 import { type NewMutation, enqueue } from "./outbox";
 
 export type { NewMutation } from "./outbox";
@@ -122,7 +123,9 @@ export async function mutate(user: string, change: NewMutation): Promise<{ data:
   const db = await localDb(user);
   const entry = await enqueue(db, change, offline);
   log.info("local_change_queued", { entity_type: change.entity_type, op: change.op, offline });
-  if (engine?.user === user) engine.localChange();
+  announce(() => {
+    if (engine?.user === user) engine.localChange();
+  });
   return { data: { entry, queued: offline } };
 }
 

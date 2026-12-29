@@ -949,7 +949,9 @@
       "commentEdited": "şərhdəki dəyişiklik",
       "commentDeleted": "şərhin silinməsi",
       "itemConverted": "{{title}} elementinin çevrilməsi: {{kind}}",
-      "returned": "qaytarma: {{name}}"
+      "returned": "qaytarma: {{name}}",
+      "checkboxesHidden": "{{title}} qutucuqlarının gizlədilməsi",
+      "checkboxesShown": "{{title}} qutucuqlarının göstərilməsi"
     },
     "history": {
       "title": "Tarixçə",

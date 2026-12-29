@@ -154,10 +154,11 @@ the owner's (finding F7).
 +++===+++ 2026-12-21 — Hasan Alizada — HAAL-271. v2.53: decision D-164 (donations to the project through Ko-fi, linked quietly from the repository, README and About) — approved by the maintainer.
 +++===+++ 2026-12-29 — Hasan Alizada — HAAL-275. v2.54: decision D-165 (hiding the checkboxes of a note keeps its items as lines of the text) — approved by the maintainer.
 +++===+++ 2026-12-29 — Hasan Alizada — HAAL-276. v2.55: decision D-166 (the History of a note, card or event brings back what was removed and shows earlier texts) — approved by the maintainer.
++++===+++ 2026-12-29 — Hasan Alizada — HAAL-279. v2.56: decision D-167 (hiding or showing the checkboxes of a note is an undo step of its own; an undo of several parts shows its result at once) — approved by the maintainer.
 
 | Field | Value |
 |---|---|
-| Version | 2.55 |
+| Version | 2.56 |
 | Status | Approved by the maintainer (2026-10-14) |
 | Owner | Hasan Alizada |
 | Baseline | `requirements/legacy-feature-inventory.md` (F-01..F-34) |
@@ -766,6 +767,7 @@ Defined by ADRs and contracts produced in later tasks: stack (HAAL-010), deploym
 | D-164 | Donations to the project (FR-X-15, HAAL-271) | Maintainer decision, 2026-12-21. Donations go through Ko-fi (`https://ko-fi.com/hasanalizada`); the project takes no payment itself. The page is linked by the **Sponsor** button of the repository (`.github/FUNDING.yml`), a **Support the project** section in README and a **Support the project (Ko-fi)** link in **About Haalendar**, next to the author and repository links. No reminders, banners or prompts anywhere in the app. |
 | D-165 | Hiding the checkboxes of a note loses nothing (FR-TODO-02, D-88, D-159, D-162, HAAL-275) | Maintainer decision, 2026-12-29: as in Google Keep. **Hide checkboxes** (was Remove checklist, which deleted every item without a question) turns the items into task lines of the text, `- [ ]` or `- [x]`, before what the text holds, with **Undo** in the notification. **Show checkboxes** (was Add checklist) turns such lines outside code blocks back into items with their ticks, up to 200, and leaves other text as it is; without such lines it starts an empty list. When the text would pass its limit, the checkboxes stay and the app says why. The item rows are deleted softly as before and are listed in the note's History. |
 | D-166 | Bringing things back from the History (FR-X-03, FR-X-04, D-123, HAAL-276) | Maintainer decision, 2026-12-29: what is deleted softly is seen in the item's History and can be brought back there. **Restore** stands by the latest removal of a checklist item, a label, a person, a link, an image or a comment while it is still missing — not when the same came back since, stands as a task line in the text, or no longer exists (a deleted label, a member who left). Checklist items removed within a few seconds of each other also get **Restore all**; on a note without its checklist the checklist comes back too. A changed title or text shows its earlier value, and **Use this title / text** puts it into the editor's field. Every return has Undo. A note writes its unsaved changes first; on a card with unsaved changes Restore waits for the save. Only those who may change the item see the buttons; images need the connection. **Left out on purpose:** personal reminders (the item may be shared, they are not), the order and the folded group, and service fields. |
+| D-167 | Undoing the switch of the checkboxes (FR-X-06, D-155, D-162, D-165, HAAL-279) | Maintainer decision, 2026-12-29, refines D-162. **Hide checkboxes** and **Show checkboxes** are undo steps of their own, named so in the History: what was done in the note before the switch, the switch, and what followed are undone one after another. Other changes of one opening stay one step. Before, a list made and hidden in one opening was one step, so its undo brought the items back and took them away again, and moved a new note to the trash. An undo or redo of several parts shows its result at once, not its parts one by one. |
 
 ### 9.2 Open issues
 | # | Issue | Status |

@@ -81,6 +81,17 @@ describe("fit", () => {
     expect(element.hasAttribute("data-fold-wrap")).toBe(true);
   });
 
+  // HAAL-278: a hidden bar, or a component test, has no width at all.
+  it("shows everything on a bar that is not laid out, without measuring it", () => {
+    const element = bar(0, [[0], [0]]);
+    element.firstElementChild!.getBoundingClientRect = () => {
+      throw new Error("measured");
+    };
+    expect(fit(element, 5, 4)).toBe(0);
+    expect(levelOf(element)).toBe(0);
+    expect(element.hasAttribute("data-fold-wrap")).toBe(false);
+  });
+
   it("folds on when the browser wrapped the bar although the widths fit", () => {
     const element = bar(1000, [[100], [200]]);
     const last = element.lastElementChild as HTMLElement;

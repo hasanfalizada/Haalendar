@@ -18,6 +18,13 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+### Fixed
+
+- Undoing **Hide checkboxes** brings the checklist back with its ticks and keeps it. A list made and hidden in one opening
+  of the note was one undo step, so its items came back and went away again, and a new note went to the trash; hiding
+  and showing the checkboxes are steps of their own now, and an undo of several parts shows its result at once (D-167).
+- Switching the checkboxes back and forth quickly cannot double the items.
+
 ## [1.9.0] - 2026-12-29
 
 New: the **History** of a note, card or event brings back what was removed from it, and a checklist is never thrown away

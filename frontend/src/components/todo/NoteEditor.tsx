@@ -105,6 +105,16 @@ interface NoteForm {
 /** HAAL-268 (D-162): a change is written this long after the last one. */
 export const AUTOSAVE_MS = 1_000;
 const NO_ROWS: Row[] = [];
+const NO_IDS: ReadonlySet<string> = new Set();
+const idsOf = (checklist: string) => (JSON.parse(checklist) as ChecklistEntry[]).map((entry) => entry.id);
+
+type SwitchLabel = "undo.labels.checkboxesHidden" | "undo.labels.checkboxesShown";
+
+/** What one undo step of an opening holds; `label`: the switch of the checkboxes, null for other changes. */
+interface SessionPart {
+  label: SwitchLabel | null;
+  steps: UndoStep[];
+}
 
 interface NoteEditorProps {
   user: string;
@@ -230,6 +240,14 @@ export function NoteEditor({
           : "[]",
     });
   const [form, setForm] = useState<NoteForm>(baseline);
+  // HAAL-279: the items taken out of the form here. The store may still bring them for a moment (an earlier write of
+  // this editor): they have not arrived from elsewhere.
+  const [gone, setGone] = useState<ReadonlySet<string>>(NO_IDS);
+  const noteGone = (before: string, after: string) => {
+    const left = new Set(idsOf(after));
+    const out = idsOf(before).filter((itemId) => !left.has(itemId));
+    if (out.length > 0) setGone((known) => new Set([...known, ...out]));
+  };
   // The items arrive from the local database after opening: an untouched form follows them.
   const [seen, setSeen] = useState(baseline);
   if (seen !== baseline) {
@@ -241,7 +259,7 @@ export function NoteEditor({
       // +++===+++ 2026-12-29 — Hasan Alizada — HAAL-276. And the items that came into the store meanwhile (restored from
       // the History, added on another device): without them the next write would remove them again.
       const ticks = storedTicks(form, seen, baseline, positionOf);
-      const checklist = withArrived(ticks ?? form.checklist, seen.checklist, baseline.checklist);
+      const checklist = withArrived(ticks ?? form.checklist, seen.checklist, baseline.checklist, gone);
       const listOn = seen.is_checklist === "false" && baseline.is_checklist === "true";
       if (checklist !== form.checklist || listOn)
         setForm({ ...form, checklist, ...(listOn ? { is_checklist: "true" } : {}) });
@@ -286,6 +304,7 @@ export function NoteEditor({
   const dueNow = dueState({ due_date: form.due_date, due_time: form.due_time }, timeZone, now);
 
   const set = (patch: Partial<NoteForm>) => {
+    if (patch.checklist !== undefined) noteGone(form.checklist, patch.checklist);
     setForm((current) => ({ ...current, ...patch }) as NoteForm);
   };
 
@@ -313,26 +332,25 @@ export function NoteEditor({
       notify.failure(t("todo.checklist.tooLong"));
       return;
     }
-    set({ is_checklist: "false", checklist: "[]", body });
+    toggleList("undo.labels.checkboxesHidden", { ...form, is_checklist: "false", checklist: "[]", body });
     if (body === before.body) return; // no items: nothing to take back
     hint.current = notify.success(t("todo.checklist.hidden"), {
       action: {
         label: t("undo.action"),
         run: () => {
-          setForm((current) => {
-            if (current.is_checklist === "true") return current;
-            // Changed since: the lines go back, what was typed stays.
-            const patch =
-              current.body === body ? { ...withList(before.list), body: before.body } : shownAsList(current.body);
-            return { ...current, ...patch };
-          });
+          const { form: current, toggleList: toggle } = shownForm.current;
+          if (current.is_checklist === "true") return;
+          // Changed since: the lines go back, what was typed stays.
+          const patch =
+            current.body === body ? { ...withList(before.list), body: before.body } : shownAsList(current.body);
+          toggle("undo.labels.checkboxesShown", { ...current, ...patch });
         },
       },
     });
   }
   function showList() {
     dropHint();
-    set(shownAsList(form.body));
+    toggleList("undo.labels.checkboxesShown", { ...form, ...shownAsList(form.body) });
   }
 
   // +++===+++ 2026-12-18 — Hasan Alizada — HAAL-268 (D-162, maintainer decision, 2026-12-18). The note saves itself as in Google Keep: a change is
@@ -344,7 +362,10 @@ export function NoteEditor({
   // A new note with something in it is unsaved as it is (a title given from search or a link counts).
   const pending = live ? dirty && (!empty || readOnly) : !empty;
   const chain = useRef<Promise<unknown>>(Promise.resolve());
-  const session = useRef<UndoStep[]>([]);
+  // +++===+++ 2026-12-29 — Hasan Alizada — HAAL-279 (D-167). Hiding or showing the checkboxes is a step of its own: what
+  // was done before it, the switch and what followed are undone one after another. As one step, undoing a list made and
+  // hidden in one opening brought the items back and took them away again.
+  const session = useRef<SessionPart[]>([{ label: null, steps: [] }]);
   // The note exists (opened as one, or made by a write here): a write never makes it again when its row is gone
   // (the local database deleted on sign-out, another account's data) — only a new note is ever created.
   const existed = useRef(note !== null);
@@ -354,6 +375,22 @@ export function NoteEditor({
     const run = chain.current.then(() => save(values));
     chain.current = run.catch(() => false);
     return run;
+  }
+
+  /** Writes the form as it stands, then `next` as an undo step of its own (nothing while the note is still empty). */
+  function toggleList(label: SwitchLabel, next: NoteForm) {
+    const part = (name: SwitchLabel | null) => {
+      chain.current = chain.current.then(() => {
+        session.current.push({ label: name, steps: [] });
+      });
+    };
+    noteGone(form.checklist, next.checklist);
+    setForm(next);
+    if (!live && !pending) return;
+    if (pending) void persist(form);
+    part(label);
+    void persist(next);
+    part(null);
   }
 
   const formKey = comparable(form);
@@ -370,6 +407,11 @@ export function NoteEditor({
   }, [pending, formKey, closing]);
 
   // Leaving without closing (another page, the app's own navigation): what is not written yet still is.
+  // For the Undo of the notification, pressed after later renders.
+  const shownForm = useRef({ form, toggleList });
+  useEffect(() => {
+    shownForm.current = { form, toggleList };
+  });
   const latest = useRef({ pending, form, persist, closing });
   useEffect(() => {
     latest.current = { pending, form, persist, closing };
@@ -397,14 +439,17 @@ export function NoteEditor({
     if (unsaved) await persist(values);
     else await chain.current;
     // A batch inside a batch is not walked (lib/undo): the parts of each write go in one flat list.
-    const steps = session.current.flatMap((step) => (step.kind === "batch" ? (step.payload as UndoStep[]) : [step]));
-    session.current = [];
+    const parts = session.current;
+    session.current = [{ label: null, steps: [] }];
     const row = await (await localDb(user)).items.get(id);
-    if (steps.length > 0) {
-      const title = row ? noteName(row) : form.title.trim();
+    const title = row ? noteName(row) : form.title.trim();
+    for (const part of parts) {
+      const steps = part.steps.flatMap((step) => (step.kind === "batch" ? (step.payload as UndoStep[]) : [step]));
+      if (steps.length === 0) continue;
       const created = steps.some((step) => step.kind === "note.create");
-      const label = { key: created ? "undo.labels.noteCreated" : "undo.labels.noteChanged", values: { title } };
-      record(steps.length === 1 && steps[0] ? steps[0] : batchStep(label, steps));
+      const key = part.label ?? (created ? "undo.labels.noteCreated" : "undo.labels.noteChanged");
+      const label = { key, values: { title } };
+      record(steps.length === 1 && steps[0] ? { ...steps[0], label } : batchStep(label, steps));
     }
     if (empty && !readOnly && row && !row.deleted_at) await deleteNote(user, row, "todo.done.emptyDeleted");
     await draft.discard();
@@ -443,7 +488,7 @@ export function NoteEditor({
     const due = { due_date: values.due_date || null, due_time: (values.due_date && values.due_time) || null };
     const quiet = {
       collect: (step: UndoStep) => {
-        session.current.push(step);
+        session.current.at(-1)?.steps.push(step);
       },
     };
     if (!current) {
@@ -660,7 +705,11 @@ export function NoteEditor({
                       onText: (field, value) => {
                         set({ [field]: value });
                       },
-                      settle: () => (dirty ? persist(form) : chain.current),
+                      settle: async () => {
+                        await (dirty ? persist(form) : chain.current);
+                        // What is restored now may be what was taken out here.
+                        setGone(NO_IDS);
+                      },
                     }
               }
             />
@@ -746,11 +795,13 @@ export function NoteEditor({
 }
 
 /** `form` with the items that are in the store now and were not before. */
-function withArrived(form: string, seen: string, baseline: string): string {
+function withArrived(form: string, seen: string, baseline: string, gone: ReadonlySet<string>): string {
   const known = new Set(
     [...(JSON.parse(seen) as ChecklistEntry[]), ...(JSON.parse(form) as ChecklistEntry[])].map((entry) => entry.id),
   );
-  const arrived = (JSON.parse(baseline) as ChecklistEntry[]).filter((entry) => !known.has(entry.id));
+  const arrived = (JSON.parse(baseline) as ChecklistEntry[]).filter(
+    (entry) => !known.has(entry.id) && !gone.has(entry.id),
+  );
   if (arrived.length === 0) return form;
   const list = [...(JSON.parse(form) as ChecklistEntry[]), ...arrived];
   return JSON.stringify([...list.filter((entry) => !entry.checked), ...list.filter((entry) => entry.checked)]);

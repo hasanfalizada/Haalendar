@@ -949,7 +949,9 @@
       "commentEdited": "yorumdaki değişiklik",
       "commentDeleted": "yorumu silme",
       "itemConverted": "{{title}} öğesini {{kind}} türüne dönüştürme",
-      "returned": "geri getirme: {{name}}"
+      "returned": "geri getirme: {{name}}",
+      "checkboxesHidden": "{{title}} onay kutularını gizleme",
+      "checkboxesShown": "{{title}} onay kutularını gösterme"
     },
     "history": {
       "title": "Geçmiş",

@@ -949,7 +949,9 @@
       "commentEdited": "the change to the comment",
       "commentDeleted": "deleting the comment",
       "itemConverted": "converting {{title}} to {{kind}}",
-      "returned": "restoring {{name}}"
+      "returned": "restoring {{name}}",
+      "checkboxesHidden": "hiding the checkboxes of {{title}}",
+      "checkboxesShown": "showing the checkboxes of {{title}}"
     },
     "history": {
       "title": "History",

@@ -154,6 +154,33 @@ describe("checklist notes as in Google Keep", { timeout: 20_000 }, () => {
     await user.click(within(editor).getByRole("button", { name: "Done" }));
     await waitFor(async () => {
       expect((await db.checklistItems.toArray()).filter((row) => !row.deleted_at)).toHaveLength(3);
+      // Everything is written and recorded: nothing runs into the next test.
+      expect(window.sessionStorage.getItem("haalendar.undo")).toContain("checkboxesShown");
+    });
+  });
+
+  // HAAL-279: an earlier write of the editor coming back from the store is not a new item.
+  it("switching the checkboxes back and forth quickly doubles nothing", async () => {
+    const { user, db } = await open();
+    const editor = await openEditor(user);
+    for (let round = 0; round < 3; round++) {
+      fireEvent.click(within(editor).getByRole("button", { name: "Hide checkboxes" }));
+      fireEvent.click(within(editor).getByRole("button", { name: "Show checkboxes" }));
+    }
+    await waitFor(
+      async () => {
+        expect(await outbox()).not.toHaveLength(0);
+        expect((await db.checklistItems.toArray()).filter((row) => !row.deleted_at)).toHaveLength(3);
+        expect((await db.checklistItems.toArray()).length).toBe(12);
+      },
+      { timeout: 5000 },
+    );
+    await new Promise((resolve) => setTimeout(resolve, 1500)); // past the autosave
+    expect(within(editor).getAllByLabelText(/^Item \d+$/)).toHaveLength(3);
+    expect((await db.checklistItems.toArray()).filter((row) => !row.deleted_at)).toHaveLength(3);
+    await user.click(within(editor).getByRole("button", { name: "Done" }));
+    await waitFor(() => {
+      expect(window.sessionStorage.getItem("haalendar.undo")).toContain("checkboxesShown");
     });
   });
 
@@ -196,6 +223,65 @@ describe("checklist notes as in Google Keep", { timeout: 20_000 }, () => {
         (entry) => entry.entity_type === "checklist_item" && entry.op === "create",
       );
       expect(created).toMatchObject([{ data: { text: "Butter", checked: true } }]);
+    });
+  });
+
+  // +++===+++ 2026-12-29 — Hasan Alizada — HAAL-279 (D-167). A list made, ticked and hidden in one opening: the first undo
+  // brings the checkboxes back with their ticks and they stay, the note is only taken back by the next one; the page
+  // shows the result of an undo at once, never its parts.
+  it("undoing the hiding brings the checklist back and keeps it", async () => {
+    const { user, db } = await open();
+    await user.click(screen.getAllByRole("button", { name: "New list" })[0]!);
+    const editor = await screen.findByRole("dialog", { name: "New note" });
+    await user.type(within(editor).getByLabelText("Title"), "Trip");
+    await user.type(within(editor).getByLabelText("Item 1"), "Socks{Enter}");
+    await user.type(within(editor).getByLabelText("Item 2"), "Passport");
+    await user.click(within(editor).getByRole("checkbox", { name: "Passport" }));
+    await user.click(within(editor).getByRole("button", { name: "Hide checkboxes" }));
+    await user.click(within(editor).getByRole("button", { name: "Done" }));
+    const trip = async () => (await db.items.toArray()).find((row) => row.title === "Trip");
+    const listed = async () => {
+      const id = (await trip())?.id;
+      return (await db.checklistItems.toArray()).filter((row) => row.item_id === id && !row.deleted_at);
+    };
+    const card = await screen.findByRole("article", { name: "Trip" });
+    await waitFor(async () => {
+      expect((await trip())?.is_checklist).toBe(false);
+      expect(await listed()).toHaveLength(0);
+    });
+    await waitFor(() => {
+      expect(within(card).queryByRole("checkbox", { name: "Socks" })).not.toBeInTheDocument();
+    });
+
+    await waitFor(() => {
+      expect(window.sessionStorage.getItem("haalendar.undo")).toContain("checkboxesHidden"); // recorded after closing
+    });
+
+    // The card shows unchecked items only ("+ 1 checked item" for the rest).
+    const shown: boolean[] = [];
+    const watch = new MutationObserver(() => {
+      shown.push(within(card).queryByRole("checkbox", { name: "Socks" }) !== null);
+    });
+    watch.observe(card, { subtree: true, childList: true });
+    await user.keyboard("{Control>}z{/Control}");
+    expect(await screen.findByText(/^Undone: hiding the checkboxes of Trip/)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(within(card).getByRole("checkbox", { name: "Socks" })).toBeInTheDocument();
+    });
+    watch.disconnect();
+    // Once back, never away again.
+    expect(shown.slice(shown.indexOf(true))).not.toContain(false);
+    expect((await listed()).map((row) => [row.text, row.checked])).toEqual(
+      expect.arrayContaining([
+        ["Socks", false],
+        ["Passport", true],
+      ]),
+    );
+    expect(await trip()).toMatchObject({ is_checklist: true, body: "", deleted_at: null });
+
+    await user.keyboard("{Control>}z{/Control}");
+    await waitFor(async () => {
+      expect((await trip())?.deleted_at).toBeTruthy();
     });
   });
 

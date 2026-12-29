@@ -11,6 +11,7 @@
 // up to the chosen one, one step after another, with one notice); the notice of an undo offers Redo.
 import i18n from "@/i18n";
 import { runWrite, type WriteFailureCode } from "@/api/write";
+import { asOneChange } from "@/sync/hold";
 
 import { log } from "./log";
 import { notify } from "./notify";
@@ -223,7 +224,7 @@ function run(direction: "undo" | "redo", stepId?: string, quiet = false): Promis
       if (!stepId) notify.info(i18n.t(direction === "undo" ? "undo.nothingToUndo" : "undo.nothingToRedo"));
       return false;
     }
-    const outcome = await perform(step, direction);
+    const outcome = await asOneChange(() => perform(step, direction));
     const rest = source.filter((s) => s.id !== step.id);
     if (outcome.ok) {
       const target = direction === "undo" ? history.undone : history.done;
