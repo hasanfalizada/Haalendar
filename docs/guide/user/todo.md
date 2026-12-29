@@ -28,7 +28,7 @@ or move them with `Alt+↑` and `Alt+↓`. Checked items move to the bottom unde
 folded the next time, on every device. A checklist holds up to 200
 items; the note in the list shows the first ones and how many are done. **Hide checkboxes** turns the
 items into lines of the text (`- [ ] Milk`, `- [x] Bread`) with **Undo** in the notification; nothing is lost, and
-**Show checkboxes** makes items of such lines again, with their ticks.
+**Show checkboxes** makes items of such lines again, with their ticks. Each switch is a step of its own in the undo **History** (`Alt+H`).
 Pasting several lines into an item makes one item per line, right after it; list marks such as `- ` or `1. ` are
 left out, and a line starting with `[x]` comes in checked.
 
