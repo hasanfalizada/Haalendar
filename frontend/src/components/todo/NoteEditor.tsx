@@ -18,7 +18,7 @@
 // share.
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowLeftRight, ListChecks, ListX, LogOut, Users } from "lucide-react";
+import { ArrowLeftRight, ListChecks, ListX, LogOut, Undo2, Users } from "lucide-react";
 import { type SubmitEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -311,12 +311,8 @@ export function NoteEditor({
   // +++===+++ 2026-12-29 — Hasan Alizada — HAAL-275 (D-165). "Hide checkboxes" keeps the items as task lines of the
   // text, with Undo; "Show checkboxes" turns task lines back into items, or starts an empty list when there are none.
   // The items always get new ids: the write that removed the old ones may already be on its way.
-  const hint = useRef<string | number | null>(null);
-  const dropHint = () => {
-    if (hint.current !== null) notify.dismiss(hint.current);
-    hint.current = null;
-  };
-  useEffect(() => dropHint, []);
+  // +++===+++ 2026-12-29 — Hasan Alizada — HAAL-279. The Undo stands under the button: as a notification it covered Done.
+  const [hidden, setHidden] = useState<{ list: ChecklistEntry[]; body: string; text: string } | null>(null);
   const withList = (list: readonly { text: string; checked: boolean }[]) => ({
     is_checklist: "true",
     checklist: JSON.stringify(list.map(({ text: name, checked }) => ({ id: uuidv7(), text: name, checked }))),
@@ -326,31 +322,22 @@ export function NoteEditor({
     return { ...withList(found.items.length > 0 ? found.items : [{ text: "", checked: false }]), body: found.body };
   };
   function hideList() {
-    const before = { list: entries, body: form.body };
     const body = listAsText(entries, form.body);
     if (body.length > NOTE_BODY_MAX) {
       notify.failure(t("todo.checklist.tooLong"));
       return;
     }
     toggleList("undo.labels.checkboxesHidden", { ...form, is_checklist: "false", checklist: "[]", body });
-    if (body === before.body) return; // no items: nothing to take back
-    hint.current = notify.success(t("todo.checklist.hidden"), {
-      action: {
-        label: t("undo.action"),
-        run: () => {
-          const { form: current, toggleList: toggle } = shownForm.current;
-          if (current.is_checklist === "true") return;
-          // Changed since: the lines go back, what was typed stays.
-          const patch =
-            current.body === body ? { ...withList(before.list), body: before.body } : shownAsList(current.body);
-          toggle("undo.labels.checkboxesShown", { ...current, ...patch });
-        },
-      },
-    });
+    // Without items there is nothing to take back.
+    setHidden(body === form.body ? null : { list: entries, body: form.body, text: body });
   }
   function showList() {
-    dropHint();
-    toggleList("undo.labels.checkboxesShown", { ...form, ...shownAsList(form.body) });
+    // Right after hiding and with the text as it was then: exactly the list and the text of before. Changed since, the
+    // lines go back and what was typed stays.
+    const patch =
+      hidden && form.body === hidden.text ? { ...withList(hidden.list), body: hidden.body } : shownAsList(form.body);
+    toggleList("undo.labels.checkboxesShown", { ...form, ...patch });
+    setHidden(null);
   }
 
   // +++===+++ 2026-12-18 — Hasan Alizada — HAAL-268 (D-162, maintainer decision, 2026-12-18). The note saves itself as in Google Keep: a change is
@@ -407,11 +394,6 @@ export function NoteEditor({
   }, [pending, formKey, closing]);
 
   // Leaving without closing (another page, the app's own navigation): what is not written yet still is.
-  // For the Undo of the notification, pressed after later renders.
-  const shownForm = useRef({ form, toggleList });
-  useEffect(() => {
-    shownForm.current = { form, toggleList };
-  });
   const latest = useRef({ pending, form, persist, closing });
   useEffect(() => {
     latest.current = { pending, form, persist, closing };
@@ -582,6 +564,15 @@ export function NoteEditor({
               {hasList ? <ListX aria-hidden /> : <ListChecks aria-hidden />}
               {t(hasList ? "todo.checklist.removeList" : "todo.checklist.addList")}
             </Button>
+            {hidden && !hasList ? (
+              <p role="status" className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
+                {t("todo.checklist.hidden")}
+                <Button onClick={showList}>
+                  <Undo2 aria-hidden />
+                  {t("undo.action")}
+                </Button>
+              </p>
+            ) : null}
             <MarkdownEditor
               id="note-body"
               label={t("todo.editor.body")}
