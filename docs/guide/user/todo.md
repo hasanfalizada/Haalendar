@@ -34,7 +34,7 @@ left out, and a line starting with `[x]` comes in checked.
 
 On a note in the list, the checkbox checks an item at once; a click on the item's text opens the note. In an open
 note the checklist comes before the text, with **Hide checkboxes** right under it. What was removed from a checklist, and when, is
-listed under **History** at the bottom of the open note.
+listed under **History** at the bottom of the open note, with **Restore**.
 
 ## Due dates and reminders
 

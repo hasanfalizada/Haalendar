@@ -948,7 +948,8 @@
       "commented": "{{title}} üzerindeki yorum",
       "commentEdited": "yorumdaki değişiklik",
       "commentDeleted": "yorumu silme",
-      "itemConverted": "{{title}} öğesini {{kind}} türüne dönüştürme"
+      "itemConverted": "{{title}} öğesini {{kind}} türüne dönüştürme",
+      "returned": "geri getirme: {{name}}"
     },
     "history": {
       "title": "Geçmiş",
@@ -2044,6 +2045,32 @@
       "card": "— karta dönüştürüldü",
       "event": "— etkinliğe dönüştürüldü",
       "note": "— nota dönüştürüldü"
+    },
+    "restore": "Geri getir",
+    "restoreNamed": "Geri getir: {{name}}",
+    "restoreAll_one": "{{count}} maddeyi geri getir",
+    "restoreAll_other": "{{count}} maddenin tümünü geri getir",
+    "itemsCount_one": "{{count}} madde",
+    "itemsCount_other": "{{count}} madde",
+    "returned": "Geri getirildi: {{name}}",
+    "saveFirst": "Önce değişikliklerinizi kaydedin veya iptal edin",
+    "textUsed": "Önceki metin yeniden notta",
+    "textUsedSave": "Önceki metin alanda: kalması için kaydedin",
+    "before": {
+      "title": "Önceki başlık",
+      "body": "Önceki metin"
+    },
+    "use": {
+      "title": "Bu başlığı kullan",
+      "body": "Bu metni kullan"
+    },
+    "things": {
+      "checklist_item": "bir liste maddesi",
+      "item_label": "bir etiket",
+      "card_assignee": "bir kişi",
+      "link": "bir bağlantı",
+      "attachment": "bir resim",
+      "comment": "bir yorum"
     }
   },
   "comments": {

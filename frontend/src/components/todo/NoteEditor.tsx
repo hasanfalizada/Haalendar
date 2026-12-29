@@ -238,8 +238,13 @@ export function NoteEditor({
       // +++===+++ 2026-12-13 11:30 +04 — Hasan Alizada — HAAL-254. A form with other changes still follows the ticks
       // written meanwhile (its own undone from the notification, another device's): an item ticked or unticked in the
       // store and not by the user here takes the stored state.
+      // +++===+++ 2026-12-29 — Hasan Alizada — HAAL-276. And the items that came into the store meanwhile (restored from
+      // the History, added on another device): without them the next write would remove them again.
       const ticks = storedTicks(form, seen, baseline, positionOf);
-      if (ticks) setForm({ ...form, checklist: ticks });
+      const checklist = withArrived(ticks ?? form.checklist, seen.checklist, baseline.checklist);
+      const listOn = seen.is_checklist === "false" && baseline.is_checklist === "true";
+      if (checklist !== form.checklist || listOn)
+        setForm({ ...form, checklist, ...(listOn ? { is_checklist: "true" } : {}) });
     }
     setSeen(baseline);
   }
@@ -641,7 +646,25 @@ export function NoteEditor({
             />
           ) : null}
           {/* +++===+++ 2026-11-25 09:48 +04 — Hasan Alizada — HAAL-114 (D-123). The note's history, closed until asked for. */}
-          {storedNote ? <ItemActivity user={user} item={storedNote} collapsed /> : null}
+          {storedNote ? (
+            <ItemActivity
+              user={user}
+              item={storedNote}
+              collapsed
+              editing={
+                readOnly
+                  ? null
+                  : {
+                      title: form.title,
+                      body: form.body,
+                      onText: (field, value) => {
+                        set({ [field]: value });
+                      },
+                      settle: () => (dirty ? persist(form) : chain.current),
+                    }
+              }
+            />
+          ) : null}
           {empty ? <p className="text-xs text-muted">{t("todo.editor.empty")}</p> : null}
           <DialogFooter>
             {note && access === "owner" ? (
@@ -720,6 +743,17 @@ export function NoteEditor({
       ) : null}
     </Dialog>
   );
+}
+
+/** `form` with the items that are in the store now and were not before. */
+function withArrived(form: string, seen: string, baseline: string): string {
+  const known = new Set(
+    [...(JSON.parse(seen) as ChecklistEntry[]), ...(JSON.parse(form) as ChecklistEntry[])].map((entry) => entry.id),
+  );
+  const arrived = (JSON.parse(baseline) as ChecklistEntry[]).filter((entry) => !known.has(entry.id));
+  if (arrived.length === 0) return form;
+  const list = [...(JSON.parse(form) as ChecklistEntry[]), ...arrived];
+  return JSON.stringify([...list.filter((entry) => !entry.checked), ...list.filter((entry) => entry.checked)]);
 }
 
 /** The checklist with the ticks written to the store meanwhile and not changed in the form, or null for none. */

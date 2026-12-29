@@ -167,3 +167,44 @@ test("hides the checkboxes of a note without losing its items", async ({ page })
   await again.getByRole("button", { name: "Done" }).click();
   await expect(again).toBeHidden();
 });
+
+// +++===+++ 2026-12-29 — Hasan Alizada — HAAL-276 (D-166). Items removed from a checklist come back from the note's
+// History, and are still there after a reload (the server restored them).
+test("brings removed checklist items back from the History", async ({ page }) => {
+  const title = unique("Suitcase");
+  await page.goto("/todo");
+  await page.getByRole("button", { name: "New list" }).first().click();
+  const editor = page.getByRole("dialog", { name: "New note" });
+  await editor.getByLabel("Title").fill(title);
+  await editor.getByLabel("Item 1", { exact: true }).fill("Socks");
+  await editor.getByLabel("Item 1", { exact: true }).press("Enter");
+  await editor.getByLabel("Item 2", { exact: true }).fill("Passport");
+  await editor.getByRole("button", { name: "Done" }).click();
+  await expect(editor).toBeHidden();
+
+  await page.getByRole("button", { name: `Open ${title}` }).click();
+  const again = page.getByRole("dialog", { name: "Edit note" });
+  const names = again.getByLabel(/^Item \d+$/);
+  await expect(names).toHaveCount(2);
+  for (const left of [1, 0]) {
+    await again
+      .getByRole("button", { name: /^Remove (Socks|Passport)$/ })
+      .first()
+      .click();
+    await expect(names).toHaveCount(left);
+  }
+  await again.getByText("History", { exact: true }).click();
+  // The server has them back before the page is reloaded.
+  const sent = page.waitForResponse(
+    (r) => r.url().endsWith("/api/v1/sync/push") && r.ok() && (r.request().postData() ?? "").includes('"restore"'),
+  );
+  await again.getByRole("button", { name: "Restore all 2 items" }).click();
+  await sent;
+  await expect(names).toHaveCount(2);
+  await again.getByRole("button", { name: "Done" }).click();
+  await expect(again).toBeHidden();
+  await expect(page.getByRole("article", { name: title })).toContainText("Passport");
+  await page.reload();
+  await expect(page.getByRole("article", { name: title })).toContainText("Socks");
+  await expect(page.getByRole("article", { name: title })).toContainText("Passport");
+});

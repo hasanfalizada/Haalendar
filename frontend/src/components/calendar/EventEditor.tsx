@@ -691,7 +691,20 @@ export function EventEditor({
           )}
           {/* +++===+++ 2026-11-25 09:48 +04 — Hasan Alizada — HAAL-114 (F-33, D-123). The event's history, closed until
               asked for; not for a copy of one date or a split series, which do not exist yet. */}
-          {stored ? <ItemActivity user={user} item={stored} collapsed /> : null}
+          {stored ? (
+            <ItemActivity
+              user={user}
+              item={stored}
+              collapsed
+              editing={{
+                title: form.title,
+                body: form.body,
+                onText: (field, value) => {
+                  setForm((current) => ({ ...current, [field]: value }));
+                },
+              }}
+            />
+          ) : null}
 
           <DialogFooter>
             <Button onClick={close}>{t("common.cancel")}</Button>

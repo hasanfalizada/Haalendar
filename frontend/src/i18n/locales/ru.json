@@ -1018,7 +1018,8 @@
       "commented": "комментарий к {{title}}",
       "commentEdited": "изменение комментария",
       "commentDeleted": "удаление комментария",
-      "itemConverted": "преобразование {{title}} в {{kind}}"
+      "itemConverted": "преобразование {{title}} в {{kind}}",
+      "returned": "возврат: {{name}}"
     },
     "history": {
       "title": "История",
@@ -2216,6 +2217,36 @@
       "card": "— преобразование в карточку",
       "event": "— преобразование в событие",
       "note": "— преобразование в заметку"
+    },
+    "restore": "Вернуть",
+    "restoreNamed": "Вернуть: {{name}}",
+    "restoreAll_one": "Вернуть {{count}} пункт",
+    "restoreAll_few": "Вернуть все {{count}} пункта",
+    "restoreAll_many": "Вернуть все {{count}} пунктов",
+    "restoreAll_other": "Вернуть все {{count}} пункта",
+    "itemsCount_one": "{{count}} пункт",
+    "itemsCount_few": "{{count}} пункта",
+    "itemsCount_many": "{{count}} пунктов",
+    "itemsCount_other": "{{count}} пункта",
+    "returned": "Возвращено: {{name}}",
+    "saveFirst": "Сначала сохраните или отмените свои изменения",
+    "textUsed": "Прежний текст снова в заметке",
+    "textUsedSave": "Прежний текст в поле: сохраните, чтобы он остался",
+    "before": {
+      "title": "Прежнее название",
+      "body": "Прежний текст"
+    },
+    "use": {
+      "title": "Вернуть это название",
+      "body": "Вернуть этот текст"
+    },
+    "things": {
+      "checklist_item": "пункт чек-листа",
+      "item_label": "метка",
+      "card_assignee": "исполнитель",
+      "link": "связь",
+      "attachment": "изображение",
+      "comment": "комментарий"
     }
   },
   "comments": {

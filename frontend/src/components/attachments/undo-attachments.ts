@@ -13,17 +13,18 @@ function remove(ref: AttachmentRef) {
   return { run: () => deleteAttachment({ path: { id: ref.id } }) };
 }
 
+/** Brings a deleted image back; not_found when there is nothing to bring back. */
+export async function restoreAttachment(ref: AttachmentRef) {
+  const result = await restoreFromTrash({ body: { entries: [{ type: "attachment", id: ref.id }] } });
+  if (result.data && result.data.restored === 0) {
+    const problem: Problem = { type: "about:blank", title: "Not found", status: 404, code: "not_found" };
+    return { error: problem, response: result.response };
+  }
+  return result;
+}
+
 function restore(ref: AttachmentRef) {
-  return {
-    run: async () => {
-      const result = await restoreFromTrash({ body: { entries: [{ type: "attachment", id: ref.id }] } });
-      if (result.data && result.data.restored === 0) {
-        const problem: Problem = { type: "about:blank", title: "Not found", status: 404, code: "not_found" };
-        return { error: problem, response: result.response };
-      }
-      return result;
-    },
-  };
+  return { run: () => restoreAttachment(ref) };
 }
 
 registerUndo<AttachmentRef>("attachment.create", { undo: remove, redo: restore });
