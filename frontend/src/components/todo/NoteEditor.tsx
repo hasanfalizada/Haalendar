@@ -46,11 +46,14 @@ import {
   checklistOf,
   comparableEntries,
   entriesOf,
+  listAsText,
+  textAsList,
   uncheckedIndex,
 } from "@/lib/checklist";
 import { dueState } from "@/lib/cards";
 import { useDisplayTimeZone } from "@/lib/datetime";
 import { remindersOf, specsFromText, specsText } from "@/lib/reminders";
+import { notify } from "@/lib/notify";
 import { NOTE_LABELS_MAX, type NoteAccess, personalLabels, text } from "@/lib/notes";
 import { DEFAULT_COLOR } from "@/lib/palette";
 import { topPosition } from "@/lib/position";
@@ -75,6 +78,8 @@ import { deleteNote, foldChecked, noteName, saveNote } from "./noteWrites";
 type Row = Record<string, unknown>;
 
 export const NOTE_TITLE_MAX = 200;
+/** The longest text the server takes. */
+const NOTE_BODY_MAX = 100_000;
 
 interface NoteForm {
   [field: string]: string;
@@ -279,6 +284,52 @@ export function NoteEditor({
     setForm((current) => ({ ...current, ...patch }) as NoteForm);
   };
 
+  // +++===+++ 2026-12-29 — Hasan Alizada — HAAL-275 (D-165). "Hide checkboxes" keeps the items as task lines of the
+  // text, with Undo; "Show checkboxes" turns task lines back into items, or starts an empty list when there are none.
+  // The items always get new ids: the write that removed the old ones may already be on its way.
+  const hint = useRef<string | number | null>(null);
+  const dropHint = () => {
+    if (hint.current !== null) notify.dismiss(hint.current);
+    hint.current = null;
+  };
+  useEffect(() => dropHint, []);
+  const withList = (list: readonly { text: string; checked: boolean }[]) => ({
+    is_checklist: "true",
+    checklist: JSON.stringify(list.map(({ text: name, checked }) => ({ id: uuidv7(), text: name, checked }))),
+  });
+  const shownAsList = (body: string) => {
+    const found = textAsList(body);
+    return { ...withList(found.items.length > 0 ? found.items : [{ text: "", checked: false }]), body: found.body };
+  };
+  function hideList() {
+    const before = { list: entries, body: form.body };
+    const body = listAsText(entries, form.body);
+    if (body.length > NOTE_BODY_MAX) {
+      notify.failure(t("todo.checklist.tooLong"));
+      return;
+    }
+    set({ is_checklist: "false", checklist: "[]", body });
+    if (body === before.body) return; // no items: nothing to take back
+    hint.current = notify.success(t("todo.checklist.hidden"), {
+      action: {
+        label: t("undo.action"),
+        run: () => {
+          setForm((current) => {
+            if (current.is_checklist === "true") return current;
+            // Changed since: the lines go back, what was typed stays.
+            const patch =
+              current.body === body ? { ...withList(before.list), body: before.body } : shownAsList(current.body);
+            return { ...current, ...patch };
+          });
+        },
+      },
+    });
+  }
+  function showList() {
+    dropHint();
+    set(shownAsList(form.body));
+  }
+
   // +++===+++ 2026-12-18 — Hasan Alizada — HAAL-268 (D-162, maintainer decision, 2026-12-18). The note saves itself as in Google Keep: a change is
   // written about a second after the last one (AUTOSAVE_MS), at once on Ctrl/Cmd+S and when the editor closes; the
   // writes are quiet and go one after another, each against the note as this device has it then. Closing asks
@@ -477,16 +528,7 @@ export function NoteEditor({
             ) : null}
             {/* +++===+++ 2026-12-16 — Hasan Alizada — HAAL-260 (maintainer decision, 2026-12-16). Add / Remove checklist
             always stands before the text: right under the items, or where they would be. */}
-            <Button
-              className="w-fit"
-              onClick={() => {
-                set(
-                  hasList
-                    ? { is_checklist: "false", checklist: "[]" }
-                    : { is_checklist: "true", checklist: JSON.stringify([{ id: uuidv7(), text: "", checked: false }]) },
-                );
-              }}
-            >
+            <Button className="w-fit" onClick={hasList ? hideList : showList}>
               {hasList ? <ListX aria-hidden /> : <ListChecks aria-hidden />}
               {t(hasList ? "todo.checklist.removeList" : "todo.checklist.addList")}
             </Button>

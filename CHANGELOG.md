@@ -18,6 +18,17 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+### Changed
+
+- A checklist is never thrown away by one tap: **Hide checkboxes** (was **Remove checklist**) turns the items into lines
+  of the text, ticks included, with **Undo**; **Show checkboxes** (was **Add checklist**) makes items of them again
+  (D-165).
+
+### Fixed
+
+- The calendar header on a scaled screen (125 %, 150 %): **New event** no longer drops alone to a second line on some
+  dates.
+
 ### Security
 
 - parse5 8.1.1 (GHSA-wp8c-jm64-5g84, high: denial of service through malformed text): used only by the frontend tests,

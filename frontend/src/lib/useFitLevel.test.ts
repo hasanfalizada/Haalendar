@@ -3,7 +3,7 @@
 // The widths are given (jsdom does not lay out): each child knows its width at each level of the bar.
 import { describe, expect, it } from "vitest";
 
-import { fit, neededWidth } from "./useFitLevel";
+import { fit, neededWidth, wraps } from "./useFitLevel";
 
 const levelOf = (bar: HTMLElement) => [1, 2, 3, 4].filter((n) => bar.hasAttribute(`data-fold-${String(n)}`)).length;
 
@@ -66,5 +66,29 @@ describe("fit", () => {
     const narrow = bar(500, views, 2);
     expect(fit(narrow, 4, 2)).toBe(4);
     expect(narrow.hasAttribute("data-fold-4")).toBe(true);
+  });
+
+  // +++===+++ 2026-12-29 — Hasan Alizada — HAAL-274. A scaled screen: 100.4 px reads 100 as a whole number.
+  it("counts the fractions of a pixel", () => {
+    const element = bar(329, [[100], [200]]);
+    expect(fit(element, 1)).toBe(0); // 328 and a pixel to spare
+    for (const child of element.children) {
+      const { offsetWidth } = child as HTMLElement;
+      child.getBoundingClientRect = () => new DOMRect(0, 0, offsetWidth + 0.4, 0);
+    }
+    expect(neededWidth(element)).toBeCloseTo(328.8);
+    fit(element, 1);
+    expect(element.hasAttribute("data-fold-wrap")).toBe(true);
+  });
+
+  it("folds on when the browser wrapped the bar although the widths fit", () => {
+    const element = bar(1000, [[100], [200]]);
+    const last = element.lastElementChild as HTMLElement;
+    // Below the first line until level 1 is on.
+    element.firstElementChild!.getBoundingClientRect = () => new DOMRect(0, 0, 100, 40);
+    last.getBoundingClientRect = () => new DOMRect(0, levelOf(element) < 1 ? 44 : 2, 200, 36);
+    expect(wraps(element)).toBe(true);
+    expect(fit(element, 2)).toBe(1);
+    expect(wraps(element)).toBe(false);
   });
 });
