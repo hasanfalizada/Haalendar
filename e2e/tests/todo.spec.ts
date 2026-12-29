@@ -134,8 +134,8 @@ test("gives a note a due date that is still there after a reload", async ({ page
   await expect(page.getByRole("dialog", { name: "Edit note" }).getByLabel("Time (optional)")).toHaveValue("09:30");
 });
 
-// +++===+++ 2026-12-29 — Hasan Alizada — HAAL-275 (D-165). Hiding the checkboxes keeps the items as text: Undo works from
-// the notification with the note still open, and after a reload Show checkboxes brings the items back with their ticks.
+// +++===+++ 2026-12-29 — Hasan Alizada — HAAL-275 (D-165). Hiding the checkboxes keeps the items as text: Undo works in
+// the note still open, and after a reload Show checkboxes brings the items back with their ticks.
 test("hides the checkboxes of a note without losing its items", async ({ page }) => {
   const title = unique("Groceries");
   await page.goto("/todo");
@@ -207,4 +207,32 @@ test("brings removed checklist items back from the History", async ({ page }) =>
   await page.reload();
   await expect(page.getByRole("article", { name: title })).toContainText("Socks");
   await expect(page.getByRole("article", { name: title })).toContainText("Passport");
+});
+
+// +++===+++ 2026-12-29 — Hasan Alizada — HAAL-279 (D-167). A list made and hidden in one opening: undoing the hiding from
+// the History brings the checkboxes back with their ticks, and they stay.
+test("undoing the hiding of the checkboxes keeps the checklist", async ({ page }) => {
+  const title = unique("Picnic");
+  await page.goto("/todo");
+  await page.getByRole("button", { name: "New list" }).first().click();
+  const editor = page.getByRole("dialog", { name: "New note" });
+  await editor.getByLabel("Title").fill(title);
+  await editor.getByLabel("Item 1", { exact: true }).fill("Blanket");
+  await editor.getByLabel("Item 1", { exact: true }).press("Enter");
+  await editor.getByLabel("Item 2", { exact: true }).fill("Bread");
+  await editor.getByRole("checkbox", { name: "Bread" }).click();
+  await editor.getByRole("button", { name: "Hide checkboxes" }).click();
+  await editor.getByRole("button", { name: "Done" }).click();
+  await expect(editor).toBeHidden();
+  const card = page.getByRole("article", { name: title });
+  await expect(card).toBeVisible();
+  await page.keyboard.press("Alt+h");
+  const history = page.getByRole("dialog", { name: "History" });
+  await history.getByRole("button", { name: `Undo up to: hiding the checkboxes of ${title}` }).click();
+  // The undo is over: nothing takes the items away again.
+  await expect(page.getByText(/^Undone: /)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(history).toBeHidden();
+  await expect(card.getByRole("checkbox", { name: "Blanket" })).not.toBeChecked();
+  await expect(card).toContainText("1 checked item");
 });

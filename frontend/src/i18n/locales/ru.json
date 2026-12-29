@@ -1019,7 +1019,9 @@
       "commentEdited": "изменение комментария",
       "commentDeleted": "удаление комментария",
       "itemConverted": "преобразование {{title}} в {{kind}}",
-      "returned": "возврат: {{name}}"
+      "returned": "возврат: {{name}}",
+      "checkboxesHidden": "скрытие флажков: {{title}}",
+      "checkboxesShown": "показ флажков: {{title}}"
     },
     "history": {
       "title": "История",

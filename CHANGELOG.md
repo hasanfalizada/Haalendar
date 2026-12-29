@@ -18,6 +18,20 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-30
+
+A fix release for checklists: undoing **Hide checkboxes** keeps the checklist it brings back. Nothing changes for an
+installation: no migration, `.env`, `compose.yaml` and the backup format stay as they are, so an upgrade and a roll-back
+to 1.9.0 are the image tag alone ([usual steps](docs/guide/admin/install.md#3-upgrade)).
+
+### Fixed
+
+- Undoing **Hide checkboxes** brings the checklist back with its ticks and keeps it. A list made and hidden in one opening
+  of the note was one undo step, so its items came back and went away again, and a new note went to the trash; hiding
+  and showing the checkboxes are steps of their own now, and an undo of several parts shows its result at once (D-167).
+- Switching the checkboxes back and forth quickly cannot double the items.
+- The **Undo** of **Hide checkboxes** stands under the button; as a notification it covered **Done**.
+
 ## [1.9.0] - 2026-12-29
 
 New: the **History** of a note, card or event brings back what was removed from it, and a checklist is never thrown away
@@ -546,7 +560,8 @@ which stays available under the tag [`legacy`](https://github.com/hasanfalizada/
 - The minor findings of the acceptance test are open; they are listed in
   [the acceptance record](docs/requirements/uat.md#6-findings).
 
-[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.9.0...development
+[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.9.1...development
+[1.9.1]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.9.1
 [1.9.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.9.0
 [1.8.1]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.8.1
 [1.8.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.8.0
