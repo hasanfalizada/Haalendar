@@ -18,6 +18,13 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-29
+
+New: the **History** of a note, card or event brings back what was removed from it, and a checklist is never thrown away
+by one tap: **Hide checkboxes** keeps its items as text. The calendar header stays on one line on scaled screens.
+Nothing changes for an installation: no migration, `.env`, `compose.yaml` and the backup format stay as they are, so an
+upgrade and a roll-back to 1.8.1 are the image tag alone ([usual steps](docs/guide/admin/install.md#3-upgrade)).
+
 ### Added
 
 - The **History** of a note, card or event brings back what was removed from it: **Restore** by a checklist item, label,
@@ -539,7 +546,8 @@ which stays available under the tag [`legacy`](https://github.com/hasanfalizada/
 - The minor findings of the acceptance test are open; they are listed in
   [the acceptance record](docs/requirements/uat.md#6-findings).
 
-[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.8.1...development
+[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.9.0...development
+[1.9.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.9.0
 [1.8.1]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.8.1
 [1.8.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.8.0
 [1.7.3]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.7.3
