@@ -136,8 +136,8 @@ describe("checklist notes as in Google Keep", { timeout: 20_000 }, () => {
     const [itemsBefore, bodyBefore] = [names(), body()];
     await user.click(within(editor).getByRole("button", { name: "Hide checkboxes" }));
     expect(body()).toContain("- [ ] Milk");
-    // jsdom has no styles, so the toast over the dialog takes no pointer there (styles.css; the e2e test clicks it).
-    fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    // HAAL-279: in the note itself; a notification covered Done.
+    await user.click(within(editor).getByRole("button", { name: "Undo" }));
     expect(names()).toEqual(itemsBefore);
     expect(body()).toBe(bodyBefore);
 

@@ -134,8 +134,8 @@ test("gives a note a due date that is still there after a reload", async ({ page
   await expect(page.getByRole("dialog", { name: "Edit note" }).getByLabel("Time (optional)")).toHaveValue("09:30");
 });
 
-// +++===+++ 2026-12-29 — Hasan Alizada — HAAL-275 (D-165). Hiding the checkboxes keeps the items as text: Undo works from
-// the notification with the note still open, and after a reload Show checkboxes brings the items back with their ticks.
+// +++===+++ 2026-12-29 — Hasan Alizada — HAAL-275 (D-165). Hiding the checkboxes keeps the items as text: Undo works in
+// the note still open, and after a reload Show checkboxes brings the items back with their ticks.
 test("hides the checkboxes of a note without losing its items", async ({ page }) => {
   const title = unique("Groceries");
   await page.goto("/todo");
