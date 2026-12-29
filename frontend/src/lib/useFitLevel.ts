@@ -13,20 +13,19 @@ import { type RefObject, useLayoutEffect } from "react";
 // only when the browser really kept the children on one line (wraps), whatever made it break.
 const SPARE = 1;
 
-/** The children of `bar` that are shown; `afterBreak`: only those after the child marked data-fold-break. */
-function shownChildren(bar: HTMLElement, afterBreak: boolean): HTMLElement[] {
+/** The children of `bar`; `afterBreak`: only those after the child marked data-fold-break. */
+function childrenOf(bar: HTMLElement, afterBreak: boolean): Element[] {
   const children = [...bar.children];
   const mark = afterBreak ? children.findIndex((child) => child.hasAttribute("data-fold-break")) : -1;
-  return children
-    .slice(mark + 1)
-    .filter(
-      (child): child is HTMLElement => child instanceof HTMLElement && getComputedStyle(child).display !== "none",
-    );
+  return children.slice(mark + 1);
 }
 
-/** Whether the browser put one of these children on a line below the first. */
+/**
+ * Whether the browser put one of these children on a line below the first. A child not shown has no height, so its
+ * style is not asked for.
+ */
 export function wraps(bar: HTMLElement, afterBreak = false): boolean {
-  const boxes = shownChildren(bar, afterBreak)
+  const boxes = childrenOf(bar, afterBreak)
     .map((child) => child.getBoundingClientRect())
     .filter((box) => box.height > 0);
   const first = boxes[0];
@@ -41,7 +40,9 @@ export function neededWidth(bar: HTMLElement, afterBreak = false): number {
   const style = getComputedStyle(bar);
   const gap = Number.parseFloat(style.columnGap) || 0;
   const padding = (Number.parseFloat(style.paddingLeft) || 0) + (Number.parseFloat(style.paddingRight) || 0);
-  const shown = shownChildren(bar, afterBreak);
+  const shown = childrenOf(bar, afterBreak).filter(
+    (child): child is HTMLElement => child instanceof HTMLElement && getComputedStyle(child).display !== "none",
+  );
   const widths = shown.map((child) =>
     Math.max(child.offsetWidth, child.scrollWidth, child.getBoundingClientRect().width),
   );
@@ -64,6 +65,12 @@ function apply(bar: HTMLElement, level: number, max: number, wrap = false): void
  * levels are tried again for the second line.
  */
 export function fit(bar: HTMLElement, max: number, oneLine = max): number {
+  // Not laid out (hidden, or a test without a layout): there is nothing to measure, and with the pixel to spare no
+  // level would ever fit, so every render would try them all (HAAL-278).
+  if (bar.clientWidth === 0) {
+    apply(bar, 0, max);
+    return 0;
+  }
   for (let level = 0; level <= oneLine; level++) {
     apply(bar, level, max);
     if (fits(bar)) return level;
