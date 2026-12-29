@@ -76,8 +76,13 @@ title or name.
 
 ## History and notifications
 
-**Activity** in the editor of an event, a note or a card shows who changed what and when: created, changed fields, moved, deleted,
+**History** at the bottom of an open event or note, **Activity** in a card, shows who changed what and when: created, changed fields, moved, deleted,
 restored, shared, checklist items, images, links and assignees.
+
+What was removed comes back from there: **Restore** stands by a removed checklist item, label, person, link, image or
+comment while it is still missing, and **Restore all** by checklist items removed together. **Earlier title** and
+**Earlier text** under a change show what was there before, and **Use this text** puts it back into the field. Every
+return can be undone. In a card with unsaved changes, save or cancel them first.
 
 The **bell** collects what concerns you: reminders, sharing, assignments, comments on cards assigned to you, a finished data
 export. **Mark all read** clears the count.

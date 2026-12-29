@@ -450,7 +450,23 @@ export function CardEditor({
               onClose();
             }}
           />
-          <ItemActivity user={user} item={card} comments={{ boardOwner, canWrite, members }} />
+          <ItemActivity
+            user={user}
+            item={card}
+            comments={{ boardOwner, canWrite, members }}
+            editing={
+              canWrite
+                ? {
+                    title: form.title,
+                    body: form.body,
+                    onText: (field, value) => {
+                      setForm((current) => ({ ...current, [field]: value }));
+                    },
+                    locked: dirty,
+                  }
+                : null
+            }
+          />
           {typeof card.created_at === "string" && typeof card.updated_at === "string" ? (
             <RecordTimestamps record={card as unknown as RecordTimes} />
           ) : null}

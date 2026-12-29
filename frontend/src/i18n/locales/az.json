@@ -948,7 +948,8 @@
       "commented": "{{title}} üçün şərh",
       "commentEdited": "şərhdəki dəyişiklik",
       "commentDeleted": "şərhin silinməsi",
-      "itemConverted": "{{title}} elementinin çevrilməsi: {{kind}}"
+      "itemConverted": "{{title}} elementinin çevrilməsi: {{kind}}",
+      "returned": "qaytarma: {{name}}"
     },
     "history": {
       "title": "Tarixçə",
@@ -2044,6 +2045,32 @@
       "card": "— karta çevrildi",
       "event": "— tədbirə çevrildi",
       "note": "— qeydə çevrildi"
+    },
+    "restore": "Qaytar",
+    "restoreNamed": "Qaytar: {{name}}",
+    "restoreAll_one": "{{count}} bəndi qaytar",
+    "restoreAll_other": "Bütün {{count}} bəndi qaytar",
+    "itemsCount_one": "{{count}} bənd",
+    "itemsCount_other": "{{count}} bənd",
+    "returned": "Qaytarıldı: {{name}}",
+    "saveFirst": "Əvvəlcə dəyişikliklərinizi saxlayın və ya ləğv edin",
+    "textUsed": "Əvvəlki mətn yenidən qeyddədir",
+    "textUsedSave": "Əvvəlki mətn xanadadır: qalması üçün saxlayın",
+    "before": {
+      "title": "Əvvəlki ad",
+      "body": "Əvvəlki mətn"
+    },
+    "use": {
+      "title": "Bu adı qaytar",
+      "body": "Bu mətni qaytar"
+    },
+    "things": {
+      "checklist_item": "siyahı bəndi",
+      "item_label": "etiket",
+      "card_assignee": "icraçı",
+      "link": "keçid",
+      "attachment": "şəkil",
+      "comment": "şərh"
     }
   },
   "comments": {

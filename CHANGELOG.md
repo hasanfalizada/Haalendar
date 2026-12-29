@@ -18,6 +18,12 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+### Added
+
+- The **History** of a note, card or event brings back what was removed from it: **Restore** by a checklist item, label,
+  person, link, image or comment, **Restore all** for checklist items removed together, and the earlier title or text to
+  read and use again (D-166).
+
 ### Changed
 
 - A checklist is never thrown away by one tap: **Hide checkboxes** (was **Remove checklist**) turns the items into lines

@@ -8,13 +8,17 @@
 //   +++===+++ 2026-12-03 — Hasan Alizada — HAAL-207. A comment being typed, new or a change, is kept on the device as
 //   a draft (useDraft, D-39; `comment:<card>`, `comment-edit:<comment>`) and comes back by itself when the card opens
 //   again, also after a reload; it is removed once sent or saved, when the box is emptied or the change cancelled.
+// +++===+++ 2026-12-29 — Hasan Alizada — HAAL-276 (D-166). With `editing` a line about something taken off the item offers
+// "Restore" while it is missing (lib/restorable), and "Restore all" when checklist items went together; a changed title
+// or text shows what it was before, and "Use this text" puts it into the editor's field, saved like typed text.
 // - An event or a note (`collapsed`): a closed "History" block, asked from the server only once opened.
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { MessageSquare, Pencil, Trash2 } from "lucide-react";
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { MessageSquare, Pencil, Trash2, Undo2 } from "lucide-react";
 import { type KeyboardEvent, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { BoardMember } from "@/api/boards";
+import { attachmentKeys } from "@/api/attachments";
 import { getItemHistory } from "@/api/generated/sdk.gen";
 import type { AuditRecord } from "@/api/generated/types.gen";
 import { meQuery } from "@/api/session";
@@ -35,12 +39,29 @@ import { Button } from "@/components/ui/button";
 import { type ActivityLine, type ActivityNames, activityLine, type ItemKind } from "@/lib/activity";
 import { useInstantFormat } from "@/lib/datetime";
 import { useShortcut } from "@/lib/shortcuts";
+import { notify } from "@/lib/notify";
 import { useDraft } from "@/lib/useDraft";
 import { useNow } from "@/lib/useNow";
+import { type RestorableType, isRestorable, missingRows, removedTogether } from "@/lib/restorable";
 import { localKeys, localRows } from "@/sync";
 import type { EntityType } from "@/sync/db";
 
+import { restoreRows } from "./restoreWrites";
+
 type Row = Record<string, unknown>;
+
+/** The editor around the history, for a user who may change the item. */
+export interface HistoryEditing {
+  /** The form's title and text as shown now. */
+  title: string;
+  body: string;
+  /** Puts an earlier title or text into the form. */
+  onText: (field: "title" | "body", value: string) => void;
+  /** Writes what the form still holds before something is restored (a note saves itself). */
+  settle?: () => Promise<unknown>;
+  /** Unsaved changes whose save would take a restored thing off again. */
+  locked?: boolean;
+}
 
 const HISTORY_PAGE = 50;
 const NO_ROWS: Row[] = [];
@@ -80,13 +101,14 @@ interface ItemActivityProps {
   comments?: CommentsProps;
   /** An event or a note: a closed "History" block. */
   collapsed?: boolean;
+  editing?: HistoryEditing | null;
 }
 
 type Entry =
   | { type: "comment"; id: string; at: string; row: Row }
   | { type: "record"; id: string; at: string; record: AuditRecord; line: ActivityLine };
 
-export function ItemActivity({ user, item, comments, collapsed = false }: ItemActivityProps) {
+export function ItemActivity({ user, item, comments, collapsed = false, editing = null }: ItemActivityProps) {
   const { t, i18n } = useTranslation();
   const { data: me } = useQuery(meQuery);
   const format = useInstantFormat();
@@ -101,9 +123,24 @@ export function ItemActivity({ user, item, comments, collapsed = false }: ItemAc
 
   const commentRows = useLocal(user, "comment");
   const live = useMemo(() => (comments ? commentsOf(commentRows, id) : NO_ROWS), [comments, commentRows, id]);
+  const childRows = {
+    checklist_item: useLocal(user, "checklist_item"),
+    item_label: useLocal(user, "item_label"),
+    card_assignee: useLocal(user, "card_assignee"),
+    link: useLocal(user, "link"),
+    attachment: useLocal(user, "attachment"),
+    comment: commentRows,
+  };
+  const childTables = Object.entries(childRows).flatMap(([name, rows]) => (name === "comment" ? [] : [rows]));
+  // Something put on the item or taken off it that the server has: its version is part of the key below.
+  const childVersions = Object.values(childRows)
+    .flat()
+    .filter((row) => row.item_id === id || row.from_item_id === id || row.to_item_id === id)
+    .reduce((sum, row) => sum + (typeof row.version === "number" ? row.version : 0), 0);
   const history = useInfiniteQuery({
-    // The card's version and its comments: a change refreshes the history.
-    queryKey: [...historyKeys.item(id), item.version, live.length],
+    // The item's version and those of what belongs to it: a change refreshes the history.
+    queryKey: [...historyKeys.item(id), item.version, childVersions],
+    placeholderData: keepPreviousData,
     queryFn: async ({ pageParam }) => {
       const { data, error } = await getItemHistory({
         path: { id },
@@ -121,13 +158,6 @@ export function ItemActivity({ user, item, comments, collapsed = false }: ItemAc
   const columns = useLocal(user, "board_column");
   const labels = useLocal(user, "label");
   const items = useLocal(user, "item");
-  const childTables = [
-    useLocal(user, "checklist_item"),
-    useLocal(user, "item_label"),
-    useLocal(user, "card_assignee"),
-    useLocal(user, "link"),
-    useLocal(user, "attachment"),
-  ];
   const records = useMemo(() => history.data?.pages.flatMap((page) => page.data) ?? [], [history.data]);
   const users = useMemo(() => {
     const names = new Map<string, string>();
@@ -153,6 +183,97 @@ export function ItemActivity({ user, item, comments, collapsed = false }: ItemAc
           return line ? [{ type: "record", id: record.id, at: record.occurred_at, record, line }] : [];
         })),
   ].sort((a, b) => b.at.localeCompare(a.at) || b.id.localeCompare(a.id));
+
+  const alive = (rows: readonly Row[]) => new Set(rows.filter((row) => !row.deleted_at).map((row) => String(row.id)));
+  const device = {
+    rows: childRows,
+    labels: alive(labels),
+    items: alive(items),
+    members: comments ? new Set(comments.members.map((member) => member.user_id)) : null,
+  };
+  const missing = new Map<RestorableType, Row[]>();
+  const missingOf = (type: RestorableType): Row[] => {
+    const known = missing.get(type) ?? missingRows(type, item, device);
+    missing.set(type, known);
+    return known;
+  };
+  const client = useQueryClient();
+  const [restoring, setRestoring] = useState(false);
+  async function bringBack(type: RestorableType, rows: readonly Row[], name: string) {
+    setRestoring(true);
+    try {
+      await editing?.settle?.();
+      const done = await restoreRows(user, item, type, rows, name);
+      if (done && type === "attachment") await client.invalidateQueries({ queryKey: attachmentKeys.item(id) });
+    } finally {
+      setRestoring(false);
+    }
+  }
+  // One button per missing thing, at its latest removal, and "Restore all" once per group.
+  const offered = new Set<string>();
+  const actionsOf = (record: AuditRecord, line: ActivityLine) => {
+    if (!editing) return null;
+    const { entity_type: type, entity_id: rowId } = record;
+    if (record.action === "delete" && isRestorable(type) && !offered.has(rowId)) {
+      const row = missingOf(type).find((candidate) => candidate.id === rowId);
+      if (!row) return null;
+      if (type === "comment" && !commentRights(row, user, comments?.boardOwner, Boolean(comments?.canWrite)).remove)
+        return null;
+      offered.add(rowId);
+      const name = Object.values(line.values).find(Boolean) ?? t(`activity.things.${type}`);
+      const group = type === "checklist_item" ? removedTogether(rowId, missingOf(type)) : [];
+      const groupKey = `group:${String(group[0]?.id)}`;
+      const all = group.length > 1 && !offered.has(groupKey);
+      if (all) offered.add(groupKey);
+      const off = {
+        disabled: restoring || Boolean(editing.locked) || (type === "attachment" && !reachable),
+        title: editing.locked ? t("activity.saveFirst") : undefined,
+      };
+      return (
+        <div className="flex flex-wrap gap-2 pt-1">
+          <Button
+            {...off}
+            aria-label={t("activity.restoreNamed", { name })}
+            onClick={() => void bringBack(type, [row], name)}
+          >
+            <Undo2 aria-hidden />
+            {t("activity.restore")}
+          </Button>
+          {all ? (
+            <Button
+              {...off}
+              onClick={() => void bringBack(type, group, t("activity.itemsCount", { count: group.length }))}
+            >
+              {t("activity.restoreAll", { count: group.length })}
+            </Button>
+          ) : null}
+        </div>
+      );
+    }
+    if (record.entity_type !== "item" || record.action !== "update") return null;
+    const earlier = (["title", "body"] as const).filter(
+      (field) => text(record.before?.[field]).trim() !== "" && record.before?.[field] !== editing[field],
+    );
+    return earlier.map((field) => (
+      <details key={field} className="pt-1">
+        <summary className="cursor-pointer text-muted">{t(`activity.before.${field}`)}</summary>
+        <div className="flex flex-col items-start gap-2 pt-1">
+          <p className="max-h-60 w-full overflow-auto rounded-sm bg-surface p-2 break-words whitespace-pre-wrap">
+            {text(record.before?.[field])}
+          </p>
+          <Button
+            onClick={() => {
+              editing.onText(field, text(record.before?.[field]));
+              notify.info(t(editing.settle ? "activity.textUsed" : "activity.textUsedSave"));
+            }}
+          >
+            <Undo2 aria-hidden />
+            {t(`activity.use.${field}`)}
+          </Button>
+        </div>
+      </details>
+    ));
+  };
 
   const person = (userId: unknown, fallback?: string | null) =>
     userId && userId === me?.id ? t("activity.you") : (users.get(String(userId)) ?? fallback ?? t("activity.someone"));
@@ -222,6 +343,7 @@ export function ItemActivity({ user, item, comments, collapsed = false }: ItemAc
                 {" · "}
                 {at}
               </span>
+              {actionsOf(entry.record, entry.line)}
             </li>
           );
         })}
