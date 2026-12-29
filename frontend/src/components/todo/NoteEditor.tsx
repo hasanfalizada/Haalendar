@@ -46,11 +46,14 @@ import {
   checklistOf,
   comparableEntries,
   entriesOf,
+  listAsText,
+  textAsList,
   uncheckedIndex,
 } from "@/lib/checklist";
 import { dueState } from "@/lib/cards";
 import { useDisplayTimeZone } from "@/lib/datetime";
 import { remindersOf, specsFromText, specsText } from "@/lib/reminders";
+import { notify } from "@/lib/notify";
 import { NOTE_LABELS_MAX, type NoteAccess, personalLabels, text } from "@/lib/notes";
 import { DEFAULT_COLOR } from "@/lib/palette";
 import { topPosition } from "@/lib/position";
@@ -75,6 +78,8 @@ import { deleteNote, foldChecked, noteName, saveNote } from "./noteWrites";
 type Row = Record<string, unknown>;
 
 export const NOTE_TITLE_MAX = 200;
+/** The longest text the server takes. */
+const NOTE_BODY_MAX = 100_000;
 
 interface NoteForm {
   [field: string]: string;
@@ -233,8 +238,13 @@ export function NoteEditor({
       // +++===+++ 2026-12-13 11:30 +04 — Hasan Alizada — HAAL-254. A form with other changes still follows the ticks
       // written meanwhile (its own undone from the notification, another device's): an item ticked or unticked in the
       // store and not by the user here takes the stored state.
+      // +++===+++ 2026-12-29 — Hasan Alizada — HAAL-276. And the items that came into the store meanwhile (restored from
+      // the History, added on another device): without them the next write would remove them again.
       const ticks = storedTicks(form, seen, baseline, positionOf);
-      if (ticks) setForm({ ...form, checklist: ticks });
+      const checklist = withArrived(ticks ?? form.checklist, seen.checklist, baseline.checklist);
+      const listOn = seen.is_checklist === "false" && baseline.is_checklist === "true";
+      if (checklist !== form.checklist || listOn)
+        setForm({ ...form, checklist, ...(listOn ? { is_checklist: "true" } : {}) });
     }
     setSeen(baseline);
   }
@@ -278,6 +288,52 @@ export function NoteEditor({
   const set = (patch: Partial<NoteForm>) => {
     setForm((current) => ({ ...current, ...patch }) as NoteForm);
   };
+
+  // +++===+++ 2026-12-29 — Hasan Alizada — HAAL-275 (D-165). "Hide checkboxes" keeps the items as task lines of the
+  // text, with Undo; "Show checkboxes" turns task lines back into items, or starts an empty list when there are none.
+  // The items always get new ids: the write that removed the old ones may already be on its way.
+  const hint = useRef<string | number | null>(null);
+  const dropHint = () => {
+    if (hint.current !== null) notify.dismiss(hint.current);
+    hint.current = null;
+  };
+  useEffect(() => dropHint, []);
+  const withList = (list: readonly { text: string; checked: boolean }[]) => ({
+    is_checklist: "true",
+    checklist: JSON.stringify(list.map(({ text: name, checked }) => ({ id: uuidv7(), text: name, checked }))),
+  });
+  const shownAsList = (body: string) => {
+    const found = textAsList(body);
+    return { ...withList(found.items.length > 0 ? found.items : [{ text: "", checked: false }]), body: found.body };
+  };
+  function hideList() {
+    const before = { list: entries, body: form.body };
+    const body = listAsText(entries, form.body);
+    if (body.length > NOTE_BODY_MAX) {
+      notify.failure(t("todo.checklist.tooLong"));
+      return;
+    }
+    set({ is_checklist: "false", checklist: "[]", body });
+    if (body === before.body) return; // no items: nothing to take back
+    hint.current = notify.success(t("todo.checklist.hidden"), {
+      action: {
+        label: t("undo.action"),
+        run: () => {
+          setForm((current) => {
+            if (current.is_checklist === "true") return current;
+            // Changed since: the lines go back, what was typed stays.
+            const patch =
+              current.body === body ? { ...withList(before.list), body: before.body } : shownAsList(current.body);
+            return { ...current, ...patch };
+          });
+        },
+      },
+    });
+  }
+  function showList() {
+    dropHint();
+    set(shownAsList(form.body));
+  }
 
   // +++===+++ 2026-12-18 — Hasan Alizada — HAAL-268 (D-162, maintainer decision, 2026-12-18). The note saves itself as in Google Keep: a change is
   // written about a second after the last one (AUTOSAVE_MS), at once on Ctrl/Cmd+S and when the editor closes; the
@@ -477,16 +533,7 @@ export function NoteEditor({
             ) : null}
             {/* +++===+++ 2026-12-16 — Hasan Alizada — HAAL-260 (maintainer decision, 2026-12-16). Add / Remove checklist
             always stands before the text: right under the items, or where they would be. */}
-            <Button
-              className="w-fit"
-              onClick={() => {
-                set(
-                  hasList
-                    ? { is_checklist: "false", checklist: "[]" }
-                    : { is_checklist: "true", checklist: JSON.stringify([{ id: uuidv7(), text: "", checked: false }]) },
-                );
-              }}
-            >
+            <Button className="w-fit" onClick={hasList ? hideList : showList}>
               {hasList ? <ListX aria-hidden /> : <ListChecks aria-hidden />}
               {t(hasList ? "todo.checklist.removeList" : "todo.checklist.addList")}
             </Button>
@@ -599,7 +646,25 @@ export function NoteEditor({
             />
           ) : null}
           {/* +++===+++ 2026-11-25 09:48 +04 — Hasan Alizada — HAAL-114 (D-123). The note's history, closed until asked for. */}
-          {storedNote ? <ItemActivity user={user} item={storedNote} collapsed /> : null}
+          {storedNote ? (
+            <ItemActivity
+              user={user}
+              item={storedNote}
+              collapsed
+              editing={
+                readOnly
+                  ? null
+                  : {
+                      title: form.title,
+                      body: form.body,
+                      onText: (field, value) => {
+                        set({ [field]: value });
+                      },
+                      settle: () => (dirty ? persist(form) : chain.current),
+                    }
+              }
+            />
+          ) : null}
           {empty ? <p className="text-xs text-muted">{t("todo.editor.empty")}</p> : null}
           <DialogFooter>
             {note && access === "owner" ? (
@@ -678,6 +743,17 @@ export function NoteEditor({
       ) : null}
     </Dialog>
   );
+}
+
+/** `form` with the items that are in the store now and were not before. */
+function withArrived(form: string, seen: string, baseline: string): string {
+  const known = new Set(
+    [...(JSON.parse(seen) as ChecklistEntry[]), ...(JSON.parse(form) as ChecklistEntry[])].map((entry) => entry.id),
+  );
+  const arrived = (JSON.parse(baseline) as ChecklistEntry[]).filter((entry) => !known.has(entry.id));
+  if (arrived.length === 0) return form;
+  const list = [...(JSON.parse(form) as ChecklistEntry[]), ...arrived];
+  return JSON.stringify([...list.filter((entry) => !entry.checked), ...list.filter((entry) => entry.checked)]);
 }
 
 /** The checklist with the ticks written to the store meanwhile and not changed in the form, or null for none. */

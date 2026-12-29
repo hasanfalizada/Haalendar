@@ -2,7 +2,7 @@
 // Keep). On the card only the checkbox checks an item and a click on its text opens the note; in the editor the
 // checklist comes before the text; a tick of a stored item in the editor is written at once (notification, undo, no
 // question on closing), a new item's tick waits for Save, and an undone tick goes back in a form with other changes.
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
@@ -98,21 +98,21 @@ describe("checklist notes as in Google Keep", { timeout: 20_000 }, () => {
     ]);
   });
 
-  it("in the editor the checklist comes before the text, and Add / Remove checklist right after it", async () => {
+  it("in the editor the checklist comes before the text, and Show / Hide checkboxes right after it", async () => {
     const { user } = await open();
     const editor = await openEditor(user);
     const firstItem = within(editor).getByLabelText("Item 1");
     const body = within(editor).getByLabelText("Note");
     expect(firstItem.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // HAAL-260: Remove checklist right under the items, before the text; Add checklist at the same place.
-    const remove = within(editor).getByRole("button", { name: "Remove checklist" });
+    // HAAL-260: Hide checkboxes right under the items, before the text; Show checkboxes at the same place.
+    const remove = within(editor).getByRole("button", { name: "Hide checkboxes" });
     const lastItem = within(editor)
       .getAllByLabelText(/^Item \d+$/)
       .at(-1);
     expect(lastItem?.compareDocumentPosition(remove)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(remove.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await user.click(remove);
-    const add = within(editor).getByRole("button", { name: "Add checklist" });
+    const add = within(editor).getByRole("button", { name: "Show checkboxes" });
     expect(add.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // HAAL-268: the change saves itself; the test ends once it is written.
     await waitFor(
@@ -121,6 +121,40 @@ describe("checklist notes as in Google Keep", { timeout: 20_000 }, () => {
       },
       { timeout: 3000 },
     );
+  });
+
+  // +++===+++ 2026-12-29 — Hasan Alizada — HAAL-275 (D-165). Hiding the checkboxes loses nothing: Undo and Show
+  // checkboxes both bring the items back, also after the change was written.
+  it("Hide checkboxes turns the items into text; Undo and Show checkboxes bring them back", async () => {
+    const { user, db } = await open();
+    const editor = await openEditor(user);
+    const names = () =>
+      within(editor)
+        .getAllByLabelText<HTMLInputElement>(/^Item \d+$/)
+        .map((input) => input.value);
+    const body = () => within(editor).getByLabelText<HTMLTextAreaElement>("Note").value;
+    const [itemsBefore, bodyBefore] = [names(), body()];
+    await user.click(within(editor).getByRole("button", { name: "Hide checkboxes" }));
+    expect(body()).toContain("- [ ] Milk");
+    // jsdom has no styles, so the toast over the dialog takes no pointer there (styles.css; the e2e test clicks it).
+    fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    expect(names()).toEqual(itemsBefore);
+    expect(body()).toBe(bodyBefore);
+
+    await user.click(within(editor).getByRole("button", { name: "Hide checkboxes" }));
+    await waitFor(
+      async () => {
+        expect((await db.checklistItems.toArray()).filter((row) => !row.deleted_at)).toHaveLength(0);
+      },
+      { timeout: 3000 },
+    );
+    await user.click(within(editor).getByRole("button", { name: "Show checkboxes" }));
+    expect(names()).toEqual(itemsBefore);
+    expect(body()).toBe(bodyBefore);
+    await user.click(within(editor).getByRole("button", { name: "Done" }));
+    await waitFor(async () => {
+      expect((await db.checklistItems.toArray()).filter((row) => !row.deleted_at)).toHaveLength(3);
+    });
   });
 
   // +++===+++ 2026-12-18 — Hasan Alizada — HAAL-268 (D-162). A tick goes with the note's own save a moment later,

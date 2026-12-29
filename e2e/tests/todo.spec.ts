@@ -133,3 +133,78 @@ test("gives a note a due date that is still there after a reload", async ({ page
   await page.getByRole("button", { name: `Open ${title}` }).click();
   await expect(page.getByRole("dialog", { name: "Edit note" }).getByLabel("Time (optional)")).toHaveValue("09:30");
 });
+
+// +++===+++ 2026-12-29 — Hasan Alizada — HAAL-275 (D-165). Hiding the checkboxes keeps the items as text: Undo works from
+// the notification with the note still open, and after a reload Show checkboxes brings the items back with their ticks.
+test("hides the checkboxes of a note without losing its items", async ({ page }) => {
+  const title = unique("Groceries");
+  await page.goto("/todo");
+  await page.getByRole("button", { name: "New list" }).first().click();
+  const editor = page.getByRole("dialog", { name: "New note" });
+  await editor.getByLabel("Title").fill(title);
+  await editor.getByLabel("Item 1", { exact: true }).fill("Milk");
+  await editor.getByLabel("Item 1", { exact: true }).press("Enter");
+  await editor.getByLabel("Item 2", { exact: true }).fill("Bread");
+  await editor.getByRole("checkbox", { name: "Bread" }).click();
+  const text = editor.getByLabel("Note", { exact: true });
+  await editor.getByRole("button", { name: "Hide checkboxes" }).click();
+  await expect(text).toHaveValue("- [ ] Milk\n- [x] Bread");
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(editor.getByLabel("Item 1", { exact: true })).toHaveValue("Milk");
+  await expect(text).toHaveValue("");
+
+  await editor.getByRole("button", { name: "Hide checkboxes" }).click();
+  await editor.getByRole("button", { name: "Done" }).click();
+  await expect(editor).toBeHidden();
+  await expect(page.getByRole("article", { name: title })).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: `Open ${title}` }).click();
+  const again = page.getByRole("dialog", { name: "Edit note" });
+  await expect(again.getByLabel("Note", { exact: true })).toHaveValue("- [ ] Milk\n- [x] Bread");
+  await again.getByRole("button", { name: "Show checkboxes" }).click();
+  await expect(again.getByLabel("Item 1", { exact: true })).toHaveValue("Milk");
+  await expect(again.getByRole("checkbox", { name: "Bread" })).toBeChecked();
+  await again.getByRole("button", { name: "Done" }).click();
+  await expect(again).toBeHidden();
+});
+
+// +++===+++ 2026-12-29 — Hasan Alizada — HAAL-276 (D-166). Items removed from a checklist come back from the note's
+// History, and are still there after a reload (the server restored them).
+test("brings removed checklist items back from the History", async ({ page }) => {
+  const title = unique("Suitcase");
+  await page.goto("/todo");
+  await page.getByRole("button", { name: "New list" }).first().click();
+  const editor = page.getByRole("dialog", { name: "New note" });
+  await editor.getByLabel("Title").fill(title);
+  await editor.getByLabel("Item 1", { exact: true }).fill("Socks");
+  await editor.getByLabel("Item 1", { exact: true }).press("Enter");
+  await editor.getByLabel("Item 2", { exact: true }).fill("Passport");
+  await editor.getByRole("button", { name: "Done" }).click();
+  await expect(editor).toBeHidden();
+
+  await page.getByRole("button", { name: `Open ${title}` }).click();
+  const again = page.getByRole("dialog", { name: "Edit note" });
+  const names = again.getByLabel(/^Item \d+$/);
+  await expect(names).toHaveCount(2);
+  for (const left of [1, 0]) {
+    await again
+      .getByRole("button", { name: /^Remove (Socks|Passport)$/ })
+      .first()
+      .click();
+    await expect(names).toHaveCount(left);
+  }
+  await again.getByText("History", { exact: true }).click();
+  // The server has them back before the page is reloaded.
+  const sent = page.waitForResponse(
+    (r) => r.url().endsWith("/api/v1/sync/push") && r.ok() && (r.request().postData() ?? "").includes('"restore"'),
+  );
+  await again.getByRole("button", { name: "Restore all 2 items" }).click();
+  await sent;
+  await expect(names).toHaveCount(2);
+  await again.getByRole("button", { name: "Done" }).click();
+  await expect(again).toBeHidden();
+  await expect(page.getByRole("article", { name: title })).toContainText("Passport");
+  await page.reload();
+  await expect(page.getByRole("article", { name: title })).toContainText("Socks");
+  await expect(page.getByRole("article", { name: title })).toContainText("Passport");
+});

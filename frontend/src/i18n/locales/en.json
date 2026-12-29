@@ -948,7 +948,8 @@
       "commented": "the comment on {{title}}",
       "commentEdited": "the change to the comment",
       "commentDeleted": "deleting the comment",
-      "itemConverted": "converting {{title}} to {{kind}}"
+      "itemConverted": "converting {{title}} to {{kind}}",
+      "returned": "restoring {{name}}"
     },
     "history": {
       "title": "History",
@@ -1648,8 +1649,10 @@
       "full": "A checklist holds at most {{max}} items.",
       "checked_one": "Checked ({{count}})",
       "checked_other": "Checked ({{count}})",
-      "addList": "Add checklist",
-      "removeList": "Remove checklist",
+      "addList": "Show checkboxes",
+      "removeList": "Hide checkboxes",
+      "hidden": "Checkboxes hidden: the items are in the text",
+      "tooLong": "The text would be too long: the checkboxes stay.",
       "more_one": "+ {{count}} more item",
       "more_other": "+ {{count}} more items",
       "moreChecked_one": "+ {{count}} checked item",
@@ -2042,6 +2045,32 @@
       "card": "converted it to a card",
       "event": "converted it to an event",
       "note": "converted it to a note"
+    },
+    "restore": "Restore",
+    "restoreNamed": "Restore {{name}}",
+    "restoreAll_one": "Restore the item",
+    "restoreAll_other": "Restore all {{count}} items",
+    "itemsCount_one": "{{count}} item",
+    "itemsCount_other": "{{count}} items",
+    "returned": "Restored: {{name}}",
+    "saveFirst": "Save or cancel your changes first",
+    "textUsed": "The earlier text is in the note",
+    "textUsedSave": "The earlier text is in the field: save to keep it",
+    "before": {
+      "title": "Earlier title",
+      "body": "Earlier text"
+    },
+    "use": {
+      "title": "Use this title",
+      "body": "Use this text"
+    },
+    "things": {
+      "checklist_item": "a checklist item",
+      "item_label": "a label",
+      "card_assignee": "a person",
+      "link": "a link",
+      "attachment": "an image",
+      "comment": "a comment"
     }
   },
   "comments": {

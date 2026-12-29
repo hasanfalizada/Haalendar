@@ -7,6 +7,32 @@
 // Fixed thresholds could not do this: what the bar needs changes with the date, the view, the sidebar and the buttons.
 import { type RefObject, useLayoutEffect } from "react";
 
+// +++===+++ 2026-12-29 — Hasan Alizada — HAAL-274. "New event" could stand alone on a second line: offsetWidth is a
+// whole number, and on a scaled screen (125 %, 150 %) the real widths have fractions, so a bar short of a pixel or two
+// counted as fitting while the browser wrapped it. The fractions count now, with a pixel to spare, and a level holds
+// only when the browser really kept the children on one line (wraps), whatever made it break.
+const SPARE = 1;
+
+/** The children of `bar` that are shown; `afterBreak`: only those after the child marked data-fold-break. */
+function shownChildren(bar: HTMLElement, afterBreak: boolean): HTMLElement[] {
+  const children = [...bar.children];
+  const mark = afterBreak ? children.findIndex((child) => child.hasAttribute("data-fold-break")) : -1;
+  return children
+    .slice(mark + 1)
+    .filter(
+      (child): child is HTMLElement => child instanceof HTMLElement && getComputedStyle(child).display !== "none",
+    );
+}
+
+/** Whether the browser put one of these children on a line below the first. */
+export function wraps(bar: HTMLElement, afterBreak = false): boolean {
+  const boxes = shownChildren(bar, afterBreak)
+    .map((child) => child.getBoundingClientRect())
+    .filter((box) => box.height > 0);
+  const first = boxes[0];
+  return first !== undefined && boxes.some((box) => box.top >= first.bottom);
+}
+
 /**
  * The width the children of `bar` need on one line; `afterBreak`: only those after the child marked data-fold-break
  * (the second line of a wrapped bar).
@@ -15,15 +41,15 @@ export function neededWidth(bar: HTMLElement, afterBreak = false): number {
   const style = getComputedStyle(bar);
   const gap = Number.parseFloat(style.columnGap) || 0;
   const padding = (Number.parseFloat(style.paddingLeft) || 0) + (Number.parseFloat(style.paddingRight) || 0);
-  const children = [...bar.children];
-  const mark = afterBreak ? children.findIndex((child) => child.hasAttribute("data-fold-break")) : -1;
-  const shown = children
-    .slice(mark + 1)
-    .filter(
-      (child): child is HTMLElement => child instanceof HTMLElement && getComputedStyle(child).display !== "none",
-    );
-  const widths = shown.map((child) => Math.max(child.offsetWidth, child.scrollWidth));
+  const shown = shownChildren(bar, afterBreak);
+  const widths = shown.map((child) =>
+    Math.max(child.offsetWidth, child.scrollWidth, child.getBoundingClientRect().width),
+  );
   return padding + widths.reduce((sum, width) => sum + width, 0) + gap * Math.max(0, shown.length - 1);
+}
+
+function fits(bar: HTMLElement, afterBreak = false): boolean {
+  return neededWidth(bar, afterBreak) + SPARE <= bar.clientWidth && !wraps(bar, afterBreak);
 }
 
 /** Puts the attributes of `level` on the bar (data-fold-1 … data-fold-level present, the others absent). */
@@ -40,12 +66,12 @@ function apply(bar: HTMLElement, level: number, max: number, wrap = false): void
 export function fit(bar: HTMLElement, max: number, oneLine = max): number {
   for (let level = 0; level <= oneLine; level++) {
     apply(bar, level, max);
-    if (neededWidth(bar) <= bar.clientWidth) return level;
+    if (fits(bar)) return level;
   }
   // Two lines: the second one folds only as far as it needs to.
   for (let level = 0; level <= max; level++) {
     apply(bar, level, max, true);
-    if (neededWidth(bar, true) <= bar.clientWidth) return level;
+    if (fits(bar, true)) return level;
   }
   return max;
 }

@@ -2,7 +2,17 @@
 // Save writes, where an unchecked item goes back.
 import { describe, expect, it } from "vitest";
 
-import { checklistChanges, checklistOf, entriesOf, pastedLines, reposition, uncheckedIndex } from "./checklist";
+import {
+  MAX_ITEMS,
+  checklistChanges,
+  checklistOf,
+  entriesOf,
+  listAsText,
+  pastedLines,
+  reposition,
+  textAsList,
+  uncheckedIndex,
+} from "./checklist";
 import { comparePositions } from "./position";
 
 const item = (id: string, text: string, position: string, checked = false, extra: object = {}) => ({
@@ -110,5 +120,37 @@ describe("pasted lines", () => {
 
   it("cuts a line to the item length", () => {
     expect(pastedLines(`${"a".repeat(600)}\nb`)?.[0]?.text).toHaveLength(500);
+  });
+});
+
+// +++===+++ 2026-12-29 — Hasan Alizada — HAAL-275 (D-165). The items as text and back.
+describe("a checklist as text", () => {
+  const entries = [
+    { id: "a", text: "Milk", checked: false },
+    { id: "b", text: " ", checked: false },
+    { id: "c", text: "Bread *fresh*", checked: true },
+  ];
+
+  it("keeps the items, their ticks and the text", () => {
+    const text = listAsText(entries, "For Sunday\n\n- plain line");
+    expect(text).toBe("- [ ] Milk\n- [x] Bread *fresh*\n\nFor Sunday\n\n- plain line");
+    expect(textAsList(text)).toEqual({
+      items: [
+        { text: "Milk", checked: false },
+        { text: "Bread *fresh*", checked: true },
+      ],
+      body: "For Sunday\n\n- plain line",
+    });
+    expect(textAsList(listAsText(entries, "")).body).toBe("");
+    expect(listAsText([], "Text")).toBe("Text");
+  });
+
+  it("leaves text without task lines, code blocks and what does not fit as they are", () => {
+    expect(textAsList("Just\ntext")).toEqual({ items: [], body: "Just\ntext" });
+    const code = "```\n- [ ] not an item\n```";
+    expect(textAsList(code)).toEqual({ items: [], body: code });
+    const many = Array.from({ length: MAX_ITEMS + 1 }, (_, index) => `- [ ] ${String(index)}`).join("\n");
+    expect(textAsList(many).items).toHaveLength(MAX_ITEMS);
+    expect(textAsList(many).body).toBe(`- [ ] ${String(MAX_ITEMS)}`);
   });
 });

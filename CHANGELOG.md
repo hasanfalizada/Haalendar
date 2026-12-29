@@ -18,6 +18,37 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-29
+
+New: the **History** of a note, card or event brings back what was removed from it, and a checklist is never thrown away
+by one tap: **Hide checkboxes** keeps its items as text. The calendar header stays on one line on scaled screens.
+Nothing changes for an installation: no migration, `.env`, `compose.yaml` and the backup format stay as they are, so an
+upgrade and a roll-back to 1.8.1 are the image tag alone ([usual steps](docs/guide/admin/install.md#3-upgrade)).
+
+### Added
+
+- The **History** of a note, card or event brings back what was removed from it: **Restore** by a checklist item, label,
+  person, link, image or comment, **Restore all** for checklist items removed together, and the earlier title or text to
+  read and use again (D-166).
+
+### Changed
+
+- A checklist is never thrown away by one tap: **Hide checkboxes** (was **Remove checklist**) turns the items into lines
+  of the text, ticks included, with **Undo**; **Show checkboxes** (was **Add checklist**) makes items of them again
+  (D-165).
+
+### Fixed
+
+- The calendar header on a scaled screen (125 %, 150 %): **New event** no longer drops alone to a second line on some
+  dates.
+
+### Security
+
+- parse5 8.1.1 (GHSA-wp8c-jm64-5g84, high: denial of service through malformed text): used only by the frontend tests,
+  never shipped in the image or the browser bundle.
+- Pillow 13.0.0 (GHSA-rr9w-vmjp-9cg9, medium, no fixed version yet): the flaw is in `ImageMath`, which Haalendar never
+  uses (pictures are only read, turned and resized); the audit exception expires on 2027-01-25.
+
 ## [1.8.1] - 2026-12-21
 
 A small release: a link to support the project on Ko-fi, in **About Haalendar**, in README and as the **Sponsor**
@@ -515,7 +546,8 @@ which stays available under the tag [`legacy`](https://github.com/hasanfalizada/
 - The minor findings of the acceptance test are open; they are listed in
   [the acceptance record](docs/requirements/uat.md#6-findings).
 
-[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.8.1...development
+[Unreleased]: https://github.com/hasanfalizada/Haalendar/compare/v1.9.0...development
+[1.9.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.9.0
 [1.8.1]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.8.1
 [1.8.0]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.8.0
 [1.7.3]: https://github.com/hasanfalizada/Haalendar/releases/tag/v1.7.3

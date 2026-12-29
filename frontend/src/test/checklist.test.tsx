@@ -148,7 +148,7 @@ describe("checklists", { timeout: 20_000 }, () => {
   });
 
   // +++===+++ 2026-12-18 — Hasan Alizada — HAAL-268 (D-162). The tick goes with the note's own write, without a notification.
-  it("checking in the editor sends an item to Checked; Remove checklist deletes the items", async () => {
+  it("checking in the editor sends an item to Checked; Hide checkboxes keeps the items in the text", async () => {
     const { user } = await open();
     await user.click(await screen.findByRole("button", { name: "Open Shopping" }));
     const editor = await screen.findByRole("dialog", { name: "Edit note" });
@@ -169,8 +169,9 @@ describe("checklists", { timeout: 20_000 }, () => {
 
     await user.click(await screen.findByRole("button", { name: "Open Shopping" }));
     const again = await screen.findByRole("dialog", { name: "Edit note" });
-    await user.click(within(again).getByRole("button", { name: "Remove checklist" }));
-    await user.type(within(again).getByLabelText("Note"), "Just text now");
+    await user.click(within(again).getByRole("button", { name: "Hide checkboxes" }));
+    // HAAL-275: nothing is lost, the ticks included.
+    expect(within(again).getByLabelText<HTMLTextAreaElement>("Note").value).toContain("- [x] Milk");
     await user.click(within(again).getByRole("button", { name: "Done" }));
     await waitFor(async () => {
       const writes = await outbox();
@@ -182,7 +183,7 @@ describe("checklists", { timeout: 20_000 }, () => {
     expect(writes.find((entry) => entry.entity_type === "item")).toMatchObject({
       op: "update",
       base: { is_checklist: true },
-      data: { is_checklist: false, body: "Just text now" },
+      data: { is_checklist: false, body: expect.stringContaining("- [ ] Thing 1\n") as string },
     });
   });
 });

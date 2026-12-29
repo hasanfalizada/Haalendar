@@ -948,7 +948,8 @@
       "commented": "{{title}} üçün şərh",
       "commentEdited": "şərhdəki dəyişiklik",
       "commentDeleted": "şərhin silinməsi",
-      "itemConverted": "{{title}} elementinin çevrilməsi: {{kind}}"
+      "itemConverted": "{{title}} elementinin çevrilməsi: {{kind}}",
+      "returned": "qaytarma: {{name}}"
     },
     "history": {
       "title": "Tarixçə",
@@ -1648,8 +1649,10 @@
       "full": "Yoxlama siyahısında ən çox {{max}} bənd ola bilər.",
       "checked_one": "İşarələnmiş ({{count}})",
       "checked_other": "İşarələnmiş ({{count}})",
-      "addList": "Yoxlama siyahısı əlavə et",
-      "removeList": "Yoxlama siyahısını sil",
+      "addList": "Qutucuqları göstər",
+      "removeList": "Qutucuqları gizlət",
+      "hidden": "Qutucuqlar gizlədildi: bəndlər indi mətndədir",
+      "tooLong": "Mətn çox uzun olardı: qutucuqlar qalır.",
       "more_one": "+ daha {{count}} bənd",
       "more_other": "+ daha {{count}} bənd",
       "moreChecked_one": "+ {{count}} işarələnmiş bənd",
@@ -2042,6 +2045,32 @@
       "card": "— karta çevrildi",
       "event": "— tədbirə çevrildi",
       "note": "— qeydə çevrildi"
+    },
+    "restore": "Qaytar",
+    "restoreNamed": "Qaytar: {{name}}",
+    "restoreAll_one": "{{count}} bəndi qaytar",
+    "restoreAll_other": "Bütün {{count}} bəndi qaytar",
+    "itemsCount_one": "{{count}} bənd",
+    "itemsCount_other": "{{count}} bənd",
+    "returned": "Qaytarıldı: {{name}}",
+    "saveFirst": "Əvvəlcə dəyişikliklərinizi saxlayın və ya ləğv edin",
+    "textUsed": "Əvvəlki mətn yenidən qeyddədir",
+    "textUsedSave": "Əvvəlki mətn xanadadır: qalması üçün saxlayın",
+    "before": {
+      "title": "Əvvəlki ad",
+      "body": "Əvvəlki mətn"
+    },
+    "use": {
+      "title": "Bu adı qaytar",
+      "body": "Bu mətni qaytar"
+    },
+    "things": {
+      "checklist_item": "siyahı bəndi",
+      "item_label": "etiket",
+      "card_assignee": "icraçı",
+      "link": "keçid",
+      "attachment": "şəkil",
+      "comment": "şərh"
     }
   },
   "comments": {

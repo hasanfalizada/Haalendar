@@ -82,6 +82,11 @@ export const notify = {
     return toast.info(text, { duration: Number.POSITIVE_INFINITY, closeButton: true, action: button(action) });
   },
 
+  /** Takes one message away, e.g. an Undo that no longer applies. */
+  dismiss(id: string | number): void {
+    toast.dismiss(id);
+  },
+
   dismissAll(): void {
     toast.dismiss();
   },
