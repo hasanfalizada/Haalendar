@@ -179,3 +179,41 @@ export function pastedLines(text: string): PastedLine[] | null {
     .filter((line) => line.text !== "");
   return lines.length > 1 ? lines : null;
 }
+
+// +++===+++ 2026-12-29 — Hasan Alizada — HAAL-275 (D-165, maintainer decision, 2026-12-29: as in Google Keep). Hiding
+// the checkboxes loses nothing: the items become task lines of the text ("- [ ] Milk", "- [x] Bread"), before what the
+// text already holds, and showing the checkboxes turns such lines back into items with their ticks.
+const TASK_LINE = /^[-*] \[([ xX])\] (.*)$/;
+const FENCE = /^\s*(?:```|~~~)/;
+
+/** The text of a note whose checklist is hidden: its items as task lines, then `body`. */
+export function listAsText(entries: readonly ChecklistEntry[], body: string): string {
+  const lines = entries
+    .map((entry) => ({ ...entry, text: entry.text.trim() }))
+    .filter((entry) => entry.text !== "")
+    .map((entry) => `- [${entry.checked ? "x" : " "}] ${entry.text}`);
+  if (lines.length === 0) return body;
+  return body.trim() === "" ? lines.join("\n") : `${lines.join("\n")}\n\n${body}`;
+}
+
+/** The task lines of `body` as items (outside code blocks, up to MAX_ITEMS) and the text that stays. */
+export function textAsList(body: string): { items: PastedLine[]; body: string } {
+  const items: PastedLine[] = [];
+  const rest: string[] = [];
+  let code = false;
+  for (const line of body.split("\n")) {
+    if (FENCE.test(line)) code = !code;
+    const task = code ? null : TASK_LINE.exec(line.trimEnd());
+    const text = task?.[2]?.trim() ?? "";
+    if (text !== "" && text.length <= TEXT_MAX && items.length < MAX_ITEMS) {
+      items.push({ text, checked: task?.[1] !== " " });
+    } else rest.push(line);
+  }
+  if (items.length === 0) return { items, body };
+  // The blank line that parted the items from the text goes with them.
+  if (rest[0] === "") rest.shift();
+  return {
+    items: [...items.filter((item) => !item.checked), ...items.filter((item) => item.checked)],
+    body: rest.join("\n"),
+  };
+}

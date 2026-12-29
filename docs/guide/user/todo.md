@@ -23,15 +23,18 @@ only some of the notes.
 
 ## Checklists
 
-**Add checklist** in the editor (or **New list**) turns the text into items: check them off, rename them, drag them
+**Show checkboxes** in the editor (or **New list**) makes the note a checklist: check the items off, rename them, drag them
 or move them with `Alt+↑` and `Alt+↓`. Checked items move to the bottom under **Checked**; folding that group is kept in the note at once, so it opens
 folded the next time, on every device. A checklist holds up to 200
-items; the note in the list shows the first ones and how many are done. **Remove checklist** turns it back.
+items; the note in the list shows the first ones and how many are done. **Hide checkboxes** turns the
+items into lines of the text (`- [ ] Milk`, `- [x] Bread`) with **Undo** in the notification; nothing is lost, and
+**Show checkboxes** makes items of such lines again, with their ticks.
 Pasting several lines into an item makes one item per line, right after it; list marks such as `- ` or `1. ` are
 left out, and a line starting with `[x]` comes in checked.
 
 On a note in the list, the checkbox checks an item at once; a click on the item's text opens the note. In an open
-note the checklist comes before the text, with **Remove checklist** right under it.
+note the checklist comes before the text, with **Hide checkboxes** right under it. What was removed from a checklist, and when, is
+listed under **History** at the bottom of the open note.
 
 ## Due dates and reminders
 
