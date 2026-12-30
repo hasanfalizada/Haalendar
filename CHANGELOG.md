@@ -18,6 +18,11 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+### Added
+
+- A day on the **Hours** without events at set times says so: its grid is a shade darker under a short line. An empty day
+  or week has buttons at its sides to the nearest days with something planned, before and after it (D-168).
+
 ## [1.9.1] - 2026-12-30
 
 A fix release for checklists: undoing **Hide checkboxes** keeps the checklist it brings back. Nothing changes for an
