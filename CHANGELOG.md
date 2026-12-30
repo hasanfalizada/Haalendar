@@ -18,6 +18,13 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-30
+
+New: an empty calendar speaks for itself. The day on the hours says when nothing stands at a set time, and an empty day
+or week leads to the nearest days with something planned. Nothing changes for an installation: no migration, `.env`,
+`compose.yaml` and the backup format stay as they are, so an upgrade and a roll-back to 1.9.1 are the image tag alone
+([usual steps](docs/guide/admin/install.md#3-upgrade)).
+
 ### Added
 
 - A day on the **Hours** without events at set times says so: its grid is a shade darker under a short line. An empty day
