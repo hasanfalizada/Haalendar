@@ -15,6 +15,16 @@
   ],
   "npm_ignores": [
     {
+      "package": "minimatch",
+      "version": "11.0.10",
+      "fixed_in": "11.0.25",
+      "expires": "2027-01-08",
+      "ids": [
+        "GHSA-p9q2-3w37-w9wr"
+      ],
+      "reason": "Moderate: compiling a crafted glob pattern takes superlinear time (>=11.0.0 <11.0.25). The fix 11.0.25 was published 2026-12-25, younger than the 7 days required of a new version (minimumReleaseAge); it may be installed from 2027-01-02. Build and lint time only (glob of workbox-build, ESLint, typescript-eslint) with patterns of our own; it never reaches the browser bundle or the image. Added 2026-12-30 (maintainer decision, HAAL-282); from 2027-01-02 raise the override in pnpm-workspace.yaml and remove this entry."
+    },
+    {
       "package": "deepmerge",
       "version": "4.3.1",
       "fixed_in": "none published yet",
