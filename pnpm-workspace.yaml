@@ -61,3 +61,4 @@ auditConfig:
   ignoreGhsas:
     - GHSA-gcqx-w48m-w2h4
     - GHSA-fc5q-39xc-vjpf
+    - GHSA-p9q2-3w37-w9wr

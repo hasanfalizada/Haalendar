@@ -76,8 +76,9 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { SearchField } from "@/components/search/SearchField";
 import { addDays, todayIn, useDisplayTimeZone } from "@/lib/datetime";
+import { nearestBusyDays } from "@/lib/busyDays";
 import { useToday } from "@/lib/useToday";
-import { type DayEntry, clockText, dateTitle, dayLabel, entriesOn, weekdayName } from "@/lib/dayView";
+import { type DayEntry, clockText, dateTitle, dayLabel, entriesOn, entriesOnDays, weekdayName } from "@/lib/dayView";
 import { notify } from "@/lib/notify";
 import { itemColorClasses } from "@/lib/palette";
 import { useShortcut } from "@/lib/shortcuts";
@@ -104,6 +105,7 @@ import { localKeys, localRows, mutate } from "@/sync";
 
 import { DayNumberLabel, IsoWeekLabel, LiveClock, WeekAbBadge } from "./HeaderInfo";
 import { AgendaList } from "./AgendaView";
+import { NearestDays } from "./NearestDays";
 import { MonthGrid } from "./MonthView";
 import { WeekGrid } from "./WeekView";
 import { DetailsPopover } from "./DetailsPopover";
@@ -313,6 +315,8 @@ interface DayListProps {
   canChangeSelected: boolean;
   busy: boolean;
   onBulk: (action: BarAction, value?: Color | Priority) => void;
+  /** An empty day: the way to the nearest days with something planned (HAAL-281). */
+  nearest: ReactNode;
 }
 
 // +++===+++ 2026-10-23 — Hasan Alizada — HAAL-064. A row opens the details card (click, tap, Enter / Space, right-click
@@ -335,6 +339,7 @@ function DayList({
   canChangeSelected,
   busy,
   onBulk,
+  nearest,
 }: DayListProps) {
   const { t, i18n } = useTranslation();
   // A long press on touch selects; the context menu it also raises must not open the card.
@@ -379,7 +384,7 @@ function DayList({
   if (entries.length === 0 && dues.length > 0) return dueList;
   if (entries.length === 0) {
     return (
-      <div className="grid h-full place-items-center p-6 text-center">
+      <div className="relative grid h-full place-items-center p-6 text-center">
         <div className="flex max-w-sm flex-col items-center gap-2">
           <div className="grid size-12 place-items-center rounded-md bg-primary-tint text-primary">
             <CalendarDays className="size-6" aria-hidden />
@@ -387,6 +392,7 @@ function DayList({
           <h2 className="text-[15px] font-semibold">{t("calendar.day.emptyTitle")}</h2>
           <p className="text-muted">{t("calendar.day.emptyBody")}</p>
         </div>
+        {nearest}
       </div>
     );
   }
@@ -528,7 +534,7 @@ export function DayView({
   useFitLevel(headerRef, 5, { enabled: tablet, oneLine: 4 });
   const { data: me } = useQuery(meQuery);
   const user = me?.id;
-  const { data: allRows = [] } = useQuery({
+  const { data: allRows = [], isSuccess: loaded } = useQuery({
     queryKey: [...localKeys.table("item"), user ?? ""],
     queryFn: () => (user ? localRows(user, "item") : Promise.resolve([])),
     enabled: Boolean(user),
@@ -975,6 +981,30 @@ export function DayView({
       go(shift(current(), 1));
     },
   });
+  // +++===+++ 2026-12-30 — Hasan Alizada — HAAL-281 (D-168). A day or a week with nothing of what the calendar shows — no event,
+  // no due date — offers the nearest days that have something; searched only then.
+  const nearestDays = useMemo(() => {
+    if (!loaded || (view !== "day" && view !== "week")) return null;
+    const list = view === "week" ? days : oneDay;
+    const [first = date, last = first] = [list[0], list[list.length - 1]];
+    const dues = duesOn(list);
+    const events = entriesOnDays(rows, list, viewerTz);
+    if (list.some((day) => (events.get(day)?.length ?? 0) + (dues.get(day)?.length ?? 0) > 0)) return null;
+    const dates = new Set(allRows.flatMap((row) => (typeof row.due_date === "string" ? [row.due_date] : [])));
+    const dueDays = [...duesOn([...dates])].flatMap(([day, found]) => (found.length > 0 ? [day] : []));
+    return nearestBusyDays(rows, dueDays, first, last, viewerTz);
+  }, [loaded, view, days, oneDay, date, duesOn, rows, allRows, viewerTz]);
+  const nearest = nearestDays ? (
+    <NearestDays
+      {...nearestDays}
+      date={date}
+      onDay={(day) => {
+        go(day);
+        // The pressed button leaves with the empty day: the focus stays in the calendar.
+        area?.focus();
+      }}
+    />
+  ) : null;
   const swipeArea = useSwipe((direction) => {
     go(shift(current(), direction));
   });
@@ -1112,6 +1142,7 @@ export function DayView({
       onBulk={(action, value) => {
         void bulk(action, value);
       }}
+      nearest={nearest}
     />
   );
   const panel = (draggable: boolean) =>
@@ -1317,7 +1348,7 @@ export function DayView({
           ) : null}
         </div>
         {/* The content follows a swipe sideways; the outer box keeps it from widening the page. */}
-        <div ref={setArea} className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div ref={setArea} tabIndex={-1} className="flex min-h-0 flex-1 flex-col overflow-hidden outline-none">
           <div ref={swipeArea} className="flex min-h-0 flex-1 flex-col touch-pan-y touch-pinch-zoom">
             {agenda ? (
               <div className="relative min-h-0 flex-1 overflow-y-auto">
@@ -1384,6 +1415,8 @@ export function DayView({
                   details={detailsOf}
                   canDrag={canDrag}
                   onDrop={dropEvent}
+                  loaded={loaded}
+                  nearest={nearest}
                   {...(tablet && showPanel
                     ? {
                         aside: (

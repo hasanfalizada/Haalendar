@@ -460,6 +460,22 @@ test("all-day events fold so the hours stay in sight; the day on the hours", asy
   }
 });
 
+// +++===+++ 2026-12-30 — Hasan Alizada — HAAL-281 (D-168). An empty day leads to the nearest day with something planned, and back.
+// The dates are years before the other scenarios, so only these two events are near.
+test("an empty day leads to the nearest planned days", async ({ page }) => {
+  const [before, after] = [unique("Before"), unique("After")];
+  await createEvent(page, { date: "2019-04-09", title: before });
+  await createEvent(page, { date: "2019-04-18", title: after });
+  await page.goto("/calendar?date=2019-04-12");
+  await expect(page.getByRole("heading", { name: "Nothing planned for this day" })).toBeVisible();
+  const nearest = page.getByRole("navigation", { name: "Nearest planned days" });
+  await expect(nearest.getByRole("button", { name: "Previous planned day Tue, Apr 9" })).toBeVisible();
+  await nearest.getByRole("button", { name: "Next planned day Thu, Apr 18" }).click();
+  await expect(page).toHaveURL(/date=2019-04-18/);
+  await expect(page.getByRole("button", { name: new RegExp(after) })).toBeVisible();
+  await expect(nearest).toBeHidden();
+});
+
 // +++===+++ 2026-12-03 — Hasan Alizada — HAAL-212. A long open all-day row scrolls in its own box only: the hidden
 // "All day" of each event (sr-only, placed absolutely) once took the calendar's main area as its box, not the row, and
 // gave it a third scroll bar. 36 all-day events, written through sync (36 times through the editor would be slow).
