@@ -22,6 +22,9 @@
 // +++===+++ 2026-11-26 12:40 +04 — Hasan Alizada — HAAL-143 (WCAG 2.5.8, D-127). The all-day chips are 4 px apart, so a 24 px
 // circle around each touches no other target. The timed events keep their size on the hours: the length of an event
 // is what the grid shows (the "essential" exception); the day list offers the same events as large rows.
+// +++===+++ 2026-12-30 — Hasan Alizada — HAAL-281 (D-168). One day with nothing on the hours says so: its hours are a shade darker
+// under a short line that stays while they scroll and takes no click or drop. `nearest`: the buttons to the nearest
+// days with something planned, over the hours.
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -108,6 +111,10 @@ interface WeekGridProps {
   /** Beside the grid, in its drag context (the Notes & cards panel). */
   aside?: ReactNode;
   onSchedule?: (source: Row, target: DropTarget) => void;
+  /** The events are read: an empty day may say so. */
+  loaded: boolean;
+  /** An empty day or week: the way to the nearest days with something planned. */
+  nearest?: ReactNode;
 }
 
 export function WeekGrid({
@@ -126,6 +133,8 @@ export function WeekGrid({
   onDrop,
   aside,
   onSchedule,
+  loaded,
+  nearest,
 }: WeekGridProps) {
   const { t, i18n } = useTranslation();
   const eventMarks = useEventMarks();
@@ -189,6 +198,9 @@ export function WeekGrid({
   const anchor: DetailsAnchor = { open, onOpen, onClose, inPopover, details, boundary };
 
   const single = days.length === 1;
+  const [shownDay] = week;
+  const freeHours = single && loaded && shownDay?.timed.length === 0;
+  const freeDay = freeHours && shownDay.allDay.length + shownDay.dues.length === 0;
   const columns = single
     ? "grid grid-cols-[2.75rem_minmax(0,1fr)] md:grid-cols-[3.5rem_minmax(0,1fr)]"
     : "grid grid-cols-[2.75rem_repeat(7,minmax(0,1fr))] md:grid-cols-[3.5rem_repeat(7,minmax(0,1fr))]";
@@ -309,89 +321,104 @@ export function WeekGrid({
               );
             })}
           </div>
-          <div ref={scroller} className="relative min-h-0 flex-1 overflow-y-auto">
-            <div className={columns} style={{ height: 24 * hourPx }} data-hour-px={hourPx}>
-              <div className="relative" aria-hidden>
-                {Array.from({ length: 23 }, (_, i) => i + 1)
-                  .filter((hour) => hour % labelEvery === 0)
-                  .map((hour) => (
-                    <span
-                      key={hour}
-                      className="absolute right-1 -translate-y-1/2 text-[10.5px] text-muted tabular-nums"
-                      style={{ top: hour * hourPx }}
-                    >
-                      {clockText(`${String(hour).padStart(2, "0")}:00`, i18n.language, timeFormat)}
-                    </span>
-                  ))}
-              </div>
-              {week.map(({ day, timed }) => (
-                <DropArea
-                  as="ol"
-                  id={`time:${day}`}
-                  data={{ kind: "time", day }}
-                  data-week-grid
-                  key={day}
-                  aria-label={dayLabel(day, i18n.language)}
-                  className={cn("relative border-l border-line", day === today && "bg-primary-tint/30")}
-                  style={{
-                    backgroundImage: `repeating-linear-gradient(to bottom, transparent 0, transparent ${String(hourPx - 1)}px, var(--color-line) ${String(hourPx - 1)}px, var(--color-line) ${String(hourPx)}px)`,
-                  }}
-                >
-                  {timed.map((block) => {
-                    const id = `week-${day}-${block.entry.key}`;
-                    const marks = eventMarks(block.entry);
-                    const height = Math.max(block.end - block.start, minMinutes) * minutePx;
-                    return (
-                      <li
-                        key={block.entry.key}
-                        className="absolute px-px"
-                        style={{
-                          top: block.start * minutePx,
-                          height: Math.min(height, (DAY_MINUTES - block.start) * minutePx),
-                          left: `${String((block.column / block.columns) * 100)}%`,
-                          width: `${String(100 / block.columns)}%`,
-                        }}
+          <div className="relative min-h-0 flex-1">
+            <div ref={scroller} className="relative h-full overflow-y-auto">
+              <div className={columns} style={{ height: 24 * hourPx }} data-hour-px={hourPx}>
+                <div className="relative" aria-hidden>
+                  {Array.from({ length: 23 }, (_, i) => i + 1)
+                    .filter((hour) => hour % labelEvery === 0)
+                    .map((hour) => (
+                      <span
+                        key={hour}
+                        className="absolute right-1 -translate-y-1/2 text-[10.5px] text-muted tabular-nums"
+                        style={{ top: hour * hourPx }}
                       >
-                        <EventButton
-                          entry={block.entry}
-                          anchor={anchor}
-                          describedBy={id}
-                          place={day}
-                          drag={{ accepts: "time", disabled: block.entry.continues || !canDrag(block.entry) }}
-                          className={cn(
-                            "flex size-full flex-col overflow-hidden rounded-sm py-0.5 pr-1 pl-2 text-left leading-tight outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                            itemColorClasses(block.entry.color),
-                          )}
+                        {clockText(`${String(hour).padStart(2, "0")}:00`, i18n.language, timeFormat)}
+                      </span>
+                    ))}
+                </div>
+                {week.map(({ day, timed }) => (
+                  <DropArea
+                    as="ol"
+                    id={`time:${day}`}
+                    data={{ kind: "time", day }}
+                    data-week-grid
+                    key={day}
+                    aria-label={dayLabel(day, i18n.language)}
+                    className={cn(
+                      "relative border-l border-line",
+                      day === today && "bg-primary-tint/30",
+                      freeHours && "bg-surface-2",
+                    )}
+                    style={{
+                      backgroundImage: `repeating-linear-gradient(to bottom, transparent 0, transparent ${String(hourPx - 1)}px, var(--color-line) ${String(hourPx - 1)}px, var(--color-line) ${String(hourPx)}px)`,
+                    }}
+                  >
+                    {timed.map((block) => {
+                      const id = `week-${day}-${block.entry.key}`;
+                      const marks = eventMarks(block.entry);
+                      const height = Math.max(block.end - block.start, minMinutes) * minutePx;
+                      return (
+                        <li
+                          key={block.entry.key}
+                          className="absolute px-px"
+                          style={{
+                            top: block.start * minutePx,
+                            height: Math.min(height, (DAY_MINUTES - block.start) * minutePx),
+                            left: `${String((block.column / block.columns) * 100)}%`,
+                            width: `${String(100 / block.columns)}%`,
+                          }}
                         >
-                          <span className="flex min-w-0 items-center gap-0.5">
-                            <span className="truncate font-medium">
-                              {block.entry.title || t("calendar.day.noTitle")}
+                          <EventButton
+                            entry={block.entry}
+                            anchor={anchor}
+                            describedBy={id}
+                            place={day}
+                            drag={{ accepts: "time", disabled: block.entry.continues || !canDrag(block.entry) }}
+                            className={cn(
+                              "flex size-full flex-col overflow-hidden rounded-sm py-0.5 pr-1 pl-2 text-left leading-tight outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                              itemColorClasses(block.entry.color),
+                            )}
+                          >
+                            <span className="flex min-w-0 items-center gap-0.5">
+                              <span className="truncate font-medium">
+                                {block.entry.title || t("calendar.day.noTitle")}
+                              </span>
+                              <EventIcons entry={block.entry} marks={marks} size="grid" />
                             </span>
-                            <EventIcons entry={block.entry} marks={marks} size="grid" />
-                          </span>
-                          <span id={id} className={cn("truncate text-muted", height < 36 && "sr-only")}>
-                            {time(block.entry)}
-                            {marks.flags.length > 0 ? (
-                              <span className="sr-only">, {marks.flags.join(", ")}</span>
-                            ) : null}
-                          </span>
-                        </EventButton>
+                            <span id={id} className={cn("truncate text-muted", height < 36 && "sr-only")}>
+                              {time(block.entry)}
+                              {marks.flags.length > 0 ? (
+                                <span className="sr-only">, {marks.flags.join(", ")}</span>
+                              ) : null}
+                            </span>
+                          </EventButton>
+                        </li>
+                      );
+                    })}
+                    {day === today ? (
+                      <li
+                        aria-hidden
+                        data-testid="now-line"
+                        className="pointer-events-none absolute inset-x-0 z-10 h-0.5 bg-danger"
+                        style={{ top: now * minutePx }}
+                      >
+                        <span className="absolute -top-1 -left-1 size-2.5 rounded-full bg-danger" />
                       </li>
-                    );
-                  })}
-                  {day === today ? (
-                    <li
-                      aria-hidden
-                      data-testid="now-line"
-                      className="pointer-events-none absolute inset-x-0 z-10 h-0.5 bg-danger"
-                      style={{ top: now * minutePx }}
-                    >
-                      <span className="absolute -top-1 -left-1 size-2.5 rounded-full bg-danger" />
-                    </li>
-                  ) : null}
-                </DropArea>
-              ))}
+                    ) : null}
+                  </DropArea>
+                ))}
+              </div>
             </div>
+            {freeHours ? (
+              <p className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center px-3 text-center">
+                <span className="rounded-full border border-line bg-bg px-3 py-1 text-[13px] text-muted shadow-sm">
+                  {t(freeDay ? "calendar.day.emptyTitle" : "calendar.free.hours")}
+                </span>
+              </p>
+            ) : null}
+            {/* Beside the hours' labels, not over them. */}
+            <div className="pointer-events-none absolute inset-y-0 right-0 left-11 md:left-14">{nearest}</div>
           </div>
         </div>
         {aside}

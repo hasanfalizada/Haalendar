@@ -214,6 +214,12 @@
         "fit": "Günü sığdır"
       }
     },
+    "free": {
+      "hours": "Saatlar üzrə heç nə planlaşdırılmayıb",
+      "label": "Planı olan ən yaxın günlər",
+      "previous": "Planı olan əvvəlki gün",
+      "next": "Planı olan növbəti gün"
+    },
     "week": {
       "allDay": "bütün gün",
       "allDayOf": "Bütün gün, {{date}}",
