@@ -6,6 +6,7 @@
 // (HAAL-268, D-162).
 // +++===+++ 2026-11-12 00:03 +04 — Hasan Alizada — HAAL-174 (UAT finding F18). Alt+↑ / Alt+↓ were there but hard to find: the
 // fields name the keys (aria-keyshortcuts), a move is told to screen readers, and the "?" overlay lists it.
+// +++===+++ 2026-12-31 19:46 +04 — Hasan Alizada — HAAL-284 (D-169). A long item wraps and its field grows (`WrapField`).
 import {
   DndContext,
   type DragEndEvent,
@@ -21,6 +22,7 @@ import { type ClipboardEvent, type KeyboardEvent, useEffect, useRef, useState } 
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
+import { WrapField } from "@/components/ui/wrap-input";
 import { type ChecklistEntry, MAX_ITEMS, pastedLines, TEXT_MAX, uncheckedIndex } from "@/lib/checklist";
 import { notify } from "@/lib/notify";
 import { useShortcut } from "@/lib/shortcuts";
@@ -48,9 +50,9 @@ interface RowProps {
   onText: (text: string) => void;
   onCheck: (checked: boolean) => void;
   onRemove: () => void;
-  onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
-  onPaste: (event: ClipboardEvent<HTMLInputElement>) => void;
-  inputRef: (element: HTMLInputElement | null) => void;
+  onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
+  onPaste: (event: ClipboardEvent<HTMLTextAreaElement>) => void;
+  inputRef: (element: HTMLTextAreaElement | null) => void;
 }
 
 function ItemRow({
@@ -73,7 +75,8 @@ function ItemRow({
     <li
       ref={dropRef}
       className={cn(
-        "flex items-center gap-1 rounded-sm",
+        // HAAL-284: the handle, the checkbox and Remove stand at the first line of a long item.
+        "flex items-start gap-1 rounded-sm",
         isOver && !isDragging && "bg-primary-tint",
         isDragging && "opacity-50",
       )}
@@ -84,7 +87,7 @@ function ItemRow({
           ref={dragRef}
           type="button"
           aria-label={t("todo.checklist.drag", { item: name })}
-          className="grid size-11 shrink-0 cursor-grab touch-none place-items-center text-muted pointer-fine:md:size-8"
+          className="grid size-11 shrink-0 cursor-grab touch-none place-items-center text-muted pointer-fine:md:h-10 pointer-fine:md:w-8"
           tabIndex={-1}
           {...listeners}
         >
@@ -93,28 +96,29 @@ function ItemRow({
       ) : (
         <span className="size-11 shrink-0 pointer-fine:md:size-8" aria-hidden />
       )}
-      <input
-        type="checkbox"
-        checked={entry.checked}
-        aria-label={t("todo.checklist.check", { item: name })}
-        className="size-4 shrink-0"
-        onChange={(e) => {
-          onCheck(e.target.checked);
-        }}
-      />
-      <input
+      <span className="grid h-11 shrink-0 place-items-center pointer-fine:md:h-10">
+        <input
+          type="checkbox"
+          checked={entry.checked}
+          aria-label={t("todo.checklist.check", { item: name })}
+          className="size-4 shrink-0"
+          onChange={(e) => {
+            onCheck(e.target.checked);
+          }}
+        />
+      </span>
+      <WrapField
         ref={inputRef}
         value={entry.text}
         maxLength={TEXT_MAX}
         aria-label={t("todo.checklist.item", { number: index + 1 })}
         aria-keyshortcuts={movable ? "Alt+ArrowUp Alt+ArrowDown" : undefined}
+        wrapperClassName="flex-1"
         className={cn(
-          "h-11 min-w-0 flex-1 rounded-sm bg-transparent px-2 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-primary pointer-coarse:text-base pointer-fine:md:h-8",
+          "min-h-11 rounded-sm bg-transparent px-2 py-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-primary pointer-coarse:py-2.5 pointer-coarse:text-base pointer-fine:md:min-h-10 pointer-fine:md:py-2.5",
           entry.checked && "text-muted line-through",
         )}
-        onChange={(e) => {
-          onText(e.target.value);
-        }}
+        onText={onText}
         onKeyDown={onKeyDown}
         onPaste={onPaste}
       />
@@ -149,7 +153,7 @@ export function ChecklistEditor({ entries, onChange, positionOf, onCheck, folded
     group: "editing",
     label: "shortcuts.checklistRemoveEmpty",
   });
-  const inputs = useRef(new Map<string, HTMLInputElement>());
+  const inputs = useRef(new Map<string, HTMLTextAreaElement>());
   const unchecked = entries.filter((entry) => !entry.checked);
   const checked = entries.filter((entry) => entry.checked);
   const full = entries.length >= MAX_ITEMS;
@@ -165,7 +169,11 @@ export function ChecklistEditor({ entries, onChange, positionOf, onCheck, folded
     const { id, caret } = pendingFocus.current;
     const input = inputs.current.get(id);
     input?.focus();
-    if (input && caret !== null) input.setSelectionRange(caret, caret);
+    // +++===+++ 2026-12-31 19:46 +04 — Hasan Alizada — HAAL-284. A textarea focused for the first time has its caret before the text.
+    if (input) {
+      const place = caret ?? input.value.length;
+      input.setSelectionRange(place, place);
+    }
     pendingFocus.current = null;
   });
   const focus = (id: string | undefined, caret: number | null = null) => {
@@ -194,7 +202,7 @@ export function ChecklistEditor({ entries, onChange, positionOf, onCheck, folded
     const [moving] = list.splice(from, 1);
     if (moving) list.splice(to, 0, moving);
     onChange(withUnchecked(list));
-    focus(id);
+    focus(id, inputs.current.get(id)?.selectionStart ?? null);
     if (moving) {
       const item = moving.text.trim() || t("todo.checklist.emptyItem", { number: to + 1 });
       setAnnouncement(t("todo.checklist.moved", { item, position: to + 1, total: list.length }));
@@ -217,7 +225,7 @@ export function ChecklistEditor({ entries, onChange, positionOf, onCheck, folded
       ...others.filter((candidate) => candidate.checked),
     ]);
   };
-  const keys = (entry: ChecklistEntry, list: ChecklistEntry[]) => (event: KeyboardEvent<HTMLInputElement>) => {
+  const keys = (entry: ChecklistEntry, list: ChecklistEntry[]) => (event: KeyboardEvent<HTMLTextAreaElement>) => {
     const index = list.findIndex((candidate) => candidate.id === entry.id);
     if (event.key === "Enter" && !event.ctrlKey && !event.metaKey) {
       event.preventDefault();
@@ -235,16 +243,16 @@ export function ChecklistEditor({ entries, onChange, positionOf, onCheck, folded
   // Keep): the first line goes into this item at the caret, the others become new items right after it, and the text
   // after the caret moves to the end of the last one, as in a text editor. Beyond the 200 items nothing is added, and
   // the toast says how many lines did not fit. One line pastes as before.
-  const paste = (entry: ChecklistEntry) => (event: ClipboardEvent<HTMLInputElement>) => {
+  const paste = (entry: ChecklistEntry) => (event: ClipboardEvent<HTMLTextAreaElement>) => {
     if (entry.checked) return;
     const lines = pastedLines(event.clipboardData.getData("text/plain"));
     const [first, ...rest] = lines ?? [];
     if (!first) return;
     event.preventDefault();
     const input = event.currentTarget;
-    const start = input.selectionStart ?? entry.text.length;
+    const start = input.selectionStart;
     const before = entry.text.slice(0, start);
-    const after = entry.text.slice(input.selectionEnd ?? start);
+    const after = entry.text.slice(input.selectionEnd);
     const fitting = rest.slice(0, Math.max(0, MAX_ITEMS - entries.length));
     const added = fitting.map((line, index) => ({
       id: uuidv7(),

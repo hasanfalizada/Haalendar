@@ -168,6 +168,34 @@ test("hides the checkboxes of a note without losing its items", async ({ page })
   await expect(again).toBeHidden();
 });
 
+// +++===+++ 2026-12-31 19:46 +04 — Hasan Alizada — HAAL-284 (D-169). A long item and a long title wrap and stay whole in
+// view, on a phone too; Enter still adds the next item.
+test("wraps a long checklist item and a long title", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/todo");
+  await page.getByRole("button", { name: "New list" }).first().click();
+  const editor = page.getByRole("dialog", { name: "New note" });
+  const long = "Ask at the station which of the two morning trains to the mountains takes bicycles on a holiday";
+  const item = editor.getByLabel("Item 1", { exact: true });
+  const heading = editor.getByLabel("Title");
+  for (const field of [heading, item]) {
+    const height = () => field.evaluate((element) => element.getBoundingClientRect().height);
+    const one = await height();
+    await field.fill(field === heading ? `${unique("Trip")} ${long}` : long);
+    expect(await height()).toBeGreaterThan(one + 15);
+    const hidden = await field.evaluate((element) => [
+      element.scrollHeight - element.clientHeight,
+      element.scrollWidth - element.clientWidth,
+    ]);
+    expect(Math.max(...hidden)).toBeLessThanOrEqual(1);
+  }
+  await item.press("Enter");
+  await expect(item).toHaveValue(long);
+  await expect(editor.getByLabel("Item 2", { exact: true })).toBeFocused();
+  await editor.getByRole("button", { name: "Done" }).click();
+  await expect(editor).toBeHidden();
+});
+
 // +++===+++ 2026-12-29 — Hasan Alizada — HAAL-276 (D-166). Items removed from a checklist come back from the note's
 // History, and are still there after a reload (the server restored them).
 test("brings removed checklist items back from the History", async ({ page }) => {

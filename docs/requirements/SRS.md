@@ -156,10 +156,11 @@ the owner's (finding F7).
 +++===+++ 2026-12-29 — Hasan Alizada — HAAL-276. v2.55: decision D-166 (the History of a note, card or event brings back what was removed and shows earlier texts) — approved by the maintainer.
 +++===+++ 2026-12-29 — Hasan Alizada — HAAL-279. v2.56: decision D-167 (hiding or showing the checkboxes of a note is an undo step of its own; an undo of several parts shows its result at once) — approved by the maintainer.
 +++===+++ 2026-12-30 — Hasan Alizada — HAAL-281. v2.57: FR-CAL-39 and decision D-168 (a day with nothing on the hours says so; an empty day or week leads to the nearest days with something planned) — approved by the maintainer.
++++===+++ 2026-12-31 — Hasan Alizada — HAAL-284. v2.58: decision D-169 (a long checklist item and a long title wrap in their editors) — approved by the maintainer.
 
 | Field | Value |
 |---|---|
-| Version | 2.57 |
+| Version | 2.58 |
 | Status | Approved by the maintainer (2026-10-14) |
 | Owner | Hasan Alizada |
 | Baseline | `requirements/legacy-feature-inventory.md` (F-01..F-34) |
@@ -355,7 +356,7 @@ Rule format: each requirement is testable. "Source" links to legacy features (F-
 | ID | Requirement | Source |
 |---|---|---|
 | FR-TODO-01 | Note fields (D-87): title, body, color, priority, pinned flag, archived flag, labels, due date (optional), attachments, timestamps. | HAAL-100 |
-| FR-TODO-02 | Checklist notes (D-88): add, edit, check/uncheck, reorder items; checked items move to the bottom; on a card only the checkbox checks an item, and a tick in an open note is written at once (D-156). | HAAL-101, HAAL-253, HAAL-254 |
+| FR-TODO-02 | Checklist notes (D-88): add, edit, check/uncheck, reorder items; checked items move to the bottom; on a card only the checkbox checks an item, and a tick in an open note is written at once (D-156); a long item wraps (D-169). | HAAL-101, HAAL-253, HAAL-254, HAAL-284 |
 | FR-TODO-03 | Pinned notes are shown above others; archived notes are shown only in the Archive view. Archive is not delete. | HAAL-100 |
 | FR-TODO-04 | Labels: create, rename, assign; filter notes by label. Labels are personal (D-109). | HAAL-102, D-109 |
 | FR-TODO-05 | Grid and list layout; manual order by drag-and-drop and keyboard; order persists across devices. | HAAL-103, D-110 |
@@ -771,6 +772,7 @@ Defined by ADRs and contracts produced in later tasks: stack (HAAL-010), deploym
 | D-166 | Bringing things back from the History (FR-X-03, FR-X-04, D-123, HAAL-276) | Maintainer decision, 2026-12-29: what is deleted softly is seen in the item's History and can be brought back there. **Restore** stands by the latest removal of a checklist item, a label, a person, a link, an image or a comment while it is still missing — not when the same came back since, stands as a task line in the text, or no longer exists (a deleted label, a member who left). Checklist items removed within a few seconds of each other also get **Restore all**; on a note without its checklist the checklist comes back too. A changed title or text shows its earlier value, and **Use this title / text** puts it into the editor's field. Every return has Undo. A note writes its unsaved changes first; on a card with unsaved changes Restore waits for the save. Only those who may change the item see the buttons; images need the connection. **Left out on purpose:** personal reminders (the item may be shared, they are not), the order and the folded group, and service fields. |
 | D-167 | Undoing the switch of the checkboxes (FR-X-06, D-155, D-162, D-165, HAAL-279) | Maintainer decision, 2026-12-29, refines D-162. **Hide checkboxes** and **Show checkboxes** are undo steps of their own, named so in the History: what was done in the note before the switch, the switch, and what followed are undone one after another. Other changes of one opening stay one step. Before, a list made and hidden in one opening was one step, so its undo brought the items back and took them away again, and moved a new note to the trash. An undo or redo of several parts shows its result at once, not its parts one by one. |
 | D-168 | Empty hours, days and weeks (FR-CAL-39, D-61, D-75, D-124, HAAL-281) | Maintainer decision, 2026-12-30. **Hours without events:** on the day's hours, with only all-day events and due dates (or nothing), the grid is a shade darker and a short line at its top says that nothing is planned at set times, or for the day; the line stays while the hours scroll and takes no click or drop. **An empty day** (list or hours) and **an empty week** — no event and no due date of what the calendar shows — have at their sides, as in Outlook, buttons to the nearest day before and after with something planned, naming its date (the year when it is another one); on phones they stand beside each other at the bottom. A side with nothing has no button. Hidden calendars and layers do not count, so a button never leads to a day that looks empty. Single empty days of a week stay as they are. Found on the device, offline too: one-off events and due dates at any distance, repeating events up to about ten years away. |
+| D-169 | Long items and titles wrap (FR-TODO-01, FR-TODO-02, FR-KAN-03, D-88, HAAL-284) | Maintainer decision, 2026-12-31: as in Google Keep. In the editors of notes and of cards a checklist item and the title wrap, and their field grows with the text, so nothing of it is out of view; the handle, the checkbox and Remove stand at the first line of the item. The text stays one line: Enter adds the next item (in a title it submits the editor, as before), several pasted lines make an item each (D-148), and any other line break becomes a space. The limits of the texts are unchanged. |
 
 ### 9.2 Open issues
 | # | Issue | Status |
