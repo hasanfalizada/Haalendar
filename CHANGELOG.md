@@ -18,6 +18,11 @@ restore the backup made before the upgrade ([roll back](docs/operations/deployme
 
 ## [Unreleased]
 
+### Changed
+
+- A long checklist item, in a note and on a card, and a long title of a note or a card go on in the next line while you
+  type, so the whole text stays in view, on a phone too (D-169).
+
 ## [1.10.0] - 2026-12-30
 
 New: an empty calendar speaks for itself. The day on the hours says when nothing stands at a set time, and an empty day

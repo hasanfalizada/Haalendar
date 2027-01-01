@@ -40,6 +40,7 @@ import { DraftNotice } from "@/components/ui/draft-notice";
 import { Field, Input } from "@/components/ui/input";
 import { PrioritySelect } from "@/components/ui/priority";
 import { UnsavedChangesDialog } from "@/components/ui/unsaved-changes-dialog";
+import { WrapInput } from "@/components/ui/wrap-input";
 import {
   type ChecklistEntry,
   checklistChanges,
@@ -534,13 +535,13 @@ export function NoteEditor({
           <fieldset disabled={readOnly} className="contents">
             <Field id="note-title" label={t("todo.editor.title")}>
               {(aria) => (
-                <Input
+                <WrapInput
                   {...aria}
                   value={form.title}
                   maxLength={NOTE_TITLE_MAX}
                   autoFocus
-                  onChange={(e) => {
-                    set({ title: e.target.value });
+                  onText={(title) => {
+                    set({ title });
                   }}
                 />
               )}

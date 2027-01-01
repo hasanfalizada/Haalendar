@@ -45,6 +45,7 @@ import { Field, Input, Select } from "@/components/ui/input";
 import { PrioritySelect } from "@/components/ui/priority";
 import { type RecordTimes, RecordTimestamps } from "@/components/ui/record-timestamps";
 import { UnsavedChangesDialog } from "@/components/ui/unsaved-changes-dialog";
+import { WrapInput } from "@/components/ui/wrap-input";
 import { dueState, newCardPosition } from "@/lib/cards";
 import { useDisplayTimeZone } from "@/lib/datetime";
 import { type ChecklistEntry, checklistChanges, checklistOf, entriesOf } from "@/lib/checklist";
@@ -301,14 +302,14 @@ export function CardEditor({
           <fieldset disabled={!canWrite} className="flex min-w-0 flex-col gap-4">
             <Field id="card-title" label={t("kanban.cards.title")}>
               {(aria) => (
-                <Input
+                <WrapInput
                   {...aria}
                   value={form.title}
                   maxLength={CARD_TITLE_MAX}
                   required
                   autoFocus={canWrite}
-                  onChange={(e) => {
-                    set({ title: e.target.value });
+                  onText={(title) => {
+                    set({ title });
                   }}
                 />
               )}

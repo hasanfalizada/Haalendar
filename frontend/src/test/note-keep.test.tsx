@@ -130,7 +130,7 @@ describe("checklist notes as in Google Keep", { timeout: 20_000 }, () => {
     const editor = await openEditor(user);
     const names = () =>
       within(editor)
-        .getAllByLabelText<HTMLInputElement>(/^Item \d+$/)
+        .getAllByLabelText<HTMLTextAreaElement>(/^Item \d+$/)
         .map((input) => input.value);
     const body = () => within(editor).getByLabelText<HTMLTextAreaElement>("Note").value;
     const [itemsBefore, bodyBefore] = [names(), body()];
