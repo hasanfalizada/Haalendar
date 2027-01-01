@@ -13,7 +13,9 @@ allowBuilds:
 
 # Security fixes for transitive dev-tool dependencies (pnpm audit, HAAL-020). Remove when the parent packages update.
 overrides:
-  "js-yaml@>=4.0.0 <4.3.2": "4.3.2"
+  # +++===+++ 2027-01-01 — Hasan Alizada — HAAL-285. js-yaml 4.3.3 (GHSA-2xrw-5p2q-h55j, high, build time only via
+  # @hey-api/openapi-ts); older than 7 days.
+  "js-yaml@>=4.0.0 <4.3.3": "4.3.3"
   # +++===+++ 2026-10-25 — Hasan Alizada — Dependency deadlines: zod (via @tanstack/router-plugin, GHSA-mrhx-c7xc-m3w5) and
   # undici (via jsdom, GHSA-xjj6-f33q-929c, GHSA-4qv8-2p9j-2685, GHSA-f72v-6w45-q472); both fixes are older than 7 days.
   "zod@>=4.0.0 <4.6.6": "4.6.7"
@@ -33,16 +35,20 @@ overrides:
   # dependencies: it drops jake > filelist > minimatch 5 of rollup-plugin-off-main-thread, which only calls ejs.render.
   # +++===+++ 2026-12-01 08:25 +04 — Hasan Alizada — Dependency deadline: glob 14.0.6 (GHSA-qxr8-q827-836c, `ignore`
   # patterns lack the brace expansion limit; build time only, via workbox-build); 14.0.6 is older than 7 days.
-  "glob@>=11.0.0 <14.0.6": "14.0.6"
+  # +++===+++ 2027-01-01 — Hasan Alizada — HAAL-285. glob 15.0.12 (GHSA-c2rc-mfgr-7g6v, GHSA-hp5p-9wvv-f553,
+  # GHSA-ph72-6qx5-m2gq; build time only, via workbox-build, which calls globSync); older than 7 days.
+  "glob@>=11.0.0 <15.0.12": "15.0.12"
   # +++===+++ 2026-12-01 13:55 +04 — Hasan Alizada — HAAL-214. minimatch 11.0.9 (GHSA-cf2h-pxjq-68xw, quadratic compile
   # time of long wildcard patterns; lint and build time only), the version glob 14.0.6 brings; older than 7 days.
   # +++===+++ 2026-12-12 — Hasan Alizada — HAAL-251. minimatch 11.0.10 (GHSA-3924-r96c-gp9w, a key like __proto__
   # bypasses the weighting of the shared matcher cache; lint and build time only); older than 7 days. Its exception is gone.
-  "minimatch@>=11.0.0 <11.0.10": "11.0.10"
+  # +++===+++ 2027-01-01 — Hasan Alizada — HAAL-285. minimatch 11.0.23 (GHSA-69rp-mmxg-f33g, GHSA-x3pc-7mcg-p4r2,
+  # GHSA-49wm-jrhm-7jr8, GHSA-2mvf-44v5-7m6v; lint and build time only); older than 7 days.
+  "minimatch@>=11.0.0 <11.0.23": "11.0.23"
   # +++===+++ 2026-12-02 — Hasan Alizada — HAAL-214. terser 5.51.4 (GHSA-6jpm-p5cq-9q44, the sourcesContent of an input
   # source map leaks into the output; build time only, via workbox-build and vite); older than 7 days.
   "terser@>=5.0.0 <5.51.3": "5.51.4"
-  "minimatch@>=10.0.0 <11.0.1": "11.0.10"
+  "minimatch@>=10.0.0 <11.0.1": "11.0.23"
   "ejs@>=3.0.0 <7.0.0": "7.0.2"
   # +++===+++ 2026-12-06 09:15 +04 — Hasan Alizada — HAAL-229. cross-spawn 7.1.2 (GHSA-ghv9-86vm-4v8m,
   # GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f; Windows only, lint time only via eslint); older than 7 days. 7.1.2 over
@@ -62,3 +68,4 @@ auditConfig:
     - GHSA-gcqx-w48m-w2h4
     - GHSA-fc5q-39xc-vjpf
     - GHSA-p9q2-3w37-w9wr
+    - GHSA-w4g8-mp59-hhc3
