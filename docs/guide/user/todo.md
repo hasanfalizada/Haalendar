@@ -24,7 +24,7 @@ only some of the notes.
 ## Checklists
 
 **Show checkboxes** in the editor (or **New list**) makes the note a checklist: check the items off, rename them, drag them
-or move them with `Alt+↑` and `Alt+↓`. Checked items move to the bottom under **Checked**; folding that group is kept in the note at once, so it opens
+or move them with `Alt+↑` and `Alt+↓`. A long item goes on in the next line; `Enter` starts the next item. Checked items move to the bottom under **Checked**; folding that group is kept in the note at once, so it opens
 folded the next time, on every device. A checklist holds up to 200
 items; the note in the list shows the first ones and how many are done. **Hide checkboxes** turns the
 items into lines of the text (`- [ ] Milk`, `- [x] Bread`) with **Undo** right under the button; nothing is lost, and

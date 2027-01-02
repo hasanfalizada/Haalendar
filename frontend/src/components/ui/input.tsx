@@ -6,7 +6,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-const controlClass =
+export const controlClass =
   "h-11 w-full rounded-sm border border-line bg-bg px-2.5 text-base text-fg placeholder:text-muted disabled:opacity-50 aria-invalid:border-danger pointer-fine:md:h-9 pointer-fine:md:text-[13px]";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
